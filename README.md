@@ -10,7 +10,7 @@ A three-column, interactive API reference for any OpenAPI document (JSON or YAML
 - **Languages:** translated guides and interface, with a language picker.
 - **Also:** search across everything, Ask AI, and theme presets.
 
-The ASP.NET Core host is [`Docly.AspNetCore`](https://github.com/damurka/docly-dotnet) on NuGet. Both run the same renderer, so they produce identical pages from the same options.
+Also available for [ASP.NET Core](https://github.com/damurka/docly-dotnet).
 
 ```bash
 npm install @damurka/docly
