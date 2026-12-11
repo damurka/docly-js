@@ -1,5 +1,8 @@
 # @damurka/docly
 
+[![npm](https://img.shields.io/npm/v/@damurka/docly)](https://www.npmjs.com/package/@damurka/docly)
+[![license](https://img.shields.io/npm/l/@damurka/docly)](https://github.com/damurka/docly-js/blob/master/LICENSE)
+
 A three-column, interactive API reference for any OpenAPI document (JSON or YAML):
 - **Pages:** a server-rendered page at a real URL for every section, plus Markdown guides.
 - **AI and crawlers:** `.md` for every page, `llms.txt` and `sitemap.xml`.
