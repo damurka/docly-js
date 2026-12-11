@@ -1,0 +1,200 @@
+export type ThemePreset = "default" | "purple" | "ocean" | "forest" | "solarized" | "sunset" | "mono";
+export type Language = "curl" | "csharp" | "javascript" | "python" | "go" | "java" | "php" | "ruby";
+export type SpecSource = string | object | ((request: unknown) => object | string | Promise<object | string>);
+export interface DoclyDocument {
+    name: string;
+    spec: SpecSource;
+}
+export interface GuideFile {
+    path: string;
+    source: string;
+}
+export interface Personalization {
+    user?: {
+        name?: string;
+        email?: string;
+    };
+    auth?: Record<string, string>;
+    values?: Record<string, unknown>;
+    showInSamples?: boolean;
+}
+export interface DoclyOAuthOptions {
+    clientId?: string;
+    scopes?: string[];
+    usePkce?: boolean;
+    additionalQueryParameters?: Record<string, string>;
+}
+export interface DoclyHeaderLink {
+    text: string | Record<string, string>;
+    url: string;
+    primary?: boolean;
+}
+export interface DoclyLink {
+    text: string | Record<string, string>;
+    url: string;
+}
+export interface DoclyLocale {
+    code: string;
+    name: string;
+}
+export interface BookOptions {
+    file?: string;
+    exclude?: string[];
+    order?: string[];
+    appendix?: string[];
+    move?: Record<string, string>;
+    introduction?: boolean;
+}
+export interface DoclyOptions {
+    basePath?: string;
+    spec?: SpecSource | false;
+    documentName?: string;
+    documents?: Array<DoclyDocument | string>;
+    openApiRoutePattern?: string;
+    title?: string;
+    themePreset?: ThemePreset;
+    theme?: "light" | "dark" | "system";
+    accentColor?: string;
+    logoUrl?: string;
+    languages?: Language[];
+    enableTryIt?: boolean;
+    tryItPosition?: "right" | "bottom";
+    serverUrl?: string;
+    customCss?: string;
+    headerLinks?: DoclyHeaderLink[];
+    helpLinks?: DoclyLink[];
+    signInUrl?: string;
+    signUpUrl?: string;
+    locales?: Array<string | {
+        code: string;
+        name?: string;
+    }>;
+    strings?: Record<string, Record<string, string>>;
+    askAiEndpoint?: string;
+    askAiOwnModel?: boolean;
+    openInAi?: boolean;
+    book?: boolean | BookOptions;
+    feedbackEndpoint?: string;
+    guidesRoute?: string;
+    prefixDefaultLocale?: boolean;
+    allowHtml?: boolean;
+    tocPlacement?: "aside" | "sidebar";
+    responseObjects?: "link" | "inline";
+    responses?: "list" | "returns";
+    mermaidUrl?: string;
+    apiReferenceUrl?: string;
+    llmsInstructions?: string;
+    contentSignal?: string;
+    publicDir?: string;
+    oauth?: DoclyOAuthOptions;
+    guides?: string | {
+        dir: string;
+    } | GuideFile[];
+    changelog?: string | {
+        source: string;
+    };
+    personalize?: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>);
+    siteUrl?: string;
+    splitPages?: boolean | "auto";
+    cacheSeconds?: number;
+}
+export interface ResolvedDocument {
+    name: string;
+    spec: SpecSource;
+}
+export interface ResolvedOAuth {
+    clientId: string | null;
+    scopes: string[];
+    usePkce: boolean;
+    additionalQueryParameters: Record<string, string>;
+}
+export interface ResolvedOptions {
+    basePath: string;
+    title: string;
+    documents: ResolvedDocument[];
+    themePreset: string;
+    theme: string;
+    tryItPosition: string;
+    accentColor: string | null;
+    logoUrl: string | null;
+    languages: string[];
+    enableTryIt: boolean;
+    serverUrl: string | null;
+    customCss: string;
+    headerLinks: Array<{
+        text: string | Record<string, string>;
+        url: string;
+        primary: boolean;
+    }>;
+    helpLinks: Array<{
+        text: string | Record<string, string>;
+        url: string;
+    }>;
+    signInUrl: string | null;
+    signUpUrl: string | null;
+    locales: DoclyLocale[];
+    strings: Record<string, Record<string, string>> | null;
+    askAiEndpoint: string | null;
+    askAiOwnModel: boolean;
+    openInAi: boolean;
+    book: BookOptions | null;
+    feedbackEndpoint: string | null;
+    guidesRoute: string;
+    prefixDefaultLocale: boolean;
+    allowHtml: boolean;
+    tocPlacement: string;
+    responseObjects: string;
+    responses: string;
+    mermaidUrl: string | null;
+    apiReferenceUrl: string | null;
+    llmsInstructions: string | null;
+    contentSignal: string | null;
+    publicDir: string | null;
+    oauth: ResolvedOAuth;
+    guides: string | {
+        dir: string;
+    } | GuideFile[] | null;
+    changelog: string | {
+        source: string;
+    } | null;
+    personalize: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>) | null;
+    siteUrl: string | null;
+    splitPages: boolean | "auto";
+    cacheSeconds: number;
+}
+export interface ResolvedOptionsWithLoaders extends ResolvedOptions {
+    __resolved: true;
+    loaders: Loaders;
+}
+export interface Loaders {
+    loadSpec: (doc: ResolvedDocument, ctx: HandleRequest) => Promise<object>;
+    loadGuides: () => Promise<GuideFile[] | null>;
+    loadChangelog: () => Promise<string | null>;
+}
+export interface HandleRequest {
+    pathname: string;
+    searchParams: URLSearchParams;
+    header: (name: string) => string | null;
+    origin: string;
+    request: unknown;
+}
+export interface HandleResponse {
+    status: number;
+    headers: Record<string, string>;
+    body: string | Buffer;
+}
+export interface AssetEntry {
+    body: string;
+    type: string;
+    hash: string;
+}
+export type Assets = Record<string, AssetEntry>;
+export interface Templates {
+    page: string;
+    oauthRedirect: string;
+}
+export interface PublicFileResult {
+    body: Buffer;
+    type: string;
+}
+//# sourceMappingURL=types.d.ts.map

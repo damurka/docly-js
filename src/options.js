@@ -1,0 +1,182 @@
+import { DoclyCore } from "@docly/core";
+import { makeLoaders } from "./guides.js";
+export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
+export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
+const normalizeBase = (p) => {
+    const trimmed = String(p ?? "").replace(/^\/+|\/+$/g, "");
+    return trimmed ? "/" + trimmed : "";
+};
+const isSpecSource = (s) => typeof s === "string" || typeof s === "function" || (s != null && typeof s === "object");
+export function resolveOptions(options = {}) {
+    const o = options;
+    const pattern = o.openApiRoutePattern ?? "/openapi/{documentName}.json";
+    const guidesOnly = o.spec === false;
+    const emptySpec = { openapi: "3.1.0", info: { title: o.title ?? "Documentation", version: "" }, paths: {} };
+    const documents = (guidesOnly
+        ? [{ name: "docs", spec: emptySpec }]
+        : o.documents ?? [
+            o.spec !== undefined
+                ? { name: o.documentName ?? "v1", spec: o.spec }
+                : "v1",
+        ]).map((d) => typeof d === "string"
+        ? { name: d, spec: pattern.replace("{documentName}", d) }
+        : { name: d.name, spec: d.spec });
+    if (!documents.length)
+        throw new Error("docly: documents must contain at least one document.");
+    for (const d of documents) {
+        if (!d.name || !isSpecSource(d.spec))
+            throw new Error("docly: each document needs a name and a spec (URL, object or function).");
+        if (d.name.includes("/"))
+            throw new Error(`docly: document name "${d.name}" can't contain "/".`);
+    }
+    const tryItPosition = o.tryItPosition ?? "right";
+    if (!["right", "bottom"].includes(tryItPosition))
+        throw new Error(`docly: tryItPosition must be "right" or "bottom", not "${tryItPosition}".`);
+    const themePreset = o.themePreset ?? "default";
+    if (!THEME_PRESETS.includes(themePreset))
+        throw new Error(`docly: themePreset "${themePreset}" is unknown. Use one of: ${THEME_PRESETS.join(", ")}.`);
+    const theme = o.theme ?? "system";
+    if (!["light", "dark", "system"].includes(theme))
+        throw new Error(`docly: theme must be "light", "dark" or "system", not "${theme}".`);
+    if (o.personalize !== undefined &&
+        o.personalize !== null &&
+        typeof o.personalize !== "string" &&
+        typeof o.personalize !== "function")
+        throw new Error("docly: personalize must be a URL or a function.");
+    const locales = resolveLocales(o.locales, documents);
+    const links = (list, name) => (list ?? []).map((l) => {
+        if (!l || !l.text || !l.url)
+            throw new Error(`docly: each of ${name} needs text and url.`);
+        return { text: typeof l.text === "object" ? l.text : String(l.text), url: String(l.url) };
+    });
+    return {
+        basePath: normalizeBase(o.basePath ?? "/docs"),
+        title: o.title ?? "API Reference",
+        documents,
+        themePreset,
+        theme,
+        tryItPosition,
+        accentColor: o.accentColor ?? null,
+        logoUrl: o.logoUrl ?? null,
+        languages: o.languages ?? LANGUAGES,
+        enableTryIt: o.enableTryIt ?? true,
+        serverUrl: o.serverUrl ?? null,
+        customCss: o.customCss ?? "",
+        headerLinks: (o.headerLinks ?? []).map((l) => ({ text: l.text, url: l.url, primary: !!l.primary })),
+        helpLinks: links(o.helpLinks, "helpLinks"),
+        signInUrl: o.signInUrl ?? null,
+        signUpUrl: o.signUpUrl ?? null,
+        locales,
+        strings: o.strings ?? null,
+        askAiEndpoint: o.askAiEndpoint ?? null,
+        askAiOwnModel: !!o.askAiOwnModel,
+        openInAi: !!o.openInAi,
+        book: o.book === true ? {} : o.book && typeof o.book === "object" ? o.book : null,
+        feedbackEndpoint: o.feedbackEndpoint ?? null,
+        guidesRoute: o.guidesRoute === undefined || o.guidesRoute === null
+            ? "guides"
+            : String(o.guidesRoute).replace(/^\/+|\/+$/g, ""),
+        prefixDefaultLocale: !!o.prefixDefaultLocale,
+        allowHtml: !!o.allowHtml,
+        tocPlacement: o.tocPlacement === "sidebar" ? "sidebar" : "aside",
+        responseObjects: o.responseObjects === "inline" ? "inline" : "link",
+        responses: o.responses === "returns" ? "returns" : "list",
+        mermaidUrl: o.mermaidUrl === undefined ? null : o.mermaidUrl ?? null,
+        apiReferenceUrl: o.apiReferenceUrl ?? null,
+        llmsInstructions: o.llmsInstructions ?? null,
+        contentSignal: o.contentSignal ?? null,
+        publicDir: o.publicDir ?? null,
+        oauth: {
+            clientId: o.oauth?.clientId ?? null,
+            scopes: o.oauth?.scopes ?? [],
+            usePkce: o.oauth?.usePkce ?? true,
+            additionalQueryParameters: o.oauth?.additionalQueryParameters ?? {},
+        },
+        guides: o.guides ?? null,
+        changelog: o.changelog ?? null,
+        personalize: o.personalize ?? null,
+        siteUrl: o.siteUrl ? String(o.siteUrl).replace(/\/+$/, "") : null,
+        splitPages: o.splitPages ?? "auto",
+        cacheSeconds: o.cacheSeconds ?? 60,
+    };
+}
+const LOCALE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
+const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "oauth2-redirect"];
+function resolveLocales(list, documents) {
+    const names = DoclyCore.I18n.NAMES;
+    const out = (list ?? []).map((l) => {
+        const code = typeof l === "string" ? l : l?.code;
+        if (!code || !LOCALE_CODE.test(code))
+            throw new Error(`docly: locale code "${code}" isn't valid. Use a language tag like "fr" or "pt-BR".`);
+        const name = (typeof l === "object" && l.name) ||
+            names[code.toLowerCase()] ||
+            names[code.split("-")[0].toLowerCase()] ||
+            code;
+        return { code, name: String(name) };
+    });
+    const seen = new Set();
+    for (const { code } of out) {
+        const key = code.toLowerCase();
+        if (seen.has(key))
+            throw new Error(`docly: locale "${code}" is listed twice.`);
+        if (documents.some((d) => d.name.toLowerCase() === key) ||
+            RESERVED_SEGMENTS.includes(key))
+            throw new Error(`docly: locale "${code}" clashes with a document name or a reserved path.`);
+        seen.add(key);
+    }
+    return out;
+}
+export function clientConfig(resolved, documentName) {
+    const base = resolved.basePath;
+    return {
+        title: resolved.title,
+        accentColor: resolved.accentColor,
+        theme: resolved.theme,
+        themePreset: resolved.themePreset,
+        headerLinks: resolved.headerLinks,
+        helpLinks: resolved.helpLinks,
+        signInUrl: resolved.signInUrl,
+        signUpUrl: resolved.signUpUrl,
+        locales: resolved.locales.length ? resolved.locales : null,
+        logoUrl: resolved.logoUrl,
+        languages: resolved.languages,
+        enableTryIt: resolved.enableTryIt,
+        tryItPosition: resolved.tryItPosition,
+        askAi: resolved.askAiEndpoint || resolved.askAiOwnModel
+            ? { endpoint: resolved.askAiEndpoint || null, ownModel: resolved.askAiOwnModel }
+            : null,
+        openInAi: resolved.openInAi,
+        feedback: resolved.feedbackEndpoint ? { endpoint: resolved.feedbackEndpoint } : null,
+        guidesRoute: resolved.guidesRoute,
+        prefixDefaultLocale: resolved.prefixDefaultLocale,
+        allowHtml: resolved.allowHtml,
+        tocPlacement: resolved.tocPlacement,
+        responseObjects: resolved.responseObjects,
+        responses: resolved.responses,
+        mermaidUrl: resolved.mermaidUrl,
+        apiReferenceUrl: resolved.apiReferenceUrl,
+        llmsInstructions: resolved.llmsInstructions,
+        contentSignal: resolved.contentSignal,
+        personalize: resolved.personalize
+            ? { endpoint: typeof resolved.personalize === "function" ? `${base}/_me` : resolved.personalize }
+            : null,
+        oauth: resolved.oauth,
+        serverUrl: resolved.serverUrl,
+        splitPages: resolved.splitPages === "auto" ? null : resolved.splitPages,
+        docsRoot: base,
+        currentDocument: documentName ?? resolved.documents[0].name,
+        documents: resolved.documents.map((d) => ({
+            name: d.name,
+            specUrl: typeof d.spec === "string" ? d.spec : `${base}/_spec/${encodeURIComponent(d.name)}.json`,
+        })),
+    };
+}
+export function resolvedOnce(options) {
+    const resolved = Object.assign(resolveOptions(options), {
+        __resolved: true,
+        loaders: undefined,
+    });
+    resolved.loaders = makeLoaders(resolved);
+    return resolved;
+}
+//# sourceMappingURL=options.js.map

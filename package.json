@@ -1,0 +1,20 @@
+{
+  "name": "@damurka/docly",
+  "version": "0.2.0",
+  "description": "A Stripe-style interactive API reference for any OpenAPI document. Next.js, Express, any Fetch runtime, or a static site.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["openapi", "swagger", "api-reference", "documentation", "nextjs", "express"],
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    "./next": { "types": "./next.d.ts", "default": "./src/next.js" },
+    "./express": { "types": "./express.d.ts", "default": "./src/express.js" },
+    "./ui/*": "./dist/ui/*"
+  },
+  "bin": { "docly": "./src/cli.js" },
+  "files": ["src", "dist", "index.d.ts", "next.d.ts", "express.d.ts", "README.md"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}
