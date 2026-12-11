@@ -56,6 +56,27 @@ const docs = createHandler({ basePath: "/docs", spec: openapiObject });
 npx docly build --spec openapi.yaml --site-url https://docs.acme.dev
 ```
 
+## Publishing
+
+Releases are automated via [trusted publishing](https://docs.npmjs.com/generating-provenance-statements#publishing-packages-with-provenance-via-github-actions) — no npm tokens stored anywhere.
+
+Pushing a `v*` tag triggers `.github/workflows/publish.yml`, which publishes to npm with provenance using GitHub OIDC.
+
+```bash
+npm version patch   # bumps version in package.json, commits, creates git tag
+git push --follow-tags
+```
+
+### One-time setup
+
+1. **npmjs.com** — [package access settings](https://www.npmjs.com/package/@damurka/docly/access) → Add trusted publisher:
+   - Repository owner: `damurka`
+   - Repository name: `docly-js`
+   - Workflow filename: `publish.yml`
+   - Environment: `npm`
+
+2. **GitHub** — create an environment called `npm` at [repo settings](https://github.com/damurka/docly-js/settings/environments). No secrets needed.
+
 ## Documentation
 
 See the full options and guide syntax in the [main repository](https://github.com/damurka/docly-dotnet).
