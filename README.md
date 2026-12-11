@@ -1,7 +1,7 @@
 # @damurka/docly
 
 [![npm](https://img.shields.io/npm/v/@damurka/docly)](https://www.npmjs.com/package/@damurka/docly)
-[![license](https://img.shields.io/npm/l/@damurka/docly)](https://github.com/damurka/docly-js/blob/master/LICENSE)
+[![license](https://img.shields.io/badge/license-Elastic--2.0-blue)](https://github.com/damurka/docly-js/blob/master/LICENSE)
 
 A three-column, interactive API reference for any OpenAPI document (JSON or YAML):
 - **Pages:** a server-rendered page at a real URL for every section, plus Markdown guides.
