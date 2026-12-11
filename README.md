@@ -1,6 +1,6 @@
 # @damurka/docly
 
-Stripe-style API docs for any OpenAPI document (JSON or YAML):
+A three-column, interactive API reference for any OpenAPI document (JSON or YAML):
 - **Pages:** a server-rendered page at a real URL for every section, plus Markdown guides.
 - **AI and crawlers:** `.md` for every page, `llms.txt` and `sitemap.xml`.
 - **Changelog:** your own notes plus an automatic diff between versions.
@@ -77,6 +77,6 @@ git push --follow-tags
 
 2. **GitHub** — create an environment called `npm` at [repo settings](https://github.com/damurka/docly-js/settings/environments). No secrets needed.
 
-## Documentation
+## See also
 
-The ASP.NET Core host is [`Docly.AspNetCore`](https://github.com/damurka/docly-dotnet) on NuGet — same renderer, same options.
+- [`Docly.AspNetCore`](https://github.com/damurka/docly-dotnet) — the same engine for ASP.NET Core, on NuGet.

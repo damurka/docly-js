@@ -1,7 +1,7 @@
 {
   "name": "@damurka/docly",
   "version": "0.2.0",
-  "description": "A Stripe-style interactive API reference for any OpenAPI document. Next.js, Express, any Fetch runtime, or a static site.",
+  "description": "A three-column, interactive API reference for any OpenAPI document. Next.js, Express, any Fetch runtime, or a static site.",
   "type": "module",
   "license": "MIT",
   "keywords": ["openapi", "swagger", "api-reference", "documentation", "nextjs", "express"],
