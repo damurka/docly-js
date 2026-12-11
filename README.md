@@ -79,4 +79,4 @@ git push --follow-tags
 
 ## Documentation
 
-See the full options and guide syntax in the [main repository](https://github.com/damurka/docly-dotnet).
+The ASP.NET Core host is [`Docly.AspNetCore`](https://github.com/damurka/docly-dotnet) on NuGet — same renderer, same options.
