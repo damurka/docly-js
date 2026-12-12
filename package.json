@@ -1,6 +1,6 @@
 {
   "name": "@damurka/docly",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "A three-column, interactive API reference for any OpenAPI document. Next.js, Express, any Fetch runtime, or a static site.",
   "type": "module",
   "license": "Elastic-2.0",
