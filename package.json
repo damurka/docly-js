@@ -47,6 +47,6 @@
   "homepage": "https://github.com/damurka/docly-js#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/damurka/docly-js.git"
+    "url": "git+https://github.com/damurka/docly-js.git"
   }
 }
