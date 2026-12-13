@@ -97,6 +97,8 @@ export interface DoclyOptions {
     siteUrl?: string;
     splitPages?: boolean | "auto";
     cacheSeconds?: number;
+    analytics?: string | { src: string; [attr: string]: string };
+    headScripts?: string;
 }
 export interface ResolvedDocument {
     name: string;
@@ -161,6 +163,8 @@ export interface ResolvedOptions {
     siteUrl: string | null;
     splitPages: boolean | "auto";
     cacheSeconds: number;
+    analytics: string | { src: string; [attr: string]: string } | null;
+    headScripts: string;
 }
 export interface ResolvedOptionsWithLoaders extends ResolvedOptions {
     __resolved: true;

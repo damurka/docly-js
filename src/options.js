@@ -98,6 +98,8 @@ export function resolveOptions(options = {}) {
         siteUrl: o.siteUrl ? String(o.siteUrl).replace(/\/+$/, "") : null,
         splitPages: o.splitPages ?? "auto",
         cacheSeconds: o.cacheSeconds ?? 60,
+        analytics: o.analytics ?? null,
+        headScripts: o.headScripts ?? "",
     };
 }
 const LOCALE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;

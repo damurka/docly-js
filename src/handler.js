@@ -129,6 +129,8 @@ export async function handle(resolved, req) {
         template: templates.page,
         assets: { base: base + "/_assets", versions: assetVersions() },
         customCss: resolved.customCss,
+        analytics: resolved.analytics,
+        headScripts: resolved.headScripts,
     });
     return {
         status: spec ? d.status : 200,

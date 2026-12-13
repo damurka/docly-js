@@ -156,6 +156,32 @@ All options are optional. Pass them to `docly()`, `createHandler()` or the CLI.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `cacheSeconds` | `number` | `60` | How long loaded specs, guides and rendered pages are reused |
+| `analytics` | `string \| object` | — | Analytics script (see examples below) |
+| `headScripts` | `string` | — | Raw HTML injected into `<head>` for scripts `analytics` doesn't cover |
+
+### Analytics
+
+```js
+// Google Analytics — just the measurement ID
+docly({ analytics: 'G-XXXXXXXXXX' })
+
+// Plausible
+docly({ analytics: { src: 'https://plausible.io/js/script.js', 'data-domain': 'docs.example.com' } })
+
+// Fathom
+docly({ analytics: { src: 'https://cdn.usefathom.com/script.js', 'data-site': 'ABCDEFGH' } })
+
+// Umami
+docly({ analytics: { src: 'https://analytics.example.com/script.js', 'data-website-id': '3fa85f64-5717-4562-b3fc-2c963f66afa6' } })
+
+// Simple Analytics
+docly({ analytics: 'https://scripts.simpleanalyticscdn.com/latest.js' })
+
+// Cloudflare Web Analytics
+docly({ analytics: { src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': '{"token":"XXXXXXXXXX"}' } })
+```
+
+A string starting with `G-` generates the full Google Analytics gtag snippet. Any other string is loaded as `<script defer src="...">`. An object with `src` and data attributes generates a single script tag.
 
 ## See also
 
