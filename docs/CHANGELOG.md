@@ -1,5 +1,10 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.5.2 (25 December 2026)
+
+- Fixed: switching between light and dark made the page's pictures disappear for a moment
+- Fixed: on a site with no API, the search box offered to search "endpoints and schemas". It now says "Search the docs…"
+
 ## 0.5.1 (25 December 2026)
 
 - [A new menu on phones and tablets](/configure/header#on-small-screens): it opens over the page, with the search box and one level of the site at a time. The header shows the page's name

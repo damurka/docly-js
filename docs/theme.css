@@ -48,6 +48,7 @@
 :root:not([data-theme="dark"]) .full-page .fact { border-top-color: var(--cobalt); }
 @media (max-width: 900px) {
   .guide-layout.full-page .hero.hero-top { padding: 40px 0 48px; margin-bottom: 48px; }
+  .hero-top .hero-art { display: none; } /* under the text it only pushes the page down */
   .guide h1 { font-size: 33px; }
   .full-page .guide-body h2 { margin-top: 56px; font-size: 27px; }
 }

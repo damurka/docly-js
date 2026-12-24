@@ -32,7 +32,7 @@ Start with one of seven themes, then make it your own. Each has a light and a da
 :::
 
 :::tip
-Use the switch at the top of this page to see them in light and dark.
+Use the light and dark switch to see them both ways. On small screens, it is in the menu.
 :::
 
 ## Choose one
