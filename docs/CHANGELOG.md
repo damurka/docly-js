@@ -1,6 +1,6 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## 0.5.0 (unreleased)
+## 0.5.0 (25 December 2026)
 
 - Markdown now follows the [CommonMark](https://commonmark.org) standard, read by [markdown-it](https://github.com/markdown-it/markdown-it). Link references, underlined headings, indented code, named characters such as `&copy;`, and HTML inside a sentence all work
 - [Footnotes](/writing/markdown#footnotes)
@@ -17,14 +17,11 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - Links to phone numbers and apps, such as `tel:`, work
 - Text indented by four spaces is now a code block, as the standard says
 - A line of `---` directly under a paragraph now makes it a heading. Leave a blank line between them for a divider
+- A line above the links at the end of each page
+- The published stylesheet is smaller
 - Fixed: with Ask AI open, guides were squeezed into a narrow column on smaller windows
 - Fixed: search listed headings from code samples, and some results opened the wrong heading
 - Fixed: Markdown with hundreds of blocks inside each other could stop a .NET app
-
-## Unreleased
-
-- A line above the links at the end of each page
-- The published stylesheet is smaller
 - Fixed: backticks in a page's title were shown as they are. The heading now shows code, and menus, search and the browser tab show plain text
 - Fixed: a site without an API had an "API" menu. It is now called "More"
 - Fixed: the changelog's sidebar listed every guide, and its "API reference" link could open the home page
