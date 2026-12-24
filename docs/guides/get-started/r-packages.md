@@ -1,35 +1,44 @@
 ---
 title: R packages
 description: Turn an R package's help pages, vignettes and NEWS into a site.
+icon: chart
 order: 7
 ---
 
-Point Docly at the package's source folder. You need Node.js, but not R.
+Point Docly at your package's source folder. You need Node.js, but not R.
 
 ```bash
 npx @damurka/docly build --r-package path/to/mypackage
 ```
 
-The site is written to `dist`.
+The site is now in the `dist` folder.
 
-| In the package | On the site |
+:::tip Using roxygen2?
+Run `devtools::document()` first, because Docly reads the `.Rd` files.
+:::
+
+## What goes where
+
+| In your package | On the site |
 |---|---|
-| `DESCRIPTION` | The site's title and version |
-| `README.md` | The home page |
-| `man/*.Rd` | The function reference |
+| `DESCRIPTION` | Title and version |
+| `README.md` | Home page |
+| `man/*.Rd` | Function reference |
 | `vignettes/` (`.Rmd`, `.qmd` or `.md`) | Articles |
-| `NEWS.md` | The changelog |
-| `_pkgdown.yml` | The groups and order of the reference and the articles |
-
-Docly reads the `.Rd` files, so run `devtools::document()` first if you use roxygen2.
+| `NEWS.md` | Changelog |
+| `_pkgdown.yml` | Groups and order |
 
 ## Links
 
-Function names written as code, such as `` `my_function()` ``, link to their help page. Help links to other packages go to rdrr.io. Links to your existing pkgdown site become links to the matching page on the new one.
+Docly makes these for you:
+
+- `` `my_function()` `` in your text links to its help page.
+- Help links to other packages go to rdrr.io.
+- Links to your old pkgdown site go to the matching new page.
 
 ## Group the reference
 
-If you have a `_pkgdown.yml`, Docly uses its `reference` and `articles` sections:
+Docly uses `reference` and `articles` from your `_pkgdown.yml`:
 
 ```yaml
 reference:
@@ -47,9 +56,17 @@ articles:
       - getting-started
 ```
 
-It understands `starts_with()`, `ends_with()`, `contains()`, `matches()`, `everything()`, `has_keyword()` and `has_concept()`. Put `-` before an entry to leave it out. Public topics that no section picks are listed under "Other", and the build prints a note about any helper it doesn't support.
+- **To leave something out**, put `-` before it.
+- **Public topics in no group** are listed under "Other".
+- **The theme and navbar** aren't used. Set them in Docly's config file.
 
-The other settings in `_pkgdown.yml`, such as the theme and navbar, aren't used. Set those in Docly's config file.
+:::details Which helpers can I use?
+- `starts_with()`, `ends_with()` and `contains()`
+- `matches()` and `everything()`
+- `has_keyword()` and `has_concept()`
+
+The build prints a note about any other helper.
+:::
 
 ## Use a config file
 
@@ -58,7 +75,7 @@ The other settings in `_pkgdown.yml`, such as the theme and navbar, aren't used.
   "rPackage": "..",
   "themePreset": "forest",
   "siteUrl": "https://mypackage.example.com",
-  "headerLinks": [{ "text": "GitHub", "url": "https://github.com/me/mypackage" }]
+  "headerLinks": [{ "text": "GitHub", "url": "https://github.com/me/mypackage", "icon": "github" }]
 }
 ```
 
@@ -66,7 +83,9 @@ The other settings in `_pkgdown.yml`, such as the theme and navbar, aren't used.
 npx @damurka/docly build --config docly/docly.config.json
 ```
 
-All the [options](../configure/options.md) work. If you keep this in the package, add the folders to `.Rbuildignore`:
+See [every option](../configure/options.md).
+
+If the file is inside your package, add these lines to `.Rbuildignore`:
 
 ```
 ^docly$
@@ -75,27 +94,29 @@ All the [options](../configure/options.md) work. If you keep this in the package
 
 ## Show results and plots in vignettes
 
-Docly doesn't run R, so a vignette shows its code without the output. To include the output, knit it to a `.md` file next to the source:
+Docly doesn't run R, so a vignette shows only its code. To include the results, knit it to `.md` first:
 
 ```r
 withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
 ```
 
-Docly then uses `getting-started.md` and copies the plots it refers to.
+Docly then uses `getting-started.md` and copies its plots.
 
 ## Add your own pages
 
-Pass `--guides` with a folder of [Markdown guides](../writing/index.md). A guide at the same path as a generated page replaces it, so `reference/index.md` replaces the reference's first page.
+Pass a folder of [Markdown guides](../writing/index.md) with `--guides`.
+
+To replace a generated page, use the same path. For example, `reference/index.md` replaces the first page of the reference.
 
 ## Publish on GitHub Pages
 
-Follow the [GitHub Pages steps](github-pages.md), and use this as the build command:
+Follow the [GitHub Pages steps](github-pages.md) with this build command:
 
 ```yaml
 - run: npx --yes @damurka/docly build --r-package . --base /mypackage --out _site
 ```
 
-## What isn't included
+## Not included
 
-- Output from vignettes that haven't been knitted
-- Text that help pages compute with `\Sexpr`
+- Results from vignettes you haven't knitted
+- Help text that is computed with `\Sexpr`

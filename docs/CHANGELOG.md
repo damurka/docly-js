@@ -1,5 +1,18 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## Unreleased
+
+- [Icons](/writing/icons) for the sidebar, cards, text and header links
+- New blocks: `example`, `result`, `facts` and `details`, and GitHub's `> [!TIP]` callouts
+- Links to the previous and next guide. Turn them off with `pageLinks: false`
+- The browser tab shows your logo, or `faviconUrl`
+- `customCss` can name a file, and `--display` sets a typeface for headings
+- Pictures for one theme only, with `#light` or `#dark` after their address
+- New looks for cards, callouts and home page banners, and easier to read links in the dark theme
+- Fixed: rebuilding into the same folder kept the old copy of a changed picture
+- Fixed: on phones, the search box covered the theme switch
+- Fixed: narrow tables split names in the middle of a word
+
 ## 0.4.0 (24 December 2026)
 
 - Build a site from an [R package](/get-started/r-packages) with `--r-package` (npm)

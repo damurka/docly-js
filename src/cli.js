@@ -213,6 +213,13 @@ async function build(args) {
     }
     if (config.spec === undefined && !config.documents)
         fail("no spec given. Pass --spec openapi.json or add one to docly.config.json.\n\n" + USAGE);
+    // `customCss: "theme.css"` names a file beside the config; anything else is the CSS itself.
+    if (typeof config.customCss === "string" && /^[^{}\n;]+\.css$/i.test(config.customCss.trim())) {
+        const file = resolve(dir, config.customCss.trim());
+        if (!existsSync(file))
+            fail(`customCss file not found: ${config.customCss}`);
+        config = { ...config, customCss: readFileSync(file, "utf8") };
+    }
     const out = resolve(args.out ?? config.out ?? "dist");
     let opts;
     try {
@@ -230,6 +237,9 @@ async function build(args) {
         mkdirSync(dirname(p), { recursive: true });
         writeFileSync(p, content);
     };
+    // Public files first, so that a page Docly writes wins over a file with its name.
+    if (opts.publicDir)
+        cpSync(resolve(dir, opts.publicDir), out, { recursive: true });
     const loaded = [];
     for (const doc of opts.documents) {
         let spec;
@@ -379,8 +389,6 @@ async function build(args) {
         mkdirSync(dirname(join(out, f.to)), { recursive: true });
         cpSync(f.from, join(out, f.to));
     }
-    if (opts.publicDir)
-        cpSync(resolve(dir, opts.publicDir), out, { recursive: true, force: false, errorOnExist: false });
     for (const [file, a] of Object.entries(assets))
         write(`_assets/${file}`, a.body);
     write("oauth2-redirect/index.html", renderOAuthRedirect());

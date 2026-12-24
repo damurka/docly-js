@@ -1,3 +1,4 @@
+import { icon, iconNames } from "./icons.js";
 export type TranslatorFn = {
     (key: string, vars?: Record<string, any>): string;
     n: (key: string, n: number, vars?: Record<string, any>) => string;
@@ -22,6 +23,7 @@ export interface MdOptions {
         href: string;
     }> | null;
     sectionCards?: () => string;
+    linkIcon?: (href: string) => string | null | undefined;
     apiHref?: (u: string) => boolean;
     heroH1?: boolean;
     heroDone?: boolean;
@@ -43,6 +45,11 @@ declare const hlLang: (lang: any) => any;
 declare function highlight(code: any, lang: any): string;
 declare function tex(src: any, display: any): string;
 declare function md(src: any, opts: any): string;
+declare function cards(items: {
+    icon: string;
+    title: string;
+    text: string;
+}[]): string;
 declare function portable(src: any, opts: any): string;
 declare function inline(text: any, opts: any): string;
 declare function plain(src: any): string;
@@ -334,4 +341,4 @@ declare const EN: {
     "lang.ja": string;
 };
 declare function translator(messages?: Record<string, string> | null): TranslatorFn;
-export { slug, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, md, inline, plain, portable, firstSentence, tex, headingSlug, EN, translator };
+export { icon, iconNames, cards, slug, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, md, inline, plain, portable, firstSentence, tex, headingSlug, EN, translator };

@@ -1,43 +1,113 @@
 ---
 title: Analytics
 description: Count visits with the tool you already use.
+icon: chart
 order: 5
 ---
 
-Set `analytics` to a Google Analytics measurement ID, a script address, or an object with the script's `src` and its other attributes.
+Set `analytics`, and Docly adds your tool's script to every page.
+
+## Choose a tool
+
+| If you want | Try |
+|---|---|
+| Free and simple, on a site that uses Cloudflare | Cloudflare Web Analytics |
+| Custom events and longer history, without cookies | Plausible, Fathom, Umami or Simple Analytics |
+| Links to Google Ads and Search Console | Google Analytics |
+
+:::note Cookies
+Google Analytics sets cookies, so you may need to ask readers first. The others say they don't use them.
+:::
+
+## Set it up
+
+:::tabs
+@tab Cloudflare
+**Is your domain proxied by Cloudflare?** You don't need any code. Turn on Web Analytics for the domain in Cloudflare's dashboard.
+
+Otherwise, use the token from the dashboard:
 
 ```js
-// Google Analytics: just the measurement ID
-docly({ analytics: 'G-XXXXXXXXXX' })
+docly({
+  analytics: {
+    src: "https://static.cloudflareinsights.com/beacon.min.js",
+    "data-cf-beacon": '{"token":"XXXXXXXXXX"}',
+  },
+});
+```
+@tab Google
+```js
+docly({ analytics: "G-XXXXXXXXXX" });
+```
+@tab Plausible
+Copy the snippet from your site's settings in Plausible into `headScripts`:
 
-// Plausible
-docly({ analytics: { src: 'https://plausible.io/js/script.js', 'data-domain': 'docs.example.com' } })
-
-// Fathom
-docly({ analytics: { src: 'https://cdn.usefathom.com/script.js', 'data-site': 'ABCDEFGH' } })
-
-// Umami
-docly({ analytics: { src: 'https://analytics.example.com/script.js', 'data-website-id': '3fa85f64-5717-4562-b3fc-2c963f66afa6' } })
-
-// Simple Analytics
-docly({ analytics: 'https://scripts.simpleanalyticscdn.com/latest.js' })
-
-// Cloudflare Web Analytics
-docly({ analytics: { src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': '{"token":"XXXXXXXXXX"}' } })
+```js
+docly({ headScripts: `<!-- the snippet from Plausible -->` });
 ```
 
-A string starting with `G-` generates the full Google Analytics gtag snippet. Any other string is loaded as `<script defer src="...">`. An object with `src` and data attributes generates a single script tag.
+If you have the older script, use this:
 
-## .NET
+```js
+docly({
+  analytics: {
+    src: "https://plausible.io/js/script.js",
+    "data-domain": "docs.example.com",
+  },
+});
+```
+@tab Fathom
+```js
+docly({
+  analytics: {
+    src: "https://cdn.usefathom.com/script.js",
+    "data-site": "ABCDEFGH",
+    "data-spa": "auto",
+  },
+});
+```
+@tab Umami
+```js
+docly({
+  analytics: {
+    src: "https://analytics.example.com/script.js",
+    "data-website-id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  },
+});
+```
+@tab Simple Analytics
+```js
+docly({ analytics: "https://scripts.simpleanalyticscdn.com/latest.js" });
+```
+:::
 
+## In .NET
+
+:::tabs
+@tab Google
 ```csharp
 app.MapDocly("/docs", o => o.WithAnalytics("G-XXXXXXXXXX"));
-
-app.MapDocly("/docs", o => o.WithAnalytics(
-    "https://plausible.io/js/script.js",
-    new Dictionary<string, string> { ["data-domain"] = "docs.example.com" }));
 ```
+@tab Any other tool
+```csharp
+app.MapDocly("/docs", o => o.WithAnalytics(
+    "https://cdn.usefathom.com/script.js",
+    new Dictionary<string, string>
+    {
+        ["data-site"] = "ABCDEFGH",
+        ["data-spa"] = "auto",
+    }));
+```
+:::
 
-## Other scripts
+## What you can pass
 
-For a tool this doesn't cover, put its HTML in `headScripts` (`WithHeadScripts` in .NET). It is added to every page as it is.
+| Value | Docly adds |
+|---|---|
+| A string that starts with `G-` | Google's full snippet |
+| Any other string | A script with that address |
+| An object | A script with that `src` and your other attributes |
+
+## Use another tool
+
+Put its HTML in `headScripts` (`WithHeadScripts` in .NET). It's added to every page as it is.

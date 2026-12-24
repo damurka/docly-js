@@ -1,42 +1,59 @@
 ---
 title: Languages
 description: Translate your guides and the interface.
-order: 3
+icon: language
+order: 4
 ---
 
-List the languages in `locales`. The first is the default:
+:::steps
+### List your languages
 
+The first is the default.
+
+:::tabs
+@tab Config file
 ```json
 { "locales": ["en", "fr", { "code": "pt-BR", "name": "Português" }] }
 ```
-
-In .NET:
-
+@tab C#
 ```csharp
 app.MapDocly("/docs", o => o.AddLocale("en").AddLocale("fr").AddLocale("pt-BR", "Português"));
 ```
+:::
 
-Readers get a language picker, and each other language has its own address, such as `/fr/`.
+### Add the translated guides
 
-Put translated guides in a folder named after the language, at the same paths as the originals:
+Put them in a folder named after the language, at the same paths:
 
 ```
 guides/get-started/install.md
 guides/fr/get-started/install.md
 ```
+:::
 
-A page with no translation shows the original with a short note.
+## What readers see
 
-Docly's interface is translated into French, German, Spanish, Portuguese and Japanese. For other languages, or different wording, use `strings`:
+- A language picker
+- An address for each other language, such as `/fr/`
+- The original page, with a short note, where there's no translation
 
+## Translate the interface
+
+Buttons and menus are ready in English, French, German, Spanish, Portuguese and Japanese.
+
+For another language, or different wording, use `strings`:
+
+:::tabs
+@tab Config file
 ```json
 { "strings": { "fr": { "onThisPage": "Dans cette page" } } }
 ```
-
-In .NET:
-
+@tab C#
 ```csharp
 o.Strings["fr"] = new Dictionary<string, string> { ["onThisPage"] = "Dans cette page" };
 ```
+:::
 
-The API reference isn't translated, because its text comes from your OpenAPI document.
+:::note The API reference isn't translated
+Its text comes from your OpenAPI document.
+:::

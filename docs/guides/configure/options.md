@@ -1,104 +1,114 @@
 ---
 title: JavaScript options
 description: Every option for the npm package and the command line.
+icon: list
+layout: wide
 order: 1
 ---
 
-All options are optional. For ASP.NET Core, see the [.NET options](options-dotnet.md).
+Pass these to `docly()` or `createHandler()`, or put them in a [config file](../get-started/static-site.md#use-a-config-file). They're all optional.
 
-## Core
+```js
+docly({
+  spec: "/openapi.json",
+  title: "Acme API",
+  themePreset: "ocean",
+});
+```
 
-| Option | Type | Default | Description |
+:::tip
+Press `/` to search for an option by name. For ASP.NET Core, see the [.NET options](options-dotnet.md).
+:::
+
+## Content
+
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `basePath` | `string` | `"/docs"` | URL prefix for all doc pages |
-| `spec` | `string \| object \| function \| false` | — | OpenAPI spec: a URL, an object, an async function, or `false` for guides-only |
-| `title` | `string` | `"API Reference"` | Page and sidebar title |
-| `documents` | `Array<{ name, spec } \| string>` | `["v1"]` | Multiple API versions; each gets a spec picker entry |
-| `documentName` | `string` | `"v1"` | Name for a single-document setup |
-| `openApiRoutePattern` | `string` | `"/openapi/{documentName}.json"` | URL template for fetching specs by document name |
-| `siteUrl` | `string` | request origin | Public origin for canonical links, sitemap and `llms.txt` |
-| `serverUrl` | `string` | — | Override the server URL in samples and try-it |
+| `spec` | URL, object, function or `false` | — | Your OpenAPI document. `false` gives a site of guides only |
+| `title` | `string` | `"API Reference"` | The site's title |
+| `guides` | folder or list of files | — | Your [Markdown guides](../writing/index.md) |
+| `changelog` | file or `{ source }` | — | Your [changelog](../writing/changelog.md) |
+| `publicDir` | folder | — | Images and other files |
+| `allowHtml` | `boolean` | `false` | Allows HTML blocks in guides |
+| `mermaidUrl` | `string` | jsDelivr | Where diagrams load Mermaid from. `""` turns them off |
+| `book` | `true` or `object` | — | Makes a [PDF book](../writing/book.md) |
 
-## Appearance
+## Addresses
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `themePreset` | `string` | `"default"` | Color preset: `default`, `purple`, `ocean`, `forest`, `solarized`, `sunset`, `mono` |
-| `theme` | `string` | `"system"` | Starting mode: `light`, `dark` or `system` |
-| `accentColor` | `string` | — | CSS color for links, active items and buttons |
-| `logoUrl` | `string` | — | Logo image URL in the top bar |
-| `customCss` | `string` | — | Extra CSS appended to the page |
+| `basePath` | `string` | `"/docs"` | Where the docs are served |
+| `siteUrl` | `string` | the request's | The [public address](hosting.md#set-the-public-address) |
+| `guidesRoute` | `string` | `"guides"` | Where the guides are, below the docs. `""` puts them at the root |
+| `apiReferenceUrl` | `string` | — | Where the API menu leads on a site of guides only |
 
-## Navigation
+## API versions
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `headerLinks` | `Array<{ text, url, primary? }>` | `[]` | Buttons on the right of the header |
-| `helpLinks` | `Array<{ text, url }>` | `[]` | Links in the "Help" menu on the guides tab row |
-| `signInUrl` | `string` | — | "Sign in" link in the header |
-| `signUpUrl` | `string` | — | "Create account" link next to sign-in |
+| `documents` | list of `{ name, spec }` or names | `["v1"]` | [Several versions](../api/index.md#show-several-versions) of your API |
+| `documentName` | `string` | `"v1"` | The name when there's only one |
+| `openApiRoutePattern` | `string` | `"/openapi/{documentName}.json"` | Where to find a version by its name |
 
 ## API reference
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `languages` | `string[]` | all eight | Code sample languages: `curl`, `csharp`, `javascript`, `python`, `go`, `java`, `php`, `ruby` |
-| `enableTryIt` | `boolean` | `true` | Show the try-it console |
-| `tryItPosition` | `string` | `"right"` | `"right"` (drawer) or `"bottom"` (Workbench with API Explorer and Inspector) |
-| `responseObjects` | `string` | `"link"` | `"link"` (links to object page) or `"inline"` (expand attributes inline) |
-| `responses` | `string` | `"list"` | `"list"` (all status codes) or `"returns"` (success answer with a Returns section) |
-| `splitPages` | `boolean \| "auto"` | `"auto"` | One page per resource; auto splits above 150 operations |
+| `languages` | list of names | all eight | [Code sample](../api/code-samples.md) languages, in order |
+| `serverUrl` | `string` | the document's | The server for samples and requests |
+| `enableTryIt` | `boolean` | `true` | Shows the [try-it console](../api/try-it.md) |
+| `tryItPosition` | `"right"` or `"bottom"` | `"right"` | Where the console opens |
+| `responses` | `"list"` or `"returns"` | `"list"` | `"returns"` shows the success answer in a Returns section |
+| `responseObjects` | `"link"` or `"inline"` | `"link"` | `"inline"` shows an object's attributes under the response |
+| `splitPages` | `boolean` or `"auto"` | `"auto"` | A page for each resource. `"auto"` does this above 150 operations |
 
-## Guides and content
+## Appearance
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `guides` | `string \| { dir } \| GuideFile[]` | — | Markdown guides folder or file list |
-| `changelog` | `string \| { source }` | — | Markdown changelog file or source |
-| `guidesRoute` | `string` | `"guides"` | URL segment for guides; `""` puts them at the docs root |
-| `tocPlacement` | `string` | `"aside"` | `"aside"` (right column) or `"sidebar"` (headings in left nav) |
-| `allowHtml` | `boolean` | `false` | Allow raw HTML blocks in guides |
-| `publicDir` | `string` | — | Folder of images and files guides can reference |
-| `mermaidUrl` | `string` | jsDelivr | URL for Mermaid diagram renderer; `""` disables |
-| `apiReferenceUrl` | `string` | — | Link for the API menu on a guides-only site |
+| `themePreset` | `string` | `"default"` | A [theme](themes.md): `default`, `purple`, `ocean`, `forest`, `solarized`, `sunset` or `mono` |
+| `theme` | `string` | `"system"` | The first mode shown: `light`, `dark` or `system` |
+| `accentColor` | CSS colour | the theme's | The colour of links and buttons |
+| `logoUrl` | `string` | — | The logo in the header |
+| `faviconUrl` | `string` | `logoUrl` | The browser tab's icon |
+| `customCss` | `string` | — | [Your own CSS](themes.md#make-it-your-own). A config file can name a `.css` file |
+| `tocPlacement` | `"aside"` or `"sidebar"` | `"aside"` | Where a page's headings are listed: on the right, or in the sidebar |
+| `pageLinks` | `boolean` | `true` | Links to the previous and next guide |
 
-## Internationalization
+## Header and accounts
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `locales` | `Array<string \| { code, name? }>` | `[]` | Languages the docs are available in; first is default |
-| `prefixDefaultLocale` | `boolean` | `false` | Give the default locale its own URL prefix (e.g. `/en/...`) |
-| `strings` | `Record<string, Record<string, string>>` | — | Interface text overrides by locale code and key |
+| `headerLinks` | list of `{ text, url, icon, primary }` | — | [Links in the header](header.md) |
+| `helpLinks` | list of `{ text, url }` | — | Links in the Help menu |
+| `signInUrl` | `string` | — | The "Sign in" link |
+| `signUpUrl` | `string` | — | The "Create account" link |
+| `personalize` | URL or function | — | Fills in a [reader's own details](personalisation.md) |
+| `oauth` | `object` | — | [OAuth settings](../api/authorization.md#set-up-oauth): `clientId`, `scopes`, `usePkce`, `additionalQueryParameters` |
+
+## Languages
+
+| Option | Type | Default | What it does |
+|---|---|---|---|
+| `locales` | list of codes or `{ code, name }` | — | Your docs' [languages](../writing/languages.md). The first is the default |
+| `prefixDefaultLocale` | `boolean` | `false` | Gives the default language a prefix too, such as `/en/` |
+| `strings` | `object` | — | Your own interface text, by language and key |
 
 ## AI and feedback
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `askAiEndpoint` | `string` | — | Endpoint for "Ask AI" questions about the API |
-| `askAiOwnModel` | `boolean` | `false` | Let readers use their own AI model (Anthropic, OpenAI, etc.) |
-| `openInAi` | `boolean` | `false` | "Open in ChatGPT" / "Open in Claude" on guide pages |
-| `feedbackEndpoint` | `string` | — | "Was this helpful?" endpoint for guide pages |
-| `llmsInstructions` | `string` | — | Markdown instructions for AI agents in `llms.txt` |
-| `contentSignal` | `string` | — | `Content-Signal` line in `robots.txt` for AI use terms |
+| `askAiEndpoint` | `string` | — | [Ask AI](ask-ai.md), through your endpoint |
+| `askAiOwnModel` | `boolean` | `false` | Ask AI, with the reader's own key |
+| `openInAi` | `boolean` | `false` | "Open in ChatGPT" and "Open in Claude" on guides |
+| `llmsInstructions` | `string` | — | [Advice for AI agents](ai-tools.md#guide-ai-agents) in `llms.txt` |
+| `contentSignal` | `string` | — | Your [terms for AI use](ai-tools.md#set-terms-for-ai-use), in `robots.txt` |
+| `feedbackEndpoint` | `string` | — | Where ["Was this page helpful?"](feedback.md) answers go |
 
-## Accounts
+## Scripts and caching
 
-| Option | Type | Default | Description |
+| Option | Type | Default | What it does |
 |---|---|---|---|
-| `personalize` | `string \| function` | — | URL or async function returning user context (name, auth, values) |
-| `oauth` | `object` | — | OAuth2/OIDC defaults: `clientId`, `scopes`, `usePkce`, `additionalQueryParameters` |
-
-## Book mode
-
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `book` | `boolean \| BookOptions` | — | Print-ready single page; `true` for defaults or `{ file, exclude, order, appendix, move, introduction }` |
-
-## Caching and scripts
-
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `cacheSeconds` | `number` | `60` | How long loaded specs, guides and rendered pages are reused |
-| `analytics` | `string \| object` | — | Analytics script. See [Analytics](analytics.md) |
-| `headScripts` | `string` | — | Raw HTML injected into `<head>` for scripts `analytics` doesn't cover |
-
+| `analytics` | `string` or `object` | — | Your [analytics](analytics.md) tool |
+| `headScripts` | HTML | — | Anything else to add to `<head>` |
+| `cacheSeconds` | `number` | `60` | How long a server reuses documents, guides and pages |

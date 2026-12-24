@@ -3,5 +3,16 @@
   "spec": "openapi.json",
   "siteUrl": "https://docly.damurka.com",
   "enableTryIt": false,
-  "headerLinks": [{ "text": "Docly documentation", "url": "/", "primary": true }]
+  "headerLinks": [
+    {
+      "text": "GitHub",
+      "url": "https://github.com/damurka/docly-js",
+      "icon": "github"
+    },
+    {
+      "text": "Docly documentation",
+      "url": "/",
+      "primary": true
+    }
+  ]
 }

@@ -1,22 +1,33 @@
 ---
 title: AI tools
 description: Make your documentation easy for AI tools to read.
+icon: sparkle
 order: 7
 ---
 
-These work without any setup:
+## Ready without any setup
 
-| Address | Content |
+| Address | What's there |
 |---|---|
 | Any page with `.md` added | The page as Markdown |
 | `llms.txt` | An index for AI tools |
 | `llms-full.txt` | Everything in one file |
 
-Pages also have **Copy for LLM** and **View as Markdown** buttons. When Docly runs on a server, a request with `Accept: text/markdown` gets Markdown at the page's usual address.
+Try it: [this page as Markdown](/configure/ai-tools.md) and [this site's `llms.txt`](/llms.txt).
+
+Readers also get **Copy for LLM** and **View as Markdown** buttons.
+
+:::tip On a server
+A request with `Accept: text/markdown` gets Markdown at the page's usual address.
+:::
+
+## Open pages in ChatGPT or Claude
+
+Set `openInAi` to `true`. Guides then get an **Open in…** menu, like the one at the top of this page.
 
 ## Guide AI agents
 
-`llmsInstructions` adds your guidance to `llms.txt`:
+Add your own advice to `llms.txt`:
 
 ```json
 { "llmsInstructions": "Use `POST /v2/payments`. `/v1/charges` is deprecated." }
@@ -24,7 +35,7 @@ Pages also have **Copy for LLM** and **View as Markdown** buttons. When Docly ru
 
 ## Publish skills
 
-Add `skill` to a guide's front matter to publish it as an agent skill. Say when to use it:
+Turn a guide into an agent skill by saying when to use it:
 
 ```markdown
 ---
@@ -37,12 +48,10 @@ Skills are listed at `.well-known/skills/index.json`.
 
 ## Set terms for AI use
 
-`contentSignal` adds a line to `robots.txt`, when the docs are at the root of the site:
+Add a line to `robots.txt`:
 
 ```json
 { "contentSignal": "ai-train=no, search=yes, ai-input=yes" }
 ```
 
-## Open in ChatGPT or Claude
-
-Set `openInAi` to `true` to add these links to guide pages. This site uses them.
+This works when the docs are at the root of the site.

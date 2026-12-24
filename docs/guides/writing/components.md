@@ -2,12 +2,20 @@
 title: Glossary, walkthroughs and landing pages
 sidebar_label: More page features
 description: Definitions on hover, code walkthroughs, banners and section cards.
+icon: layout
 order: 2
 ---
 
+Go further with definitions, code tours, banners and automatic cards.
+
 ## Glossary
 
-Set `glossary: true` in one guide's front matter. Each `##` heading is a term, and the paragraph under it is the definition:
+Explain a term once, and show it on hover everywhere.
+
+:::steps
+### Write the definitions
+
+Set `glossary: true` on one guide. Each `##` heading is a term:
 
 ```markdown
 ---
@@ -19,13 +27,16 @@ glossary: true
 A request your server receives when something happens.
 ```
 
-Write `[[webhook]]` in any guide to show the definition on hover. To change the words shown, use `[[webhook|webhooks]]`.
+### Use a term
+
+Write `[[webhook]]` in any guide. To show other words, write `[[webhook|webhooks]]`.
+:::
 
 ## Walkthroughs
 
-A walkthrough puts steps on the left and files on the right. The lines for each step are highlighted as the reader scrolls.
+Explain code step by step. The lines for each step are highlighted as the reader scrolls.
 
-````markdown
+:::example
 :::walkthrough
 @file server.js
 ```js
@@ -39,34 +50,47 @@ Import Express and create an app.
 @step Answer a request {server.js:3}
 Send some text back.
 :::
-````
+:::
 
 ## Banners
 
-`hero` makes a banner with text on the left and an image or diagram on the right:
+Put text on the left, and a picture or diagram on the right:
 
-```markdown
-:::hero Accept payments
-Take one-off and recurring payments.
+:::example
+:::hero Explore the Bookshop API
+See what Docly makes from an OpenAPI document.
 
-[Learn more](payments/index.md)
+[Open the example](/example/)
 
-![The checkout page](/images/checkout.png)
+![The Bookshop API's reference](/images/reference-light.png#light)
+![The Bookshop API's reference](/images/reference-dark.png#dark)
 :::
-```
+:::
+
+## Facts
+
+Short statements side by side, each with an optional [icon](icons.md):
+
+:::example
+:::facts
+- :icon[bolt] **Fast** Every page is rendered ahead.
+- :icon[lock] **Private** Nothing is sent anywhere.
+- :icon[globe] **Anywhere** Host the files where you like.
+:::
+:::
 
 ## Section cards
 
-`sections` adds a card for every tab, using its title and description:
+Add a card for every tab. The words come from each tab's first page:
 
-```markdown
+:::example
 :::sections
 :::
-```
+:::
 
 ## See also
 
-List related pages in front matter:
+List related pages at the top of a guide:
 
 ```markdown
 ---
@@ -79,10 +103,34 @@ related:
 
 ## Heading links
 
-Heading addresses follow GitHub's rules. To choose one, add it after the heading: `## Set up [#setup]`.
+Every heading has an address, following GitHub's rules. To choose your own, add it at the end:
 
-## Images and HTML
+```markdown
+## Set up [#setup]
+```
 
-Put images in a folder and set `publicDir` (`PublicPath` in .NET) to it. A file at `images/checkout.png` in that folder is served at `/images/checkout.png` below the docs.
+## Images
 
-HTML in guides is shown as text. Set `allowHtml` to `true` to use HTML blocks, but only for guides you trust.
+:::steps
+### Choose a folder
+
+Set `publicDir` to it (`PublicPath` in .NET).
+
+### Add the picture
+
+For example, save it as `images/checkout.png` in that folder.
+
+### Show it
+
+```markdown
+![The checkout page](/images/checkout.png)
+```
+:::
+
+## HTML
+
+HTML in guides is shown as text. To use HTML blocks, set `allowHtml` to `true`.
+
+:::warning
+Only do this for guides you trust.
+:::

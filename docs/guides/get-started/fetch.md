@@ -2,16 +2,28 @@
 title: Any Fetch runtime
 sidebar_label: Fetch runtimes
 description: Hono, Bun, Deno and Cloudflare Workers.
+icon: bolt
 order: 5
 ---
 
-`createHandler` returns a function that takes a `Request` and resolves to a `Response`:
+Docly runs anywhere that uses the standard `Request` and `Response`.
+
+:::steps
+### Install the package
+
+```bash
+npm install @damurka/docly
+```
+
+### Create a handler
 
 ```js
 import { createHandler } from "@damurka/docly";
 
 const docs = createHandler({ basePath: "/docs", spec: openapiObject });
 ```
+
+### Connect it
 
 :::tabs
 @tab Hono
@@ -32,7 +44,8 @@ Deno.serve((request) => docs(request));
 export default { fetch: (request) => docs(request) };
 ```
 :::
+:::
 
-:::note
-`guides`, `changelog` and `publicDir` paths are read from disk. On a runtime without a file system, pass the guides as a list of `{ path, source }`.
+:::note No file system?
+`guides`, `changelog` and `publicDir` paths are read from disk. Without one, pass `guides` as a list of `{ path, source }`.
 :::

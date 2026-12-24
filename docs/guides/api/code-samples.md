@@ -1,10 +1,26 @@
 ---
 title: Code samples
 description: Choose the languages and add samples for your own SDK.
+icon: code
 order: 3
 ---
 
-Docly writes a sample for every operation in cURL, C#, JavaScript, Python, Go, Java, PHP and Ruby. Choose which ones to show, and their order:
+Every operation gets samples in eight languages, with no setup:
+
+| Language | Name to use |
+|---|---|
+| cURL | `curl` |
+| C# | `csharp` |
+| JavaScript | `javascript` |
+| Python | `python` |
+| Go | `go` |
+| Java | `java` |
+| PHP | `php` |
+| Ruby | `ruby` |
+
+## Choose the languages
+
+List the ones you want, in order:
 
 :::tabs
 @tab JavaScript
@@ -17,15 +33,15 @@ app.MapDocly("/docs", o => o.WithLanguages("curl", "python", "javascript"));
 ```
 :::
 
-The names are `curl`, `csharp`, `javascript`, `python`, `go`, `java`, `php` and `ruby`.
+:::tip Link to a language
+Add it to a page's address, such as `?lang=python`.
+:::
 
-The reader's language is part of the address, such as `?lang=python`, so they can share a link to it.
+## Use realistic values
 
-## Realistic values
+Add `example` values to your OpenAPI document, and the samples use them. Otherwise, Docly picks a value that suits the field's name.
 
-Samples use the `example` values in your OpenAPI document. Without one, Docly picks a value that suits the field's name.
-
-## Your own SDK
+## Show your own SDK
 
 Add `x-codeSamples` to an operation:
 
@@ -40,4 +56,7 @@ paths:
             const customers = await acme.customers.list({ limit: 10 });
 ```
 
-Your sample is shown first, and readers can switch to the plain HTTP one. You can use a language Docly doesn't generate, such as Swift.
+- Your sample is shown first. Readers can switch to the plain HTTP one.
+- You can use any language, such as Swift.
+
+See it live: [List books](/example/books/list-books).

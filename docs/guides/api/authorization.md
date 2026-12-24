@@ -1,28 +1,37 @@
 ---
 title: Authorization
 description: Let readers sign in or enter a key to try requests.
+icon: key
 order: 4
 ---
 
-If your OpenAPI document has `securitySchemes`, readers get an **Authorize** button.
+Readers get an **Authorize** button when your OpenAPI document has `securitySchemes`.
 
-- **Bearer, basic and API key:** the reader types a value.
-- **OAuth 2 and OpenID Connect:** the reader signs in through a popup.
+| Scheme | The reader |
+|---|---|
+| Bearer, basic or API key | Types a value |
+| OAuth 2 or OpenID Connect | Signs in through a popup |
 
-Credentials stay in the browser tab's memory and are cleared when the page reloads.
+:::note Where credentials are kept
+Only in the browser tab's memory. Reloading the page clears them.
+:::
 
 ## Set up OAuth
 
 :::steps
 ### Register the redirect address
-Add `https://<your-host>/docs/oauth2-redirect` to your identity provider. Change `/docs` if your docs are somewhere else.
+
+Add this to your identity provider. Change `/docs` if your docs are somewhere else.
+
+```
+https://<your-host>/docs/oauth2-redirect
+```
 
 ### Allow the docs to get tokens
-The browser calls the token endpoint, so it must allow CORS from the docs.
+
+The browser calls the token endpoint, so it must allow requests from the docs with CORS.
 
 ### Set the client ID and scopes
-
-:::
 
 :::tabs
 @tab JavaScript
@@ -45,13 +54,14 @@ app.MapDocly("/docs", o =>
 });
 ```
 :::
-
-PKCE is on by default. Set `usePkce` to `false` only if your provider doesn't support it.
-
-:::warning
-Never put a client secret in these options. Everything in them is sent to the browser.
 :::
 
-.NET doesn't add security schemes to the OpenAPI document by itself. Add them with a document transformer.
+:::warning Never add a client secret
+Everything in these options is sent to the browser.
+:::
 
-To fill in a signed-in reader's own key, see [Personalisation](../configure/personalisation.md).
+## Good to know
+
+- **PKCE** is on by default. Set `usePkce` to `false` only if your provider doesn't support it.
+- **In .NET**, security schemes aren't added to the OpenAPI document for you. Add them with a document transformer.
+- **To fill in a reader's own key**, see [Personalisation](../configure/personalisation.md).

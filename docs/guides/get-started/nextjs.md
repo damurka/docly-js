@@ -1,17 +1,22 @@
 ---
 title: Next.js
 description: Serve the docs from an App Router route.
+icon: layers
 order: 3
 ---
 
-Install the package, then add one route file:
+:::steps
+### Install the package
 
 ```bash
 npm install @damurka/docly
 ```
 
+### Add a route
+
+Save this as `app/docs/[[...slug]]/route.js`:
+
 ```js
-// app/docs/[[...slug]]/route.js
 import { docly } from "@damurka/docly/next";
 
 export const GET = docly({
@@ -20,4 +25,13 @@ export const GET = docly({
 });
 ```
 
-The docs are at `/docs`. To use another address, move the route folder and set `basePath` to match.
+### Open the docs
+
+Start your app and go to `/docs`.
+:::
+
+:::tip Use another address
+Move the route folder, and set `basePath` to match.
+:::
+
+Next, see the [options](../configure/options.md).

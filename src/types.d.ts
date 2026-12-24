@@ -27,6 +27,8 @@ export interface DoclyOAuthOptions {
 export interface DoclyHeaderLink {
     text: string | Record<string, string>;
     url: string;
+    /** An icon's name ("github", "npm"…). The link is then the icon alone, unless it's `primary`. */
+    icon?: string;
     primary?: boolean;
 }
 export interface DoclyLink {
@@ -56,6 +58,8 @@ export interface DoclyOptions {
     theme?: "light" | "dark" | "system";
     accentColor?: string;
     logoUrl?: string;
+    /** The browser tab's icon. Without it, `logoUrl` is used. */
+    faviconUrl?: string;
     languages?: Language[];
     enableTryIt?: boolean;
     tryItPosition?: "right" | "bottom";
@@ -79,6 +83,8 @@ export interface DoclyOptions {
     prefixDefaultLocale?: boolean;
     allowHtml?: boolean;
     tocPlacement?: "aside" | "sidebar";
+    /** Links to the previous and next guide at the end of each one. On by default. */
+    pageLinks?: boolean;
     responseObjects?: "link" | "inline";
     responses?: "list" | "returns";
     mermaidUrl?: string;
@@ -124,6 +130,7 @@ export interface ResolvedOptions {
     tryItPosition: string;
     accentColor: string | null;
     logoUrl: string | null;
+    faviconUrl: string | null;
     languages: string[];
     enableTryIt: boolean;
     serverUrl: string | null;
@@ -132,6 +139,7 @@ export interface ResolvedOptions {
         text: string | Record<string, string>;
         url: string;
         primary: boolean;
+        icon?: string;
     }>;
     helpLinks: Array<{
         text: string | Record<string, string>;
@@ -150,6 +158,7 @@ export interface ResolvedOptions {
     prefixDefaultLocale: boolean;
     allowHtml: boolean;
     tocPlacement: string;
+    pageLinks: boolean;
     responseObjects: string;
     responses: string;
     mermaidUrl: string | null;

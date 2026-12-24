@@ -1,16 +1,20 @@
 ---
 title: ASP.NET Core
 description: Serve the docs from your .NET app with a NuGet package. No Node needed.
+icon: code
 order: 6
 ---
 
-`Docly.AspNetCore` supports .NET 8, 9 and 10. It renders the same pages as the npm package.
+Add the docs to an app on .NET 8, 9 or 10. You don't need Node.js.
+
+:::steps
+### Install the package
 
 ```bash
 dotnet add package Docly.AspNetCore
 ```
 
-## Add the docs to your app
+### Add the docs to your app
 
 :::tabs
 @tab .NET 9 and later
@@ -38,7 +42,10 @@ app.Run();
 ```
 :::
 
-Open `/docs` in your browser.
+### Open the docs
+
+Run your app and go to `/docs`.
+:::
 
 ## Set options
 
@@ -58,9 +65,11 @@ app.MapDocly("/docs", o =>
 
 See [every .NET option](../configure/options-dotnet.md).
 
-## Include the guides when you publish
+## Common tasks
 
-Paths are relative to the app's content root. Copy the folder with the app by adding this to the project file:
+### Publish your guides with the app
+
+Copy the folder by adding this to your project file:
 
 ```xml
 <ItemGroup>
@@ -68,26 +77,28 @@ Paths are relative to the app's content root. Copy the folder with the app by ad
 </ItemGroup>
 ```
 
-## Limit who can read the docs
+Paths such as `docs/guides` are relative to the app's content root.
 
-`MapDocly` returns an endpoint group, so the usual methods work:
+### Limit who can read the docs
 
 ```csharp
 app.MapDocly().RequireAuthorization("Admins");
 ```
 
-If only your OpenAPI endpoint needs authorization, Docly checks each reader against the same policy before it puts the document in a page.
+:::note Only the OpenAPI endpoint is protected?
+Docly checks each reader against the same policy before showing them the document.
+:::
 
-## Supply the OpenAPI document yourself
+### Load the OpenAPI document from somewhere else
 
-By default, Docly reads the document from your app. To load it from somewhere else, return it as JSON or YAML text:
+Return it as JSON or YAML text:
 
 ```csharp
 app.MapDocly("/docs", o => o.WithSpecProvider(async (context, name) =>
     await File.ReadAllTextAsync($"specs/{name}.json")));
 ```
 
-## Serve guides without an API
+### Serve guides without an API
 
 ```csharp
 app.MapDocly("/", o =>
@@ -98,6 +109,10 @@ app.MapDocly("/", o =>
 });
 ```
 
-:::note
-The [static site](static-site.md) builder, [R packages](r-packages.md) and the [PDF book](../writing/book.md) are part of the npm package's command line. You can run it on a .NET project's OpenAPI document too.
-:::
+## Only in the npm package
+
+These need the npm command line, which also works on a .NET project's OpenAPI document:
+
+- [Static sites](static-site.md)
+- [R packages](r-packages.md)
+- [The PDF book](../writing/book.md)

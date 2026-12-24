@@ -1,29 +1,52 @@
 ---
 title: Hosting and caching
 description: Addresses, caching and search engines.
+icon: cloud
 order: 10
 ---
 
 ## Set the public address
 
-Set `siteUrl` when the docs' public address isn't the one your app sees, such as behind a proxy. Docly uses it for canonical links, `sitemap.xml` and `llms.txt`. A static site has no sitemap without it.
+```json
+{ "siteUrl": "https://docs.acme.dev" }
+```
 
-## Caching
+Set it when:
 
-On a server, Docly reuses OpenAPI documents, guides and pages for one minute. Change this with `cacheSeconds` in JavaScript or `CacheDuration` in .NET. Scripts and styles have a version in their address, so browsers can keep them.
+- you build a static site, or it gets no `sitemap.xml`
+- your app is behind a proxy, so it sees a different address
 
-A static site has nothing to refresh. Build it again to update it.
+Docly uses it for canonical links, `sitemap.xml` and `llms.txt`.
+
+## Update the docs
+
+| Docs on | To show changes |
+|---|---|
+| A server | Wait a minute. Docly reuses documents, guides and pages until then |
+| A static site | Build it again |
+
+To change the minute, set `cacheSeconds` in JavaScript or `CacheDuration` in .NET.
+
+:::note Scripts and styles
+Their addresses include a version, so browsers can keep them.
+:::
 
 ## Search engines
 
-Pages are complete HTML with their own title, description and canonical link. Addresses that don't exist return a 404. When the docs are at the root of the site, there's also a `robots.txt`.
+These are ready without any setup:
+
+- Complete HTML pages, each with a title, description and canonical link
+- A 404 for addresses that don't exist
+- `robots.txt`, when the docs are at the root of the site
 
 ## Outside services
 
-Docly's pages load their scripts and styles from your own site. There are two exceptions:
+Scripts and styles load from your own site, with two exceptions:
 
-- Mermaid loads from jsDelivr on pages with a diagram. Set `mermaidUrl` to host it yourself, or to `""` to show the source instead.
-- [Analytics](analytics.md) scripts load from the service you choose.
+| Loads | When | To change it |
+|---|---|---|
+| Mermaid, from jsDelivr | On pages with a diagram | Set `mermaidUrl` to your own copy, or to `""` to show the source |
+| [Analytics](analytics.md) | If you turn it on | Choose another tool |
 
 ## The Docly link
 

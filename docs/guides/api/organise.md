@@ -1,14 +1,15 @@
 ---
 title: Organise the reference
 description: Split the introduction, group resources and place objects.
+icon: folder
 order: 1
 ---
 
-These settings go in your OpenAPI document, so they work the same everywhere.
+Add these settings to your OpenAPI document. They work the same in npm and .NET.
 
 ## Split the introduction into topics
 
-Each `##` heading in `info.description` becomes a section with its own address and sidebar link. Code blocks in it move to the right-hand column.
+Each `##` heading in `info.description` gets its own address and sidebar link:
 
 ```yaml
 info:
@@ -23,16 +24,22 @@ info:
     Failed requests return a `4xx` status.
 ```
 
-To list an object's attributes in a topic, name it in an `attributes` block:
+Code blocks move to the right-hand column. See it live: [Authentication](/example/authentication).
+
+### List an object's attributes
+
+Name the object in an `attributes` block:
 
 ```markdown
 :::attributes Error
 :::
 ```
 
+See it live: [Errors](/example/errors).
+
 ## Group the resources
 
-`x-tagGroups` puts tags in sidebar sections. Tags in no group appear under "Resources".
+Put tags in sidebar sections with `x-tagGroups`:
 
 ```yaml
 x-tagGroups:
@@ -40,9 +47,11 @@ x-tagGroups:
     tags: [Customers, Orders]
 ```
 
+Tags in no group appear under "Resources". See it live in the [example's sidebar](/example/).
+
 ## Show a resource's object first
 
-`x-docly-object` on a tag names the schema that the resource is about. It's shown at the top of the resource, at `/docs/customers/object`.
+Name the object on its tag with `x-docly-object`:
 
 ```yaml
 tags:
@@ -50,9 +59,11 @@ tags:
     x-docly-object: Customer
 ```
 
+It's shown at the top of the resource. See it live: [the Book object](/example/books/object).
+
 ## Describe what an operation returns
 
-`x-docly-returns` on a response replaces its text, which helps when no object describes the answer:
+When no object describes the answer, say it with `x-docly-returns`:
 
 ```yaml
 responses:
@@ -61,14 +72,18 @@ responses:
     x-docly-returns: Returns nothing if the customer was deleted.
 ```
 
-Two options change how answers look:
+See it live: [Delete a book](/example/books/delete-a-book).
+
+## Change how answers look
 
 | JavaScript | C# | Shows |
 |---|---|---|
 | `responses: "returns"` | `WithReturnsSection()` | A "Returns" section for the success answer |
 | `responseObjects: "inline"` | `WithResponseObjectsInline()` | An object's attributes under the response, instead of a link, on large APIs |
 
-## Add extensions in .NET
+## Add settings from .NET
+
+Change the generated document with a transformer:
 
 ```csharp
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((doc, _, _) =>

@@ -3,7 +3,7 @@
   "info": {
     "title": "Bookshop API",
     "version": "1.0.0",
-    "description": "A made-up API that shows what Docly does with an OpenAPI document. There is no server behind it.\n\n## Authentication\n\nSend your API key as a bearer token:\n\n```bash\ncurl https://api.bookshop.example/v1/books -H \"Authorization: Bearer YOUR_API_KEY\"\n```\n\n## Errors\n\nFailed requests return a `4xx` status and an error with a `code` and a `message`."
+    "description": "A made-up API that shows what Docly does with an OpenAPI document. There is no server behind it.\n\n## Authentication\n\nSend your API key as a bearer token:\n\n```bash\ncurl https://api.bookshop.example/v1/books -H \"Authorization: Bearer YOUR_API_KEY\"\n```\n\n## Errors\n\nFailed requests return a `4xx` status and an error.\n\n:::attributes Error\n:::\n\n```json\n{\n  \"code\": \"not_found\",\n  \"message\": \"No book has this ID.\"\n}\n```"
   },
   "servers": [
     {
@@ -18,11 +18,13 @@
   "tags": [
     {
       "name": "Books",
-      "description": "The books on sale."
+      "description": "The books on sale.",
+      "x-docly-object": "Book"
     },
     {
       "name": "Orders",
-      "description": "Orders placed by customers."
+      "description": "Orders placed by customers.",
+      "x-docly-object": "Order"
     }
   ],
   "paths": {
@@ -79,7 +81,19 @@
               }
             }
           }
-        }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "JavaScript",
+            "label": "Bookshop SDK",
+            "source": "import { Bookshop } from \"bookshop\";\n\nconst shop = new Bookshop(\"YOUR_API_KEY\");\nconst books = await shop.books.list({ limit: 10 });"
+          },
+          {
+            "lang": "Python",
+            "label": "Bookshop SDK",
+            "source": "from bookshop import Bookshop\n\nshop = Bookshop(\"YOUR_API_KEY\")\nbooks = shop.books.list(limit=10)"
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -178,7 +192,7 @@
           "Books"
         ],
         "operationId": "deleteBook",
-        "summary": "Remove a book",
+        "summary": "Delete a book",
         "parameters": [
           {
             "name": "id",
@@ -193,7 +207,8 @@
         ],
         "responses": {
           "204": {
-            "description": "Removed"
+            "description": "Removed",
+            "x-docly-returns": "Returns nothing if the book was deleted."
           },
           "401": {
             "description": "The API key is missing or wrong",
@@ -452,5 +467,19 @@
         }
       }
     }
-  }
+  },
+  "x-tagGroups": [
+    {
+      "name": "Catalogue",
+      "tags": [
+        "Books"
+      ]
+    },
+    {
+      "name": "Selling",
+      "tags": [
+        "Orders"
+      ]
+    }
+  ]
 }

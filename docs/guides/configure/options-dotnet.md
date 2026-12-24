@@ -1,14 +1,28 @@
 ---
 title: .NET options
 description: Every option in Docly.AspNetCore.
+icon: list
+layout: wide
 order: 2
 ---
 
-Set these on the options object in `MapDocly`. Where there's a method, you can chain it.
+Set these in `MapDocly`. They're all optional.
+
+```csharp
+app.MapDocly("/docs", o =>
+{
+    o.WithTitle("Acme API").WithThemePreset("ocean");   // methods can be chained
+    o.LogoUrl = "/logo.svg";                             // the rest are properties
+});
+```
+
+:::tip
+Press `/` to search for an option by name.
+:::
 
 ## Content
 
-| Property | Method | Default | Description |
+| Property | Method | Default | What it does |
 |---|---|---|---|
 | `Title` | `WithTitle` | `"API Reference"` | Page and sidebar title |
 | `OpenApiRoutePattern` | `WithOpenApiRoutePattern` | `"/openapi/{documentName}.json"` | Where your app serves its OpenAPI documents |
@@ -25,21 +39,23 @@ Set these on the options object in `MapDocly`. Where there's a method, you can c
 
 ## Appearance
 
-| Property | Method | Default | Description |
+| Property | Method | Default | What it does |
 |---|---|---|---|
 | `ThemePreset` | `WithThemePreset` | `"default"` | See [Themes](themes.md) |
 | `Theme` | | `"system"` | `light`, `dark` or `system` |
 | `AccentColor` | `WithAccentColor` | the preset's | Colour of links and buttons |
 | `LogoUrl` | | none | Logo in the top bar |
+| `FaviconUrl` | | `LogoUrl` | The browser tab's icon |
 | `CustomCss` | | none | CSS added to every page |
 | `TocPlacement` | | `"aside"` | `sidebar` lists a page's headings in the left sidebar |
+| `PageLinks` | | `true` | Links to the previous and next guide |
 | `HeaderLinks` | `AddHeaderLink` | none | See [Header and links](header.md) |
 | `HelpLinks` | `AddHelpLink` | none | Links in the Help menu |
 | `SignInUrl`, `SignUpUrl` | `WithSignIn` | none | Account links |
 
 ## API reference
 
-| Property | Method | Default | Description |
+| Property | Method | Default | What it does |
 |---|---|---|---|
 | `Languages` | `WithLanguages` | all eight | [Code sample](../api/code-samples.md) languages |
 | `EnableTryIt` | | `true` | Show the [try-it console](../api/try-it.md) |
@@ -52,7 +68,7 @@ Set these on the options object in `MapDocly`. Where there's a method, you can c
 
 ## Languages
 
-| Property | Method | Default | Description |
+| Property | Method | Default | What it does |
 |---|---|---|---|
 | `Locales` | `AddLocale` | none | See [Languages](../writing/languages.md) |
 | `PrefixDefaultLocale` | | `false` | Give the default language a prefix too |
@@ -60,7 +76,7 @@ Set these on the options object in `MapDocly`. Where there's a method, you can c
 
 ## AI, feedback and accounts
 
-| Property | Method | Default | Description |
+| Property | Method | Default | What it does |
 |---|---|---|---|
 | `AskAiEndpoint` | `WithAskAi` | none | See [Ask AI](ask-ai.md) |
 | `AskAiOwnModel` | | `false` | Let readers use their own model |
@@ -73,7 +89,7 @@ Set these on the options object in `MapDocly`. Where there's a method, you can c
 
 ## Serving
 
-| Property | Method | Default | Description |
+| Property | Method | Default | What it does |
 |---|---|---|---|
 | `SiteUrl` | `WithSiteUrl` | the request's | Public address for canonical links and the sitemap |
 | `ServerRendering` | | `true` | Render pages on the server |

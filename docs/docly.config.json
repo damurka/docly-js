@@ -1,18 +1,35 @@
 {
   "title": "Docly",
+  "logoUrl": "/logo.svg",
+  "customCss": "theme.css",
   "spec": false,
   "guides": "guides",
+  "publicDir": "public",
   "changelog": "CHANGELOG.md",
   "guidesRoute": "",
   "siteUrl": "https://docly.damurka.com",
   "apiReferenceUrl": "/example/",
   "openInAi": true,
   "headerLinks": [
-    { "text": "npm", "url": "https://www.npmjs.com/package/@damurka/docly" },
-    { "text": "GitHub", "url": "https://github.com/damurka/docly-js", "primary": true }
+    {
+      "text": "npm",
+      "url": "https://www.npmjs.com/package/@damurka/docly",
+      "icon": "npm"
+    },
+    {
+      "text": "GitHub",
+      "url": "https://github.com/damurka/docly-js",
+      "icon": "github"
+    }
   ],
   "helpLinks": [
-    { "text": "Report a problem", "url": "https://github.com/damurka/docly-js/issues" },
-    { "text": "Docly for ASP.NET Core", "url": "https://github.com/damurka/docly-dotnet" }
+    {
+      "text": "Report a problem",
+      "url": "https://github.com/damurka/docly-js/issues"
+    },
+    {
+      "text": "Docly for ASP.NET Core",
+      "url": "https://github.com/damurka/docly-dotnet"
+    }
   ]
 }

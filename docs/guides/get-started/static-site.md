@@ -1,31 +1,45 @@
 ---
 title: Static site
 description: Build plain files you can host anywhere.
+icon: terminal
 order: 1
 ---
 
-`docly build` writes one HTML file per page, with a Markdown copy of each, the search index, `llms.txt` and a `404.html`.
+One command turns your files into a website. Host it on Netlify, S3 or any web server.
 
 ```bash
 npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.dev
 ```
 
-| Option | Does |
+## What you get
+
+- An HTML file for each page
+- A Markdown copy of each page
+- A search index
+- `llms.txt`, for AI tools
+- `404.html`
+
+## Command options
+
+| Option | What it's for |
 |---|---|
-| `--spec <file\|url>` | The OpenAPI document, as JSON or YAML |
-| `--config <file>` | An options file: `docly.config.json`, `.js` or `.mjs` |
-| `--out <dir>` | Output folder. The default is `dist` |
-| `--base <path>` | The path the site is served from, such as `/my-project` |
-| `--site-url <url>` | The public address. Needed for `sitemap.xml` and canonical links |
+| `--spec <file\|url>` | Your OpenAPI document, as JSON or YAML |
 | `--guides <dir>` | A folder of [Markdown guides](../writing/index.md) |
 | `--r-package <dir>` | An [R package](r-packages.md) to document |
-| `--public <dir>` | Images and other files, copied to the same paths |
 | `--changelog <file>` | A Markdown changelog |
+| `--public <dir>` | Images and other files to copy |
 | `--title <text>` | The site's title |
+| `--out <dir>` | The output folder. The default is `dist` |
+| `--base <path>` | The path the site is served from, such as `/my-project` |
+| `--site-url <url>` | The public address. Needed for `sitemap.xml` |
+| `--config <file>` | A file with these and other options |
 
 ## Use a config file
 
-Other [options](../configure/options.md) go in a config file. Paths in it are relative to the file.
+:::steps
+### Create the file
+
+Name it `docly.config.json`, `.js` or `.mjs`. Paths in it are relative to the file.
 
 ```json
 {
@@ -36,14 +50,24 @@ Other [options](../configure/options.md) go in a config file. Paths in it are re
 }
 ```
 
+### Build with it
+
 ```bash
 npx docly build --config docs/docly.config.json
 ```
+:::
+
+See [every option](../configure/options.md) you can put in it.
 
 ## Build a site without an API
 
-Set `spec` to `false`. Set `guidesRoute` to an empty string to put the guides at the root of the site:
+Turn the API off with `spec`, and put the guides at the root with `guidesRoute`:
 
 ```json
-{ "title": "Handbook", "spec": false, "guides": "guides", "guidesRoute": "" }
+{
+  "title": "Handbook",
+  "spec": false,
+  "guides": "guides",
+  "guidesRoute": ""
+}
 ```

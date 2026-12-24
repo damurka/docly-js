@@ -1,10 +1,14 @@
 ---
 title: Feedback
 description: Ask readers if a guide was helpful.
+icon: thumbsup
 order: 9
 ---
 
-Set `feedbackEndpoint` to show "Was this page helpful?" at the end of each guide:
+Ask "Was this page helpful?" at the end of each guide.
+
+:::steps
+### Turn it on
 
 :::tabs
 @tab JavaScript
@@ -17,7 +21,9 @@ app.MapDocly("/docs", o => o.WithGuides("guides").WithFeedback("/docs-feedback")
 ```
 :::
 
-Each answer is sent to your endpoint as a `POST` request:
+### Save the answers
+
+Docly sends each one to your endpoint as a `POST` request:
 
 ```json
 {
@@ -27,5 +33,8 @@ Each answer is sent to your endpoint as a `POST` request:
   "locale": "en"
 }
 ```
+:::
 
+:::note
 `locale` is `null` when the site has one language.
+:::

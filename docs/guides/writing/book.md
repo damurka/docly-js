@@ -1,28 +1,52 @@
 ---
 title: PDF book
 description: Print all your guides as one document.
-order: 5
+icon: book
+order: 6
 ---
 
-The [command line](../get-started/static-site.md) can join the guides into one book, with a cover, contents, page numbers and cross-references.
+Join all your guides into one PDF, with a cover, contents, page numbers and cross-references.
+
+Set `book` in your config file, then [build the site](../get-started/static-site.md):
 
 ```json
 { "title": "Handbook", "guides": "guides", "spec": false, "book": true }
 ```
 
-It writes `book.html` and `docs.pdf` next to the site. Printing the PDF needs Node.js 22 or later, and Chrome or Edge. If Docly can't find the browser, set `DOCLY_CHROME` to its path. Without one, you still get `book.html`.
+You get two more files:
 
-To change the book, pass an object:
+- `docs.pdf`
+- `book.html`, the same book as a web page
 
-| Setting | Does |
+## What the PDF needs
+
+- Node.js 22 or later
+- Chrome or Edge
+
+:::note Browser not found?
+Set `DOCLY_CHROME` to its path. Without a browser, you still get `book.html`.
+:::
+
+## Change the book
+
+Pass an object instead of `true`:
+
+```json
+{ "book": { "file": "handbook.pdf", "exclude": ["archive"], "introduction": true } }
+```
+
+| Setting | What it does |
 |---|---|
 | `file` | The PDF's name. The default is `docs.pdf` |
-| `exclude` | A list of sections or pages to leave out |
-| `order` | A list of sections in the order you want. The others follow |
-| `appendix` | A list of pages to put in an appendix at the end |
+| `exclude` | Sections or pages to leave out |
+| `order` | Sections in the order you want. The others follow |
+| `appendix` | Pages to put in an appendix at the end |
 | `move` | Puts a page in another section: `{ "get-started/faq": "reference" }` |
 | `introduction` | `true` makes the home page the first chapter |
 
-Name a section by its folder, such as `get-started`, and a page by its address, such as `get-started/install`.
+- **Name a section** by its folder, such as `get-started`.
+- **Name a page** by its address, such as `get-started/install`.
 
-This is separate from the **Download PDF** button on each guide, which prints that page.
+:::tip Only need one page?
+Readers can use **Download PDF** on any guide.
+:::

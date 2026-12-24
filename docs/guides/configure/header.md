@@ -1,8 +1,11 @@
 ---
 title: Header and links
 description: Add buttons, a Help menu and account links.
+icon: link
 order: 4
 ---
+
+Add your own links to the header and the Help menu.
 
 :::tabs
 @tab JavaScript
@@ -10,6 +13,7 @@ order: 4
 docly({
   headerLinks: [
     { text: "Dashboard", url: "https://dashboard.acme.dev" },
+    { text: "GitHub", url: "https://github.com/acme/api", icon: "github" },
     { text: "Get an API key", url: "https://acme.dev/signup", primary: true },
   ],
   helpLinks: [{ text: "Status", url: "https://status.acme.dev" }],
@@ -21,14 +25,28 @@ docly({
 ```csharp
 app.MapDocly("/docs", o => o
     .AddHeaderLink("Dashboard", "https://dashboard.acme.dev")
+    .AddHeaderLink("GitHub", "https://github.com/acme/api", icon: "github")
     .AddHeaderLink("Get an API key", "https://acme.dev/signup", primary: true)
     .AddHelpLink("Status", "https://status.acme.dev")
     .WithSignIn("/login", "/register"));
 ```
 :::
 
-- **Header links** are buttons on the right. On narrow screens only the `primary` ones stay, and phones show none.
-- **Help links** are in the Help menu on guide pages, and at the bottom of each page.
-- **Account links** hide once [personalisation](personalisation.md) returns a reader.
+## Where each link goes
 
-In JavaScript, the text can depend on the language: `{ "en": "Download", "fr": "Télécharger" }`. In both packages, `{locale}` in an address becomes the reader's language.
+| Link | Shown |
+|---|---|
+| Header link | On the right of the header |
+| With `icon` | As the [icon](../writing/icons.md) alone, like :icon[github] at the top of this page |
+| With `primary` | As a filled button |
+| Help link | In the Help menu, and at the bottom of each page |
+| Sign in and sign up | In the header, until [personalisation](personalisation.md) returns a reader |
+
+:::note On narrow screens
+Only icons and `primary` links stay in the header.
+:::
+
+## Links in several languages
+
+- **Text:** in JavaScript, give one for each language: `{ "en": "Download", "fr": "Télécharger" }`.
+- **Address:** write `{locale}` where the reader's language goes.

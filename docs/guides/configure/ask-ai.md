@@ -1,10 +1,22 @@
 ---
 title: Ask AI
 description: Answer readers' questions with a model you choose.
+icon: chat
 order: 8
 ---
 
-Set `askAiEndpoint` to add an **Ask AI** button. Questions go to your own endpoint, so you choose the model and pay for its use.
+Add an **Ask AI** button to your docs. There are two ways:
+
+| | Your own endpoint | The reader's own key |
+|---|---|---|
+| Who pays | You | The reader |
+| Works on a static site | If you host the endpoint | Yes |
+| Set | `askAiEndpoint` | `askAiOwnModel` |
+
+## Use your own endpoint
+
+:::steps
+### Turn it on
 
 :::tabs
 @tab JavaScript
@@ -17,25 +29,9 @@ app.MapDocly("/docs", o => o.WithAskAi("/ai/ask"));
 ```
 :::
 
-## Write the endpoint
+### Answer the questions
 
-Docly sends a `POST` request:
-
-```json
-{
-  "question": "How do I list customers?",
-  "context": { "label": "List customers", "markdown": "## List customers …" },
-  "history": [
-    { "role": "user", "content": "…" },
-    { "role": "assistant", "content": "…" }
-  ],
-  "api": { "title": "Acme API", "document": "v1" }
-}
-```
-
-`context` is the section the reader asked about, or `null`. Reply with streamed `text/plain`, which is shown as it arrives, or with JSON: `{ "answer": "…" }`. Answers are shown as Markdown.
-
-In these examples, `askYourModel` stands for your own code:
+Replace `askYourModel` with your own code:
 
 :::tabs
 @tab JavaScript
@@ -55,11 +51,42 @@ record AskContext(string Label, string Markdown);
 record AskTurn(string Role, string Content);
 ```
 :::
-
-:::warning
-Limit how often each reader can ask. Every question uses your AI credit.
 :::
 
-## Let readers use their own model
+:::warning Limit how often each reader can ask
+Every question uses your AI credit.
+:::
 
-Set `askAiOwnModel` to `true`. Readers enter a key for Anthropic, OpenAI or a compatible service. The key stays in their browser and is sent only to that service. This works on a static site, with no endpoint.
+### What Docly sends
+
+A `POST` request with this body:
+
+```json
+{
+  "question": "How do I list customers?",
+  "context": { "label": "List customers", "markdown": "## List customers …" },
+  "history": [
+    { "role": "user", "content": "…" },
+    { "role": "assistant", "content": "…" }
+  ],
+  "api": { "title": "Acme API", "document": "v1" }
+}
+```
+
+`context` is the section the reader asked about, or `null`.
+
+### What to send back
+
+Either of these, written in Markdown:
+
+- **JSON:** `{ "answer": "…" }`
+- **Streamed `text/plain`:** shown as it arrives
+
+## Use the reader's own key
+
+```json
+{ "askAiOwnModel": true }
+```
+
+- Readers enter a key for Anthropic, OpenAI or a compatible service.
+- The key stays in their browser, and is sent only to that service.

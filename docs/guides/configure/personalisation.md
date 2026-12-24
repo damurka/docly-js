@@ -1,10 +1,15 @@
 ---
 title: Personalisation
 description: Fill in a signed-in reader's own name, keys and values.
+icon: user
 order: 6
 ---
 
-When your app knows who is reading, Docly can put their test key in the code samples and the try-it console.
+Show signed-in readers their own test key in the code samples and the try-it console.
+
+## Return the reader's details
+
+Return nothing for readers who aren't signed in.
 
 :::tabs
 @tab JavaScript
@@ -36,17 +41,27 @@ app.MapDocly("/docs", o => o.WithPersonalization(context =>
 ```
 :::
 
+:::warning Return test keys only
+Anyone using the reader's browser can see them.
+:::
+
+## What you can return
+
 | Field | Used for |
 |---|---|
 | `user` | The name in the header |
-| `auth` | Credentials, by the name of the security scheme in your OpenAPI document |
+| `auth` | Keys, by the name of the security scheme in your OpenAPI document |
 | `values` | Example parameter values, by name |
 | `showInSamples` | `false` keeps placeholders in the code samples |
 
-The page asks for these after it loads, and they are never cached. The pages themselves stay the same for everyone.
+## On a static site
 
-You can also pass the address of your own endpoint, as `personalize` in JavaScript or `PersonalizeEndpoint` in .NET. A static site needs this, because it has no server code.
+A static site has no server code, so give the address of your own endpoint:
 
-:::warning
-Return test keys only. Anyone using the reader's browser can see them.
-:::
+- **JavaScript or a config file:** set `personalize` to the address.
+- **.NET:** set `PersonalizeEndpoint`.
+
+## Privacy
+
+- The details are requested after the page loads, and never cached.
+- The pages themselves are the same for everyone.

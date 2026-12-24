@@ -1,19 +1,21 @@
 ---
 title: GitHub Pages
 description: Publish your documentation from a GitHub repository.
+icon: github
 order: 2
 ---
 
-This site is published this way: a workflow runs `docly build` on each push and deploys the result.
+Publish your docs every time you push. This site is published the same way.
 
 :::steps
 ### Turn on Pages
 
-In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+1. In your repository, open **Settings → Pages**.
+2. Set **Source** to **GitHub Actions**.
 
 ### Add a workflow
 
-Save this as `.github/workflows/docs.yml`. Change the branch, the config path and `my-repo` to match your repository.
+Save this as `.github/workflows/docs.yml`:
 
 ```yaml
 name: Documentation
@@ -44,11 +46,17 @@ jobs:
         uses: actions/deploy-pages@v5
 ```
 
+### Change three things
+
+- `main`: your default branch
+- `docs/docly.config.json`: your config file
+- `/my-repo`: your repository's name
+
 ### Push
 
-The site appears at `https://<owner>.github.io/my-repo/`.
+Your site appears at `https://<owner>.github.io/my-repo/`.
 :::
 
-:::note
-Leave out `--base` when the site has its own domain, or when the repository is named `<owner>.github.io`.
+:::note When to leave out `--base`
+Remove it if the site has its own domain, or if the repository is named `<owner>.github.io`.
 :::

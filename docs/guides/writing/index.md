@@ -2,10 +2,14 @@
 title: Write guides
 tab: Writing
 description: Add Markdown pages to your documentation.
+icon: pencil
 order: 3
 ---
 
-Set `guides` (`WithGuides` in .NET) to a folder of Markdown files. The folders become the site's navigation:
+Guides are Markdown files in a folder. The folders become your site's navigation.
+
+:::steps
+### Create the files
 
 ```
 guides/
@@ -18,9 +22,27 @@ guides/
       caching.md
 ```
 
-## Front matter
+### Tell Docly where they are
 
-Every setting is optional.
+:::tabs
+@tab Command line
+```bash
+npx docly build --guides guides --spec openapi.yaml
+```
+@tab JavaScript
+```js
+docly({ spec: "/openapi.json", guides: "guides" });
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides"));
+```
+:::
+:::
+
+## Page settings
+
+Put settings between `---` lines at the top of a page. They're all optional.
 
 ```markdown
 ---
@@ -30,25 +52,44 @@ order: 2
 ---
 ```
 
-| Setting | Does |
+### For any page
+
+| Setting | What it does |
 |---|---|
 | `title` | The page's title. Without it, Docly uses the first heading |
-| `description` | Shown in search engines and in `llms.txt` |
-| `order` | Position in the sidebar, or of the tab in a folder's `index.md` |
+| `description` | Shown in search engines and `llms.txt` |
+| `icon` | An [icon](icons.md) for the sidebar and cards |
+| `order` | The page's place in the sidebar |
 | `sidebar_label` | A shorter name for the sidebar |
-| `tab` | The folder's tab label, in its `index.md`. `false` gives it no tab |
-| `group` | The folder's sidebar heading, in its `index.md` |
+| `related` | Pages to list under [See also](components.md#see-also) |
+
+### For a folder
+
+Put these in the folder's `index.md`:
+
+| Setting | What it does |
+|---|---|
+| `tab` | The name on the tab. `false` gives the folder no tab |
+| `order` | The tab's place |
+| `group` | The folder's heading in the sidebar |
+
+### For special pages
+
+| Setting | What it does |
+|---|---|
 | `layout` | `wide` uses the full width. `landing` also hides the sidebar |
 | `toc` | `true` or `false` shows or hides "On this page" |
 | `hidden` | `true` builds the page without listing it |
-| `glossary` | `true` makes the page the [glossary](components.md#glossary) |
-| `skill` | Publishes the page as an [agent skill](../configure/ai-tools.md#publish-skills) |
-| `related` | A list of guides or links for "See also" |
+| `glossary` | `true` makes it the [glossary](components.md#glossary) |
+| `skill` | Publishes it as an [agent skill](../configure/ai-tools.md#publish-skills) |
 
 ## Next
 
-- [Markdown features](markdown.md)
-- [More page features](components.md): glossary, walkthroughs and banners
-- [Languages](languages.md)
-- [Changelog](changelog.md)
-- [PDF book](book.md)
+:::cards
+- [Markdown features](markdown.md): Callouts, steps, tabs, cards and diagrams.
+- [More page features](components.md): Glossary, walkthroughs and banners.
+- [Icons](icons.md): Every icon you can use.
+- [Languages](languages.md): Translate your guides.
+- [Changelog](changelog.md): Tell readers what changed.
+- [PDF book](book.md): Every guide in one file.
+:::

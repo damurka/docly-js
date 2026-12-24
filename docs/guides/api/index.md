@@ -2,19 +2,11 @@
 title: Document an API
 tab: API reference
 description: What Docly builds from an OpenAPI document.
+icon: plug
 order: 2
 ---
 
-Docly reads OpenAPI documents in JSON or YAML. Every operation, object and introduction topic gets its own address, title and description.
-
-| Address | Page |
-|---|---|
-| `/docs` | Introduction |
-| `/docs/customers` | A resource, from a tag |
-| `/docs/customers/create-a-customer` | An operation, from its summary |
-| `/docs/schemas/customer` | An object |
-| `/docs/changelog` | The changelog |
-| `/docs/v2/…` | The same pages for a second version |
+Give Docly an OpenAPI document in JSON or YAML. You get a complete reference, with an address for every part of it.
 
 :::buttons
 - [See the example](/example/)
@@ -39,9 +31,18 @@ app.MapDocly("/docs", o => o.WithOpenApiRoutePattern("/openapi/{documentName}.js
 ```
 :::
 
-## Show several versions
+## What you get
 
-The first version is the default. The others get a prefix, a version picker and an automatic list of changes in the [changelog](../writing/changelog.md).
+| Address | Page |
+|---|---|
+| `/docs` | Introduction |
+| `/docs/customers` | A resource, from a tag |
+| `/docs/customers/create-a-customer` | An operation, from its summary |
+| `/docs/schemas/customer` | An object |
+| `/docs/changelog` | The changelog |
+| `/docs/v2/…` | The same pages for a second version |
+
+## Show several versions
 
 :::tabs
 @tab JavaScript
@@ -59,11 +60,20 @@ app.MapDocly("/docs", o => o.WithDocuments("v1", "v2"));
 ```
 :::
 
+- The first version is the default.
+- Readers get a version picker.
+- The [changelog](../writing/changelog.md) lists what changed between versions.
+
 ## Large APIs
 
-Small APIs are one long page. Above 150 operations, each resource gets its own page. Set `splitPages` to `true` or `false` to choose.
+| Size | Layout |
+|---|---|
+| Up to 150 operations | One long page |
+| More than 150 | A page for each resource |
 
-## More
+To choose for yourself, set `splitPages` to `true` or `false`.
+
+## Next
 
 :::cards
 - [Organise the reference](organise.md): Topics, groups and objects.

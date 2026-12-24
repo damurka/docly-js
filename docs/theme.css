@@ -1,0 +1,52 @@
+/* Docly's own look: ink, cobalt and a highlighter, over the default theme. */
+@font-face { font-family: Hyperlegible; src: url(/fonts/hyperlegible.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Hyperlegible; src: url(/fonts/hyperlegible-italic.woff2) format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Hyperlegible Mono"; src: url(/fonts/hyperlegible-mono.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --font: Hyperlegible, "Segoe UI", system-ui, sans-serif;
+  --mono: "Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  --cobalt: #1f3fd6; --marker: #ffe14d; --ink: #10162f;
+  --accent: #1f3fd6; --accent-text: #fff;
+  --bg: #fff; --bg-subtle: #f4f6fc; --bg-hover: #e9edf9; --band: #fff;
+  --text: #10162f; --text-muted: #4b5472; --text-faint: #7a83a0; --border: #dde2f0;
+  --code-bg: #f6f8fd; --code-bg-2: #edf0f9; --code-text: #10162f; --code-muted: #5f6886;
+}
+:root[data-theme="dark"] {
+  --accent: #8fa4ff; --accent-text: #0b1020; --link: #a8b8ff;
+  --bg: #0b1020; --bg-subtle: #121930; --bg-hover: #1b2440; --band: #0b1020;
+  --text: #e9ecf8; --text-muted: #a9b2cf; --text-faint: #7a84a5; --border: #232d4d;
+  --code-bg: #111830; --code-bg-2: #18213d; --code-text: #e6eaf8; --code-muted: #8f99b9;
+}
+
+/* Reading */
+.guide h1 { font-size: 42px; font-weight: 800; letter-spacing: -.025em; }
+.guide-body { font-size: 17px; }
+.guide-body h2 { font-size: 27px; font-weight: 750; letter-spacing: -.018em; }
+.guide-body p, .guide-body li { text-wrap: pretty; }
+.brand { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.guide-body li::marker { color: var(--link); }
+
+/* The home page: a cobalt band as wide as the window, the same in both themes */
+.guide-layout.full-page:has(.hero-top) { padding-top: 0; }
+.guide-layout.full-page .hero.hero-top { padding: 72px 0 80px; margin-bottom: 72px; color: #fff; }
+.hero.hero-top::before { inset: 0 -50vw; background: var(--cobalt); }
+.hero.hero-top .hero-text > h1 { font-size: clamp(38px, 4.5vw, 60px); font-weight: 800; line-height: 1.16; letter-spacing: -.035em; color: #fff; }
+.hero-top h1 strong { padding: 0 .12em; background: linear-gradient(var(--marker) 0 0) 0 60% / 100% 84% no-repeat; color: var(--ink); font-weight: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero.hero-top .hero-text > p { max-width: 33em; color: #dfe5ff; font-size: 19px; }
+.hero.hero-top .hero-art img { border: 0; border-radius: 0; box-shadow: none; }
+.main .hero-top a.btn { border-radius: 10px; padding: 12px 22px; font-size: 16.5px; background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.main .hero-top a.btn:hover { background: rgba(255, 255, 255, .12); }
+.main .hero-top a.btn.btn-primary { background: var(--marker); color: var(--ink); box-shadow: none; }
+.main .hero-top a.btn.btn-primary:hover { filter: none; background: #fff; }
+.main .hero-top a.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.full-page .guide-body h2 { margin: 80px 0 10px; font-size: 34px; letter-spacing: -.025em; }
+.full-page .hero-top + h2 { margin-top: 0; }
+.full-page .guide-body h2 + p { max-width: 40em; margin-bottom: 26px; color: var(--text-muted); font-size: 18px; }
+.full-page .fact { border-top-color: var(--marker); }
+:root:not([data-theme="dark"]) .full-page .fact { border-top-color: var(--cobalt); }
+@media (max-width: 900px) {
+  .guide-layout.full-page .hero.hero-top { padding: 40px 0 48px; margin-bottom: 48px; }
+  .guide h1 { font-size: 33px; }
+  .full-page .guide-body h2 { margin-top: 56px; font-size: 27px; }
+}

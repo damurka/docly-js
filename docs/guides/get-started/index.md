@@ -1,12 +1,24 @@
 ---
 title: Get started
 description: Install Docly and build your first site.
+icon: rocket
 order: 1
 ---
 
-Using .NET? Start with [ASP.NET Core](aspnet-core.md). Documenting an R package? See [R packages](r-packages.md).
+Pick how you want to run Docly, or build a static site in three steps below.
 
-Docly runs on Node.js 18 or later and has no dependencies. This builds a static site from an OpenAPI document:
+:::cards
+- [Static site](static-site.md): Files you can host anywhere.
+- [ASP.NET Core](aspnet-core.md): The NuGet package.
+- [R packages](r-packages.md): Help pages and vignettes.
+- [Next.js](nextjs.md): An App Router route.
+- [Express](express.md): One line of middleware.
+- [Any Fetch runtime](fetch.md): Hono, Bun, Deno and Workers.
+:::
+
+## Build your first site
+
+You need Node.js 18 or later, and an OpenAPI document.
 
 :::steps
 ### Install Docly
@@ -21,24 +33,23 @@ npm install --save-dev @damurka/docly
 npx docly build --spec openapi.yaml --title "Acme API"
 ```
 
-The site is written to `dist`.
+The site is now in the `dist` folder.
 
-### Look at it
+### Open it
 
 ```bash
 npx serve dist
 ```
 :::
 
-:::tip
-To try Docly without installing it, run `npx @damurka/docly build` with the same options.
+:::tip Just trying it?
+Skip the install and run `npx @damurka/docly build` with the same options.
 :::
 
 ## Next steps
 
 :::cards
-- [Static site](static-site.md): Every command-line option.
-- [Write guides](../writing/index.md): Add Markdown pages next to your API reference.
-- [Document an API](../api/index.md): What Docly builds from OpenAPI.
-- [Options](../configure/index.md): Colours, links, languages and more.
+- [Write guides](../writing/index.md): Add Markdown pages.
+- [Document an API](../api/index.md): See what Docly builds from OpenAPI.
+- [Configure Docly](../configure/index.md): Change colours, links and languages.
 :::
