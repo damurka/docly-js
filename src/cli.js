@@ -24,6 +24,7 @@ Options:
 
 Other options (themePreset, tryItPosition, documents, oauth, headerLinks…) go in the config file;
 it takes the same options as the docly() handler.`;
+const OPTIONS = ["spec", "config", "out", "base", "site-url", "guides", "r-package", "public", "changelog", "title"];
 function parseArgs(argv) {
     const args = { _: [] };
     for (let i = 0; i < argv.length; i++) {
@@ -31,10 +32,14 @@ function parseArgs(argv) {
         if (a === "-h" || a === "--help")
             args.help = true;
         else if (a.startsWith("--")) {
-            const [k, inline] = a.slice(2).split("=", 2);
-            args[k] = inline ?? argv[++i];
-            if (args[k] === undefined)
+            const at = a.indexOf("=");
+            const k = a.slice(2, at < 0 ? undefined : at);
+            if (!OPTIONS.includes(k))
+                fail(`unknown option --${k}. "docly --help" lists them; other options go in the config file.`);
+            const next = argv[i + 1];
+            if (at < 0 && (next === undefined || next.startsWith("--")))
                 fail(`--${k} needs a value.`);
+            args[k] = at < 0 ? argv[++i] : a.slice(at + 1);
         }
         else
             args._.push(a);
@@ -49,8 +54,14 @@ async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
         fail(`config file not found: ${file}`);
-    if (extname(path) === ".json")
-        return { config: JSON.parse(readFileSync(path, "utf8")), dir: dirname(path) };
+    if (extname(path) === ".json") {
+        try {
+            return { config: JSON.parse(readFileSync(path, "utf8")), dir: dirname(path) };
+        }
+        catch (e) {
+            fail(`${file} isn't valid JSON: ${e.message}`);
+        }
+    }
     const mod = await import(pathToFileURL(path).href);
     return { config: mod.default ?? mod, dir: dirname(path) };
 }
@@ -295,6 +306,8 @@ async function build(args) {
         : opts.guides && typeof opts.guides === "object" && "dir" in opts.guides
             ? resolve(dir, opts.guides.dir)
             : null;
+    if (guidesDir && !existsSync(guidesDir))
+        fail(`guides folder not found: ${guidesDir}`);
     const ownGuides = Array.isArray(opts.guides)
         ? opts.guides
         : guidesDir

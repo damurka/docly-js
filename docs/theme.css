@@ -9,7 +9,7 @@
   --cobalt: #1f3fd6; --marker: #ffe14d; --ink: #10162f;
   --accent: #1f3fd6; --accent-text: #fff;
   --bg: #fff; --bg-subtle: #f4f6fc; --bg-hover: #e9edf9; --band: #fff;
-  --text: #10162f; --text-muted: #4b5472; --text-faint: #7a83a0; --border: #dde2f0;
+  --text: #10162f; --text-muted: #4b5472; --text-faint: #666e86; --border: #dde2f0;
   --code-bg: #f6f8fd; --code-bg-2: #edf0f9; --code-text: #10162f; --code-muted: #5f6886;
 }
 :root[data-theme="dark"] {

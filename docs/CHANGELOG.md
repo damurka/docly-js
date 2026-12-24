@@ -1,5 +1,18 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.4.2 (24 December 2026)
+
+- On phones, the theme switch and the header's links are in the menu
+- The home page and landing pages have a menu on phones too
+- The search box is in the middle of the header at every width
+- Darker small text, so that every colour theme is easier to read
+- Works better with a keyboard: a "Skip to content" link, arrow keys for tabs, and dialogs that keep the focus and give it back
+- `docly build` stops at an unknown option, a missing value or a missing guides folder, and says which
+- Fixed: the menu button on phones closed the menu as soon as it opened
+- Fixed: on phones, the API reference's header ran off the screen
+- Fixed: pressing Enter on the search box's Close button opened a page
+- Fixed: long code in text made some pages scroll sideways on small phones
+
 ## 0.4.1 (24 December 2026)
 
 - [Icons](/writing/icons) for the sidebar, cards, text and header links

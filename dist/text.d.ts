@@ -65,6 +65,7 @@ declare const EN: {
     send: string;
     none: string;
     menu: string;
+    skipToContent: string;
     darkMode: string;
     search: string;
     searchDocs: string;
