@@ -128,7 +128,7 @@ declare function create(state: any, cfg: any, env: any): {
         html: string;
     };
     homeRoute: () => any;
-    renderHeader: (kind: any, section: any) => string;
+    renderHeader: (kind: any, section: any, page: any) => string;
     meta: (route: any) => {
         title: string;
         description: any;

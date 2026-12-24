@@ -12,6 +12,7 @@ export declare function inline(source: unknown, opts?: MdOptions): string;
 /** Markdown as plain text, for meta descriptions and search. */
 export declare function plain(source: unknown): string;
 export declare function firstSentence(source: unknown, max?: number): string;
+export { withoutHtml } from './html.js';
 /** Docly's Markdown as plain Markdown, for AI tools and the .md pages. */
 export declare function portable(source: unknown, opts?: {
     glossary?: MdOptions['glossary'];

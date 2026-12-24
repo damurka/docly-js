@@ -58,6 +58,7 @@ declare const EN: {
     send: string;
     none: string;
     menu: string;
+    back: string;
     skipToContent: string;
     darkMode: string;
     search: string;
@@ -346,5 +347,5 @@ declare const EN: {
     "lang.ja": string;
 };
 declare function translator(messages?: Record<string, string> | null): TranslatorFn;
-export { cards, firstSentence, includePartials, inline, isPartial, md, plain, portable } from "./markdown.js";
+export { cards, firstSentence, includePartials, inline, isPartial, md, plain, portable, withoutHtml } from "./markdown.js";
 export { icon, iconNames, slug, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, decodeEntities, tex, headingSlug, EN, translator };

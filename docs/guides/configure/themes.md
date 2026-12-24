@@ -123,6 +123,41 @@ Text needs a contrast of at least 4.5 to 1 with what's behind it.
 | `--code-bg`, `--code-text` | Code blocks |
 | `--font`, `--display`, `--mono` | Text, headings and code |
 
+### Set the colours of diagrams
+
+Diagrams follow your theme. To choose their colours yourself, set any of these:
+
+```css
+:root {
+  --diagram-fill: #fff6ec;
+  --diagram-border: #c98a5e;
+  --diagram-line: #857c8e;
+}
+```
+
+| Variable | Sets |
+|---|---|
+| `--diagram-fill`, `--diagram-border` | Boxes |
+| `--diagram-line` | Arrows |
+| `--diagram-text`, `--diagram-label` | Text in boxes and on arrows |
+| `--diagram-group`, `--diagram-group-border` | The area around a group |
+| `--diagram-note`, `--diagram-note-border` | Notes in sequence diagrams |
+| `--diagram-green`, `--diagram-green-border` | Boxes marked `:::green`. Also `blue`, `yellow`, `purple`, `red` and `white` |
+
+### Class names you can use
+
+These names stay the same from one version to the next, so your CSS keeps working. Others can change.
+
+| Part | Class names |
+|---|---|
+| Header | `.header`, `.brand`, `.subnav`, `.subnav-tab` |
+| Sidebar | `.sidebar`, `.nav-heading`, `.nav-link` |
+| Menu on small screens | `.menu-btn`, `.menu-page` |
+| Page | `.main-guide`, `.guide-layout`, `.guide`, `.guide-body`, `.landing`, `.lead` |
+| Around the text | `.breadcrumbs`, `.page-actions`, `.toc`, `.toc-title`, `.toc-list`, `.pager`, `.page-footer` |
+| Blocks | `.md`, `.hero`, `.cards`, `.card`, `.callout`, `.diagram` |
+| Code | `.code-card`, `.code-inline`, `.code-head`, `.code-body` |
+
 ### Style the banner
 
 This site's home page adds:

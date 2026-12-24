@@ -95,6 +95,7 @@ Put these in the folder's `index.md`:
 | `layout` | `wide` uses the full width. `landing` also hides the sidebar |
 | `toc` | `true` or `false` shows or hides "On this page" |
 | `hidden` | `true` builds the page without listing it |
+| `hideTitle` | `true` hides the title at the top of the page. Screen readers still read it |
 | `glossary` | `true` makes it the [glossary](components.md#glossary) |
 | `skill` | Publishes it as an [agent skill](../configure/ai-tools.md#publish-skills) |
 

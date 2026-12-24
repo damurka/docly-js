@@ -131,6 +131,9 @@ For example, save it as `images/checkout.png` in that folder.
 
 HTML in guides is shown as text. To use HTML blocks, set `allowHtml` to `true`.
 
+- **Your own title:** on a `landing` page, a `<h1>` in your HTML replaces Docly's title.
+- **Search and AI tools:** they get your HTML as plain Markdown.
+
 :::warning
 Only do this for guides you trust.
 :::

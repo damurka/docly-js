@@ -1,5 +1,21 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.5.1 (25 December 2026)
+
+- [A new menu on phones and tablets](/configure/header#on-small-screens): it opens over the page, with the search box and one level of the site at a time. The header shows the page's name
+- "On this page" is a button on smaller screens. Before, the list was missing there
+- Every folder in the breadcrumbs is a link, and the changelog has breadcrumbs
+- `hideTitle: true` at the top of a page [hides its title](/writing#page-settings)
+- [Your own colours for diagrams](/configure/themes#set-the-colours-of-diagrams)
+- [Class names that stay the same](/configure/themes#class-names-you-can-use), for your own CSS
+- Folder names are in sentence case: `error-codes` is now "Error codes", not "Error Codes". To choose the words yourself, give the folder an `index.md` with a `title`
+- With `allowHtml`, search, `llms.txt` and the Markdown versions of pages no longer have HTML tags in them
+- With `allowHtml`, a landing page with its own `<h1>` no longer gets a second title
+- Fixed: a link to a section of a guide loaded the whole page again, and stopped too far above the heading
+- Fixed: in the API reference, the progress bar at the top stayed after a link to another section
+- Fixed: search dropped the marks in names such as `C#` and `get_it`
+- Fixed: a page with only a heading was named after its file
+
 ## 0.5.0 (25 December 2026)
 
 - Markdown now follows the [CommonMark](https://commonmark.org) standard, read by [markdown-it](https://github.com/markdown-it/markdown-it). Link references, underlined headings, indented code, named characters such as `&copy;`, and HTML inside a sentence all work

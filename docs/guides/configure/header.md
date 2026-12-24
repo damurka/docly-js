@@ -45,9 +45,13 @@ app.MapDocly("/docs", o => o
 | Help link | In the Help menu, and at the bottom of each page |
 | Sign in and sign up | In the header, until [personalisation](personalisation.md) returns a reader |
 
-:::note On narrow screens
-Only icons and `primary` links stay in the header.
-:::
+## On small screens
+
+Up to 1,020 pixels wide, the header has a menu button with the page's name.
+
+- **The menu** opens over the page. It has the search box, and one level of the site at a time.
+- **Your links** are in the menu. Up to two icons stay in the header.
+- **On this page** is a button that follows the reader down the page.
 
 ## Links in several languages
 
