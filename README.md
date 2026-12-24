@@ -1,7 +1,7 @@
 # Docly
 
 [![npm](https://img.shields.io/npm/v/@damurka/docly)](https://www.npmjs.com/package/@damurka/docly)
-[![license](https://img.shields.io/badge/license-Elastic--2.0-blue)](https://github.com/damurka/docly-js/blob/master/LICENSE)
+[![license](https://img.shields.io/badge/license-Elastic--2.0-blue)](https://github.com/damurka/docly-js/blob/main/LICENSE)
 
 Documentation sites from an OpenAPI document, Markdown guides or an R package.
 
@@ -66,4 +66,4 @@ For ASP.NET Core, use [`Docly.AspNetCore`](https://github.com/damurka/docly-dotn
 
 ## License
 
-[Elastic License 2.0](https://github.com/damurka/docly-js/blob/master/LICENSE)
+[Elastic License 2.0](https://github.com/damurka/docly-js/blob/main/LICENSE)

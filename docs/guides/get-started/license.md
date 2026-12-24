@@ -13,7 +13,7 @@ Docly is free to use, copy, change and share under the Elastic License 2.0, with
 - remove or hide its license, copyright or other notices
 
 :::note This is a summary
-The full license is what applies: [npm package](https://github.com/damurka/docly-js/blob/master/LICENSE) or [.NET package](https://github.com/damurka/docly-dotnet/blob/master/LICENSE).
+The full license is what applies: [npm package](https://github.com/damurka/docly-js/blob/main/LICENSE) or [.NET package](https://github.com/damurka/docly-dotnet/blob/main/LICENSE).
 :::
 
 ## Get help
