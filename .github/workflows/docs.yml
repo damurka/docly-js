@@ -23,10 +23,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history, for the date each page last changed
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node src/cli.js build --config docs/docly.config.json --out _site
+      - run: node src/cli.js build --config docs/docly.config.json --out _site --strict
       - run: node src/cli.js build --config docs/example/docly.config.json --base /example --out _site/example
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

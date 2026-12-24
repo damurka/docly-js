@@ -7,6 +7,11 @@ order: 2
 
 Publish your docs every time you push. This site is published the same way.
 
+```mermaid
+flowchart LR
+  A[You push] --> B[GitHub builds the site] --> C[Your docs are live]
+```
+
 :::steps
 ### Turn on Pages
 
@@ -15,9 +20,7 @@ Publish your docs every time you push. This site is published the same way.
 
 ### Add a workflow
 
-Save this as `.github/workflows/docs.yml`:
-
-```yaml
+```yaml title=".github/workflows/docs.yml"
 name: Documentation
 on:
   push:
@@ -55,6 +58,11 @@ jobs:
 ### Push
 
 Your site appears at `https://<owner>.github.io/my-repo/`.
+:::
+
+:::tip Two useful additions
+- `--strict` stops the workflow if a [link leads nowhere](static-site.md#find-links-that-lead-nowhere).
+- `fetch-depth: 0` under `actions/checkout` is needed to show [when each page changed](../configure/edit-links.md).
 :::
 
 :::note When to leave out `--base`

@@ -11,7 +11,8 @@ Turn an OpenAPI document, Markdown or an R package into a fast, searchable site.
 - [See a live API](/example/)
 :::
 
-![An OpenAPI file, a Markdown guide and an R help page, and the website Docly makes of them](/images/hero.svg)
+![An OpenAPI file, a Markdown guide and an R help page, and the website Docly makes of them](/images/hero-light.svg#light)
+![An OpenAPI file, a Markdown guide and an R help page, and the website Docly makes of them](/images/hero-dark.svg#dark)
 :::
 
 ## Start in a minute
@@ -99,10 +100,30 @@ paths:
 ![The Books page of an API reference, in the dark theme](/images/reference-dark.png#dark)
 :::
 
+## What readers can do
+
+:::tabs
+@tab Try requests
+![A request sent from the docs, with the real answer below it](/images/try-it-right-light.webp#light)
+![A request sent from the docs, with the real answer below it](/images/try-it-right-dark.webp#dark)
+@tab Search
+![Search results for “order”: objects, resources, webhooks and operations](/images/search-light.webp#light)
+![Search results for “order”: objects, resources, webhooks and operations](/images/search-dark.webp#dark)
+@tab Ask AI
+![A question about placing an order, answered beside the page](/images/ask-ai-light.webp#light)
+![A question about placing an order, answered beside the page](/images/ask-ai-dark.webp#dark)
+@tab See what changed
+![A changelog that lists new endpoints and changed parameters](/images/changelog-light.webp#light)
+![A changelog that lists new endpoints and changed parameters](/images/changelog-dark.webp#dark)
+@tab Sign in
+![A code sample that already has the reader’s own test key](/images/signed-in-light.webp#light)
+![A code sample that already has the reader’s own test key](/images/signed-in-dark.webp#dark)
+:::
+
 ## What you can document
 
 :::cards
-- [APIs](api/index.md): Code samples in eight languages, a try-it console and sign-in, from an OpenAPI document.
+- [APIs](api/index.md): Operations, objects and webhooks, with code samples in eight languages, from an OpenAPI document.
 - [Guides](writing/index.md): Markdown with tabs, steps, diagrams, maths and code walkthroughs.
 - [R packages](get-started/r-packages.md): Help pages, vignettes and NEWS, without running R.
 :::

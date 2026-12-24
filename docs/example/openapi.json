@@ -328,6 +328,94 @@
       }
     }
   },
+  "webhooks": {
+    "order.paid": {
+      "post": {
+        "operationId": "onOrderPaid",
+        "summary": "Order paid",
+        "description": "Sent when a customer pays for an order.",
+        "parameters": [
+          {
+            "name": "Bookshop-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Proves that the request is from the Bookshop. Check it before you trust the payload.",
+            "schema": {
+              "type": "string",
+              "example": "t=1766570400,v1=5257a8"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderEvent"
+              },
+              "example": {
+                "type": "order.paid",
+                "order": {
+                  "id": "order_7",
+                  "bookId": "book_42",
+                  "quantity": 2,
+                  "status": "paid"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "You have the event. Any other status sends it again later"
+          }
+        }
+      }
+    },
+    "order.shipped": {
+      "post": {
+        "operationId": "onOrderShipped",
+        "summary": "Order shipped",
+        "description": "Sent when an order leaves the shop.",
+        "parameters": [
+          {
+            "name": "Bookshop-Signature",
+            "in": "header",
+            "required": true,
+            "description": "Proves that the request is from the Bookshop. Check it before you trust the payload.",
+            "schema": {
+              "type": "string",
+              "example": "t=1766570400,v1=5257a8"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderEvent"
+              },
+              "example": {
+                "type": "order.shipped",
+                "order": {
+                  "id": "order_7",
+                  "bookId": "book_42",
+                  "quantity": 2,
+                  "status": "shipped"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "You have the event. Any other status sends it again later"
+          }
+        }
+      }
+    }
+  },
   "components": {
     "securitySchemes": {
       "Bearer": {
@@ -463,6 +551,26 @@
             "type": "string",
             "description": "What went wrong",
             "example": "No book has this ID."
+          }
+        }
+      },
+      "OrderEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "order"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "What happened",
+            "enum": [
+              "order.paid",
+              "order.shipped"
+            ]
+          },
+          "order": {
+            "$ref": "#/components/schemas/Order"
           }
         }
       }

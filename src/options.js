@@ -43,6 +43,9 @@ export function resolveOptions(options = {}) {
         typeof o.personalize !== "string" &&
         typeof o.personalize !== "function")
         throw new Error("docly: personalize must be a URL or a function.");
+    for (const [from, to] of Object.entries(o.redirects ?? {}))
+        if (typeof to !== "string" || !to)
+            throw new Error(`docly: redirects["${from}"] needs an address.`);
     const locales = resolveLocales(o.locales, documents);
     const links = (list, name) => (list ?? []).map((l) => {
         if (!l || !l.text || !l.url)
@@ -98,6 +101,10 @@ export function resolveOptions(options = {}) {
         changelog: o.changelog ?? null,
         personalize: o.personalize ?? null,
         siteUrl: o.siteUrl ? String(o.siteUrl).replace(/\/+$/, "") : null,
+        redirects: o.redirects ?? null,
+        editUrl: o.editUrl ?? null,
+        lastUpdated: !!o.lastUpdated,
+        socialImage: o.socialImage ?? null,
         splitPages: o.splitPages ?? "auto",
         cacheSeconds: o.cacheSeconds ?? 60,
         analytics: o.analytics ?? null,
@@ -160,6 +167,7 @@ export function clientConfig(resolved, documentName) {
         responseObjects: resolved.responseObjects,
         responses: resolved.responses,
         mermaidUrl: resolved.mermaidUrl,
+        editUrl: resolved.editUrl,
         apiReferenceUrl: resolved.apiReferenceUrl,
         llmsInstructions: resolved.llmsInstructions,
         contentSignal: resolved.contentSignal,

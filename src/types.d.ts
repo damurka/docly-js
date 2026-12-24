@@ -8,6 +8,10 @@ export interface DoclyDocument {
 export interface GuideFile {
     path: string;
     source: string;
+    /** When it last changed, such as "2026-12-24". */
+    updated?: string;
+    /** Made by a program, so there is nothing to edit: it gets no "Edit this page". */
+    generated?: boolean;
 }
 export interface Personalization {
     user?: {
@@ -101,6 +105,14 @@ export interface DoclyOptions {
     };
     personalize?: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>);
     siteUrl?: string;
+    /** Old addresses and where they lead now, below the docs: `{ "/setup": "/get-started/install" }`. */
+    redirects?: Record<string, string>;
+    /** Where guides are edited, with `{path}` for the file's path: `https://github.com/acme/docs/edit/main/guides/{path}`. */
+    editUrl?: string;
+    /** Shows when each guide last changed, from Git. Static sites only; elsewhere, use `updated` in the guide. */
+    lastUpdated?: boolean;
+    /** The picture shown when a page is shared (PNG or JPG, 1200 × 630). A guide's `image` replaces it. */
+    socialImage?: string;
     splitPages?: boolean | "auto";
     cacheSeconds?: number;
     /** A Google Analytics measurement ID ("G-…"), a script URL, or a script's `src` with its other attributes. */
@@ -175,6 +187,10 @@ export interface ResolvedOptions {
     } | null;
     personalize: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>) | null;
     siteUrl: string | null;
+    redirects: Record<string, string> | null;
+    editUrl: string | null;
+    lastUpdated: boolean;
+    socialImage: string | null;
     splitPages: boolean | "auto";
     cacheSeconds: number;
     analytics: string | {

@@ -7,11 +7,11 @@ order: 7
 
 ## Ready without any setup
 
-| Address | What's there |
-|---|---|
-| Any page with `.md` added | The page as Markdown |
-| `llms.txt` | An index for AI tools |
-| `llms-full.txt` | Everything in one file |
+:::facts
+- :icon[file] **Any page with `.md` added** The page as Markdown.
+- :icon[list] **`llms.txt`** An index for AI tools.
+- :icon[book] **`llms-full.txt`** Everything in one file.
+:::
 
 Try it: [this page as Markdown](/configure/ai-tools.md) and [this site's `llms.txt`](/llms.txt).
 

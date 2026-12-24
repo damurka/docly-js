@@ -1,6 +1,6 @@
 export * from './text.js';
 export * as I18n from './i18n.js';
-export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, listRoutes, json, ICONS, LANG_LABELS, } from './renderer.js';
+export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, listRoutes, inspect, json, ICONS, LANG_LABELS, } from './renderer.js';
 import * as _renderer from './renderer.js';
 import * as _i18n from './i18n.js';
 export declare const DoclyCore: {
@@ -19,6 +19,7 @@ export declare const DoclyCore: {
     renderText: typeof _renderer.renderText;
     renderBook: typeof _renderer.renderBook;
     listRoutes: typeof _renderer.listRoutes;
+    inspect: typeof _renderer.inspect;
     ICONS: {
         search: string;
         sun: string;

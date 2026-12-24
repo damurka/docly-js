@@ -7,6 +7,9 @@ order: 4
 
 Add your own links to the header and the Help menu.
 
+![A header with an icon link to GitHub, a “Get an API key” button and links to sign in](/images/header-light.webp#light)
+![A header with an icon link to GitHub, a “Get an API key” button and links to sign in](/images/header-dark.webp#dark)
+
 :::tabs
 @tab JavaScript
 ```js

@@ -5,7 +5,9 @@ icon: file
 order: 1
 ---
 
-Write in GitHub-style Markdown, then add any of the blocks below. The examples show the result first, with the Markdown under it.
+Docly follows [CommonMark](https://commonmark.org), the Markdown standard, with GitHub's tables, task lists and ~~strikethrough~~. Pages you wrote for another tool should look the same here.
+
+Add any of the blocks below. The examples show the result first, with the Markdown under it.
 
 ## Callouts
 
@@ -31,11 +33,14 @@ The title is optional. The kinds are:
 
 ### GitHub's form
 
-This works too, so a README reads well in both places:
+This works too, so a README reads well in both places. A title is optional, as in Obsidian:
 
 :::example
 > [!TIP]
 > Use a test key while you build.
+
+> [!NOTE] Where keys live
+> In the dashboard, under Developers.
 :::
 
 ## Steps
@@ -66,6 +71,7 @@ pnpm add @damurka/docly
 
 - Tabs with the same label switch together.
 - The reader's choice is remembered.
+- To open another tab first, write `@tab:active`.
 
 ## Cards and buttons
 
@@ -98,6 +104,16 @@ mean(heights)
 [1] 171.2
 ```
 :::
+:::
+
+## File names on code
+
+Put the name after the language, as `title`:
+
+:::example
+```js title="server.js"
+app.listen(3000);
+```
 :::
 
 ## Collapsible sections
@@ -136,6 +152,16 @@ The mean of $n$ values:
 $$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
 :::
 
+## Footnotes
+
+:::example
+Webhooks are retried for three days.[^retries]
+
+[^retries]: With a longer wait each time.
+:::
+
+The notes are listed at the end of the page, wherever you write them.
+
 ## Badges
 
 :::example
@@ -150,6 +176,37 @@ End an image's address with `#light` or `#dark` to show it in that theme only:
 ![The dashboard](/images/dashboard-light.png#light)
 ![The dashboard](/images/dashboard-dark.png#dark)
 ```
+
+## Blocks inside blocks
+
+Give the outer block more colons, so it's clear which one ends where:
+
+```markdown
+::::steps
+### Create a key
+:::tip
+Use a test key while you build.
+:::
+### Send a request
+::::
+```
+
+The same number of colons works too, when each block has its own closing line.
+
+## Coming from another tool
+
+These spellings work as they are:
+
+| Tool | Works in Docly |
+|---|---|
+| GitHub | `> [!TIP]`, task lists, footnotes |
+| VitePress | `::: tip Title`, `::: details Title`, `<!--@include: ./file.md-->` |
+| VuePress | `:::tabs` with `@tab` |
+| Docusaurus | `:::note[Title]`, `## Heading {#id}` |
+
+:::note One difference
+`[[word]]` shows a [glossary](components.md#glossary) definition. In a wiki it links to a page.
+:::
 
 ## Live examples
 

@@ -17,6 +17,25 @@ The site is now in the `dist` folder.
 Run `devtools::document()` first, because Docly reads the `.Rd` files.
 :::
 
+## Your help files become pages
+
+:::result
+```latex title="man/predict_price.Rd"
+\name{predict_price}
+\title{Predict the price of a book}
+\description{
+  Estimates a selling price from a
+  book's length, age and author.
+}
+\usage{
+  predict_price(pages, year)
+}
+```
+@result
+![The help page for predict_price: its title, description, usage and arguments](/images/r-help-light.webp#light)
+![The help page for predict_price: its title, description, usage and arguments](/images/r-help-dark.webp#dark)
+:::
+
 ## What goes where
 
 | In your package | On the site |
@@ -40,7 +59,7 @@ Docly makes these for you:
 
 Docly uses `reference` and `articles` from your `_pkgdown.yml`:
 
-```yaml
+```yaml title="_pkgdown.yml"
 reference:
   - title: Get data
     desc: Download data from the server.
@@ -70,7 +89,7 @@ The build prints a note about any other helper.
 
 ## Use a config file
 
-```json
+```json title="docly/docly.config.json"
 {
   "rPackage": "..",
   "themePreset": "forest",
@@ -87,7 +106,7 @@ See [every option](../configure/options.md).
 
 If the file is inside your package, add these lines to `.Rbuildignore`:
 
-```
+```text title=".Rbuildignore"
 ^docly$
 ^dist$
 ```

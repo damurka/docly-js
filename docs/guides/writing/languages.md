@@ -5,6 +5,16 @@ icon: language
 order: 4
 ---
 
+Each page can have a version in every language, and so do the menus:
+
+:::result
+![The Install page in English](/images/sidebar-light.webp#light)
+![The Install page in English](/images/sidebar-dark.webp#dark)
+@result
+![The Install page in French, with French menus](/images/french-light.webp#light)
+![The Install page in French, with French menus](/images/french-dark.webp#dark)
+:::
+
 :::steps
 ### List your languages
 

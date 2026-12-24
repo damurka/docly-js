@@ -6,21 +6,32 @@ icon: pencil
 order: 3
 ---
 
-Guides are Markdown files in a folder. The folders become your site's navigation.
+Guides are Markdown files in a folder. The folders become your site's navigation:
+
+:::result
+```text title="Your files"
+guides/
+  index.md
+  get-started/
+    index.md
+    install.md
+    orders.md
+    advanced/
+      index.md
+      caching.md
+```
+@result
+![A site with a “Get started” tab, and its pages in the sidebar](/images/sidebar-light.webp#light)
+![A site with a “Get started” tab, and its pages in the sidebar](/images/sidebar-dark.webp#dark)
+:::
 
 :::steps
 ### Create the files
 
-```
-guides/
-  index.md                 the home page
-  get-started/             a tab
-    index.md               its first page
-    install.md             a page in the sidebar
-    advanced/              a heading in the sidebar
-      index.md
-      caching.md
-```
+- **`index.md`** in the main folder is the home page.
+- **A folder** is a tab, and its `index.md` is the tab's first page.
+- **A file** in it is a page in the sidebar.
+- **A folder in a folder** is a heading in the sidebar.
 
 ### Tell Docly where they are
 
@@ -61,6 +72,10 @@ order: 2
 | `icon` | An [icon](icons.md) for the sidebar and cards |
 | `order` | The page's place in the sidebar |
 | `sidebar_label` | A shorter name for the sidebar |
+| `updated` | The date it [last changed](../configure/edit-links.md#last-updated) |
+| `edit` | `false` hides ["Edit this page"](../configure/edit-links.md#edit-this-page) |
+| `redirect_from` | Its [old addresses](../configure/hosting.md#keep-old-addresses-working) |
+| `image` | The [picture shown when it's shared](../configure/hosting.md#show-a-picture-when-a-page-is-shared) |
 | `related` | Pages to list under [See also](components.md#see-also) |
 
 ### For a folder
@@ -82,6 +97,40 @@ Put these in the folder's `index.md`:
 | `hidden` | `true` builds the page without listing it |
 | `glossary` | `true` makes it the [glossary](components.md#glossary) |
 | `skill` | Publishes it as an [agent skill](../configure/ai-tools.md#publish-skills) |
+
+## Use the same text on several pages
+
+Write the text once in a file whose name starts with `_`. This is a partial: it isn't a page itself.
+
+:::steps
+### Write the text
+
+```markdown title="guides/_test-keys.md"
+:::tip
+Use a [test key](get-started/keys.md) while you build.
+:::
+```
+
+### Show it on a page
+
+Put this on a line of its own:
+
+```markdown
+<!--@include: ./_test-keys.md-->
+```
+:::
+
+- The path starts from the page's folder. Start it with `/` for the guides folder.
+- Links in a partial start from the partial's folder, so they work on every page.
+- Partials can include other partials.
+- In a [translated](languages.md) site, a partial can be translated like a page.
+- If a file is missing, `docly build` stops and says which. On a server, the line is left out.
+
+A folder whose name starts with `_` holds only partials.
+
+:::note To explain a word
+Use the [glossary](components.md#glossary) instead.
+:::
 
 ## Next
 

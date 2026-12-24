@@ -35,6 +35,7 @@ Press `/` to search for an option by name.
 | `ChangelogPath` | `WithChangelog` | none | Markdown changelog file |
 | `PublicPath` | | none | Folder of images and other files |
 | `AllowHtml` | | `false` | Allow HTML blocks in guides |
+| `EditUrl` | `WithEditUrl` | none | ["Edit this page"](edit-links.md) on each guide |
 | `MermaidUrl` | | jsDelivr | Where diagrams load Mermaid from. `""` turns diagrams off |
 
 ## Appearance
@@ -91,6 +92,8 @@ Press `/` to search for an option by name.
 
 | Property | Method | Default | What it does |
 |---|---|---|---|
+| `Redirects` | `AddRedirect` | none | [Old addresses](hosting.md#keep-old-addresses-working) and where they lead now |
+| `SocialImage` | `WithSocialImage` | none | The [picture shown when a page is shared](hosting.md#show-a-picture-when-a-page-is-shared) |
 | `SiteUrl` | `WithSiteUrl` | the request's | Public address for canonical links and the sitemap |
 | `ServerRendering` | | `true` | Render pages on the server |
 | `CacheDuration` | | 1 minute | How long documents, guides and pages are reused |

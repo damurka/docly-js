@@ -33,12 +33,21 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 | `mermaidUrl` | `string` | jsDelivr | Where diagrams load Mermaid from. `""` turns them off |
 | `book` | `true` or `object` | — | Makes a [PDF book](../writing/book.md) |
 
+## Page details
+
+| Option | Type | Default | What it does |
+|---|---|---|---|
+| `editUrl` | `string` | — | ["Edit this page"](edit-links.md) on each guide. Use `{path}` for the file's path |
+| `lastUpdated` | `boolean` | `false` | [When each guide changed](edit-links.md#last-updated), from Git. For static sites |
+| `socialImage` | `string` | — | The [picture shown when a page is shared](hosting.md#show-a-picture-when-a-page-is-shared) |
+
 ## Addresses
 
 | Option | Type | Default | What it does |
 |---|---|---|---|
 | `basePath` | `string` | `"/docs"` | Where the docs are served |
 | `siteUrl` | `string` | the request's | The [public address](hosting.md#set-the-public-address) |
+| `redirects` | `object` | — | [Old addresses](hosting.md#keep-old-addresses-working) and where they lead now |
 | `guidesRoute` | `string` | `"guides"` | Where the guides are, below the docs. `""` puts them at the root |
 | `apiReferenceUrl` | `string` | — | Where the API menu leads on a site of guides only |
 

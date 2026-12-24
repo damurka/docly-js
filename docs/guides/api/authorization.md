@@ -7,6 +7,9 @@ order: 4
 
 Readers get an **Authorize** button when your OpenAPI document has `securitySchemes`.
 
+![The Authorize window, with a field for a bearer token](/images/authorize-light.webp#light)
+![The Authorize window, with a field for a bearer token](/images/authorize-dark.webp#dark)
+
 | Scheme | The reader |
 |---|---|
 | Bearer, basic or API key | Types a value |
@@ -17,6 +20,18 @@ Only in the browser tab's memory. Reloading the page clears them.
 :::
 
 ## Set up OAuth
+
+```mermaid
+sequenceDiagram
+  participant R as Reader
+  participant D as Your docs
+  participant P as Identity provider
+  R->>D: Chooses Authorize
+  D->>P: Opens the sign-in popup
+  R->>P: Signs in
+  P-->>D: Gives a token
+  D->>R: Requests now use the token
+```
 
 :::steps
 ### Register the redirect address

@@ -41,9 +41,12 @@ app.MapDocly("/docs", o => o.WithDocuments("v1", "v2").WithChangelog("docs/CHANG
 ```
 :::
 
+![A changelog with the new endpoints and the changed parameters of version 2](/images/changelog-light.webp#light)
+![A changelog with the new endpoints and the changed parameters of version 2](/images/changelog-dark.webp#dark)
+
 The page then lists new and removed:
 
-- endpoints
+- endpoints and webhooks
 - parameters
 - fields
 - responses

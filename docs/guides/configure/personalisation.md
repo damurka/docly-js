@@ -7,6 +7,9 @@ order: 6
 
 Show signed-in readers their own test key in the code samples and the try-it console.
 
+![A code sample that already has the reader’s own test key](/images/signed-in-light.webp#light)
+![A code sample that already has the reader’s own test key](/images/signed-in-dark.webp#dark)
+
 ## Return the reader's details
 
 Return nothing for readers who aren't signed in.

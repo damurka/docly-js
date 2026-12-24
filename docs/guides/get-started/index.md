@@ -5,7 +5,18 @@ icon: rocket
 order: 1
 ---
 
-Pick how you want to run Docly, or build a static site in three steps below.
+Docly reads the files you have, and makes a website or a route in your app.
+
+```mermaid
+flowchart LR
+  A[OpenAPI document] --> D(Docly)
+  B[Markdown guides] --> D
+  C[R package] --> D
+  D --> E[Static site]
+  D --> F[Page in your app]
+```
+
+## Choose how to run it
 
 :::cards
 - [Static site](static-site.md): Files you can host anywhere.
@@ -40,6 +51,13 @@ The site is now in the `dist` folder.
 ```bash
 npx serve dist
 ```
+:::
+
+![The site Docly builds: resources on the left, their description in the middle and code on the right](/images/reference-light.png#light)
+![The site Docly builds: resources on the left, their description in the middle and code on the right](/images/reference-dark.png#dark)
+
+:::tip Writing the docs?
+Run `npx docly dev` with the same options. The page [reloads each time you save](static-site.md#see-your-changes-as-you-write).
 :::
 
 :::tip Just trying it?

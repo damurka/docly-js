@@ -20,6 +20,17 @@ export function prefersMarkdown(accept) {
     return md > 0 && md >= html;
 }
 export const renderOAuthRedirect = () => templates.oauthRedirect;
+/** To a page's new address, its query kept. Browsers ask again each time, so a redirect can be changed. */
+function moved(to, req, extension = "") {
+    const [, path = "", hash = ""] = /^([^#]*)(#.*)?$/s.exec(to) ?? [];
+    const query = req.searchParams && String(req.searchParams);
+    const page = extension && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(path) && !path.includes("?") ? path.replace(/\/$/, "") + extension : path;
+    return {
+        status: 301,
+        headers: { location: page + (query ? (page.includes("?") ? "&" : "?") + query : "") + hash, "cache-control": "no-cache" },
+        body: "",
+    };
+}
 export async function handle(resolved, req) {
     const base = resolved.basePath;
     const { pathname } = req;
@@ -109,6 +120,7 @@ export async function handle(resolved, req) {
         cfg, spec, specs, guides, changelog,
         route: p.route, locale: p.locale, strings: resolved.strings,
         origin: req.origin, siteUrl: resolved.siteUrl || req.origin,
+        redirects: resolved.redirects, socialImage: resolved.socialImage,
     };
     if (p.format !== "html") {
         if (!spec)
@@ -118,6 +130,8 @@ export async function handle(resolved, req) {
                 body: `Couldn't load the OpenAPI document: ${error?.message}`,
             };
         const t = DoclyCore.renderText(input, p.format);
+        if (t.location)
+            return moved(t.location, req, negotiated ? "" : ".md");
         return {
             status: t.status,
             headers: { "content-type": t.type, "cache-control": "no-cache", ...(negotiated ? pageHeaders : {}) },
@@ -132,6 +146,8 @@ export async function handle(resolved, req) {
         analytics: resolved.analytics,
         headScripts: resolved.headScripts,
     });
+    if (d.location)
+        return moved(d.location, req);
     return {
         status: spec ? d.status : 200,
         headers: {

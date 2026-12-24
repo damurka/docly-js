@@ -14,9 +14,7 @@ npm install @damurka/docly
 
 ### Add a route
 
-Save this as `app/docs/[[...slug]]/route.js`:
-
-```js
+```js title="app/docs/[[...slug]]/route.js"
 import { docly } from "@damurka/docly/next";
 
 export const GET = docly({
@@ -34,4 +32,10 @@ Start your app and go to `/docs`.
 Move the route folder, and set `basePath` to match.
 :::
 
-Next, see the [options](../configure/options.md).
+## Next
+
+:::cards
+- [Try-it console](../api/try-it.md): Let readers send requests.
+- [Themes](../configure/themes.md): Change the colours and logo.
+- [JavaScript options](../configure/options.md): Everything you can set.
+:::

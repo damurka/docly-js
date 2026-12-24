@@ -13,11 +13,34 @@ npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.d
 
 ## What you get
 
-- An HTML file for each page
-- A Markdown copy of each page
-- A search index
-- `llms.txt`, for AI tools
-- `404.html`
+:::facts
+- :icon[globe] **A page for everything** Complete HTML, so it opens fast and search engines can read it.
+- :icon[search] **Search** An index that works without a server.
+- :icon[sparkle] **Ready for AI tools** A Markdown copy of each page, and `llms.txt`.
+:::
+
+## See your changes as you write
+
+```bash
+npx docly dev --config docs/docly.config.json
+```
+
+Open `http://localhost:3000`. Pages reload when you save a guide, the OpenAPI document or the config file.
+
+- It takes the same options as `docly build`, and `--port`.
+- If a file has a mistake, the page says what to fix.
+
+## Find links that lead nowhere
+
+`docly build` checks every link and picture on your site:
+
+```text title="docly build"
+docly: 2 links lead nowhere:
+    get-started/index.md: instal.md
+    api/errors.md: /get-started/install#keys  (the page has no such heading)
+```
+
+Add `--strict` to stop the build when it finds one, such as in a workflow. Links to other sites aren't checked.
 
 ## Command options
 
@@ -33,6 +56,8 @@ npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.d
 | `--base <path>` | The path the site is served from, such as `/my-project` |
 | `--site-url <url>` | The public address. Needed for `sitemap.xml` |
 | `--config <file>` | A file with these and other options |
+| `--strict` | Stop if a [link leads nowhere](#find-links-that-lead-nowhere) |
+| `--port <number>` | The port for `docly dev`. The default is 3000 |
 
 ## Use a config file
 
@@ -41,7 +66,7 @@ npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.d
 
 Name it `docly.config.json`, `.js` or `.mjs`. Paths in it are relative to the file.
 
-```json
+```json title="docs/docly.config.json"
 {
   "title": "Acme API",
   "spec": "openapi.yaml",
@@ -63,7 +88,7 @@ See [every option](../configure/options.md) you can put in it.
 
 Turn the API off with `spec`, and put the guides at the root with `guidesRoute`:
 
-```json
+```json title="docly.config.json"
 {
   "title": "Handbook",
   "spec": false,

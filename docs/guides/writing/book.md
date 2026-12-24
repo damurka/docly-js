@@ -5,7 +5,13 @@ icon: book
 order: 6
 ---
 
-Join all your guides into one PDF, with a cover, contents, page numbers and cross-references.
+Join all your guides into one PDF to print or read offline.
+
+:::facts
+- :icon[book] **A cover and contents** With a chapter for each section.
+- :icon[file] **Page numbers** Links to other guides say which page to turn to.
+- :icon[list] **Appendices** For the glossary and other long lists.
+:::
 
 Set `book` in your config file, then [build the site](../get-started/static-site.md):
 

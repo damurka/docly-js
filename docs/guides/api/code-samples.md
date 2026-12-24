@@ -45,7 +45,7 @@ Add `example` values to your OpenAPI document, and the samples use them. Otherwi
 
 Add `x-codeSamples` to an operation:
 
-```yaml
+```yaml title="openapi.yaml"
 paths:
   /customers:
     get:
@@ -55,6 +55,9 @@ paths:
           source: |
             const customers = await acme.customers.list({ limit: 10 });
 ```
+
+![A code sample for List books, with menus for the language and the client](/images/sample-light.webp#light)
+![A code sample for List books, with menus for the language and the client](/images/sample-dark.webp#dark)
 
 - Your sample is shown first. Readers can switch to the plain HTTP one.
 - You can use any language, such as Swift.

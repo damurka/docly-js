@@ -10,6 +10,8 @@
   "siteUrl": "https://docly.damurka.com",
   "apiReferenceUrl": "/example/",
   "openInAi": true,
+  "lastUpdated": true,
+  "socialImage": "/images/social.png",
   "headerLinks": [
     {
       "text": "npm",

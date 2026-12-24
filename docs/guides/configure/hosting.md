@@ -16,7 +16,68 @@ Set it when:
 - you build a static site, or it gets no `sitemap.xml`
 - your app is behind a proxy, so it sees a different address
 
-Docly uses it for canonical links, `sitemap.xml` and `llms.txt`.
+Docly uses it for canonical links, `sitemap.xml`, `llms.txt` and link previews.
+
+## Keep old addresses working
+
+When you rename or move a page, send its old address to the new one. There are two ways:
+
+:::tabs
+@tab On the page
+```markdown title="guides/get-started/install.md"
+---
+title: Install
+redirect_from:
+  - /guides/setup
+  - /guides/install
+---
+```
+@tab Config file
+```json title="docly.config.json"
+{
+  "redirects": {
+    "/guides/setup": "/guides/get-started/install",
+    "/blog": "https://blog.acme.dev"
+  }
+}
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o
+    .AddRedirect("/guides/setup", "/guides/get-started/install")
+    .AddRedirect("/blog", "https://blog.acme.dev"));
+```
+:::
+
+- Addresses start from your docs, so leave out `/docs`.
+- On a server, readers get a permanent redirect (301). On a static site, a small page sends them on.
+- If a page exists at the old address, it's shown instead.
+
+## Show a picture when a page is shared
+
+Chat apps and social networks show it with your link:
+
+![A link preview: the name of the site, a headline and a picture of it](/images/social.png)
+
+:::tabs
+@tab Config file
+```json title="docly.config.json"
+{
+  "siteUrl": "https://docs.acme.dev",
+  "socialImage": "/images/social.png"
+}
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o
+    .WithSiteUrl("https://docs.acme.dev")
+    .WithSocialImage("/docs/images/social.png"));
+```
+:::
+
+- Use a PNG or JPG, 1200 × 630.
+- Write its path as you do in a guide, with `/docs` if that's where your docs are.
+- For another picture on one guide, add `image: /images/other.png` to its settings.
 
 ## Update the docs
 
@@ -35,9 +96,11 @@ Their addresses include a version, so browsers can keep them.
 
 These are ready without any setup:
 
-- Complete HTML pages, each with a title, description and canonical link
-- A 404 for addresses that don't exist
-- `robots.txt`, when the docs are at the root of the site
+:::facts
+- :icon[file] **Complete pages** Each has a title, description and canonical link.
+- :icon[alert] **Real 404s** For addresses that don't exist.
+- :icon[search] **`robots.txt`** When the docs are at the root of the site.
+:::
 
 ## Outside services
 

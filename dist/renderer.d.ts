@@ -127,6 +127,7 @@ declare function create(state: any, cfg: any, env: any): {
         split: boolean;
         html: string;
     };
+    homeRoute: () => any;
     renderHeader: (kind: any, section: any) => string;
     meta: (route: any) => {
         title: string;
@@ -170,6 +171,7 @@ declare function create(state: any, cfg: any, env: any): {
     sitemap: (siteUrl: any) => string;
     searchIndex: () => any[];
     allRoutes: () => any[];
+    redirects: () => Map<any, any>;
 };
 declare function parsePath(cfg: any, rest: any): {
     locale: any;
@@ -179,13 +181,25 @@ declare function parsePath(cfg: any, rest: any): {
 };
 declare function renderDocument(input: any): {
     status: number;
+    html: string;
+    title: any;
+    location: any;
+} | {
+    status: number;
     html: any;
     title: any;
+    location?: undefined;
 };
 declare function renderText(input: any, format: any): {
     status: number;
     type: string;
+    body: any;
+    location: any;
+} | {
+    status: number;
+    type: string;
     body: string;
+    location?: undefined;
 };
 declare function renderBook(input: any): {
     status: number;
@@ -193,6 +207,13 @@ declare function renderBook(input: any): {
     html: string;
 };
 declare function listRoutes(input: any): any[];
+declare function inspect(input: any): {
+    problems: any;
+    files: {
+        [k: string]: any;
+    };
+    redirects: [any, any][];
+};
 export declare const json: {
     parsePath: (cfgJson: string, rest: string) => string;
     renderDocument: (inputJson: string) => string;
@@ -200,4 +221,4 @@ export declare const json: {
     listRoutes: (inputJson: string) => string;
     parseSpec: (text: string) => string;
 };
-export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, listRoutes, ICONS, LANG_LABELS, T };
+export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, listRoutes, inspect, ICONS, LANG_LABELS, T };

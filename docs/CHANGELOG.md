@@ -1,5 +1,38 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.5.0 (unreleased)
+
+- Markdown now follows the [CommonMark](https://commonmark.org) standard, read by [markdown-it](https://github.com/markdown-it/markdown-it). Link references, underlined headings, indented code, named characters such as `&copy;`, and HTML inside a sentence all work
+- [Footnotes](/writing/markdown#footnotes)
+- [Spellings from other tools](/writing/markdown#coming-from-another-tool): `:::note[Title]`, `> [!TIP] Title`, `@tab:active`, and more colons on an outer block
+- [Webhooks](/api#describe-your-webhooks) from your OpenAPI document, in the reference, search and the changelog
+- [`docly dev`](/get-started/static-site#see-your-changes-as-you-write): see your changes as you save them
+- `docly build` lists [links that lead nowhere](/get-started/static-site#find-links-that-lead-nowhere). Add `--strict` to stop the build when it finds one
+- [Redirects](/configure/hosting#keep-old-addresses-working), so old addresses keep working
+- ["Edit this page" and the date a page last changed](/configure/edit-links)
+- [A picture when a page is shared](/configure/hosting#show-a-picture-when-a-page-is-shared)
+- [File names on code blocks](/writing/markdown#file-names-on-code)
+- [Partials](/writing#use-the-same-text-on-several-pages): write text once and show it on several pages
+- Guides and folders whose name starts with `_` are now partials, not pages. Rename them to keep them as pages
+- Links to phone numbers and apps, such as `tel:`, work
+- Text indented by four spaces is now a code block, as the standard says
+- A line of `---` directly under a paragraph now makes it a heading. Leave a blank line between them for a divider
+- Fixed: with Ask AI open, guides were squeezed into a narrow column on smaller windows
+- Fixed: search listed headings from code samples, and some results opened the wrong heading
+- Fixed: Markdown with hundreds of blocks inside each other could stop a .NET app
+
+## Unreleased
+
+- A line above the links at the end of each page
+- The published stylesheet is smaller
+- Fixed: backticks in a page's title were shown as they are. The heading now shows code, and menus, search and the browser tab show plain text
+- Fixed: a site without an API had an "API" menu. It is now called "More"
+- Fixed: the changelog's sidebar listed every guide, and its "API reference" link could open the home page
+- Fixed: choosing another API version or language opened "Page not found" when it doesn't have the page you were on. It now opens its first page
+- Fixed: the language links on the "Page not found" page led nowhere
+- Fixed: a site with only guides, in a folder such as `/guides`, had no page at its root
+- Fixed: in the Markdown versions of pages, links to the home page of a site under a path or in another language were broken
+
 ## 0.4.2 (24 December 2026)
 
 - On phones, the theme switch and the header's links are in the menu

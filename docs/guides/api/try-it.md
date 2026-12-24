@@ -7,6 +7,9 @@ order: 2
 
 Readers can run a code sample, see the real answer, then change the request and send it again.
 
+![A request sent from the docs, with the real answer below it](/images/try-it-right-light.webp#light)
+![A request sent from the docs, with the real answer below it](/images/try-it-right-dark.webp#dark)
+
 It's on by default. To turn it off, set `enableTryIt` to `false`.
 
 ## Choose where it opens
@@ -26,6 +29,9 @@ docly({ spec: "/openapi.json", tryItPosition: "bottom" });
 app.MapDocly("/docs", o => o.WithTryItPosition("bottom"));
 ```
 :::
+
+![The Workbench under a page, with the API Explorer open](/images/try-it-bottom-light.webp#light)
+![The Workbench under a page, with the API Explorer open](/images/try-it-bottom-dark.webp#dark)
 
 The Workbench has two tabs:
 

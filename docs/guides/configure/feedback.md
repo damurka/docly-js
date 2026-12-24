@@ -7,6 +7,9 @@ order: 9
 
 Ask "Was this page helpful?" at the end of each guide.
 
+![The end of a guide: “Was this page helpful?” with Yes and No](/images/guide-end-light.webp#light)
+![The end of a guide: “Was this page helpful?” with Yes and No](/images/guide-end-dark.webp#dark)
+
 :::steps
 ### Turn it on
 

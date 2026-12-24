@@ -41,11 +41,18 @@ See it live: [Errors](/example/errors).
 
 Put tags in sidebar sections with `x-tagGroups`:
 
-```yaml
+:::result
+```yaml title="openapi.yaml"
 x-tagGroups:
-  - name: Core resources
-    tags: [Customers, Orders]
+  - name: Catalogue
+    tags: [Books]
+  - name: Selling
+    tags: [Orders]
 ```
+@result
+![A sidebar with the sections Catalogue and Selling](/images/groups-light.webp#light)
+![A sidebar with the sections Catalogue and Selling](/images/groups-dark.webp#dark)
+:::
 
 Tags in no group appear under "Resources". See it live in the [example's sidebar](/example/).
 

@@ -11,12 +11,14 @@ export interface MdOptions {
     }[];
     ids?: Set<string>;
     resolveLink?: (href: string) => string | null | undefined;
-    codeBlock?: (code: string, lang: string) => string;
+    /** `title` is the file name of ```js title="server.js". */
+    codeBlock?: (code: string, lang: string, title?: string) => string;
     headingOffset?: number;
     allowHtml?: boolean;
     origin?: string;
     t?: TranslatorFn;
-    slots?: string[];
+    /** Told apart in the ids of a text's footnotes, when one page shows several texts. */
+    noteId?: string;
     glossary?: Map<string, {
         term: string;
         def: string;
@@ -31,6 +33,7 @@ export interface MdOptions {
 export declare const esc: (s: any) => string;
 declare const slug: (s: any) => string;
 declare function headingSlug(text: any): string;
+declare const decodeEntities: (s: any) => any;
 declare function base64(text: any): string;
 declare const encodeQuery: (obj: Record<string, any>) => string;
 declare const originOf: (url: any) => string;
@@ -44,16 +47,6 @@ declare function frontMatter(src: any): {
 declare const hlLang: (lang: any) => any;
 declare function highlight(code: any, lang: any): string;
 declare function tex(src: any, display: any): string;
-declare function md(src: any, opts: any): string;
-declare function cards(items: {
-    icon: string;
-    title: string;
-    text: string;
-}[]): string;
-declare function portable(src: any, opts: any): string;
-declare function inline(text: any, opts: any): string;
-declare function plain(src: any): string;
-declare const firstSentence: (s: any, max?: number) => string;
 declare const EN: {
     copy: string;
     copied: string;
@@ -87,6 +80,7 @@ declare const EN: {
     apiVersion: string;
     locale: string;
     menuApi: string;
+    menuMore: string;
     menuApis: string;
     help: string;
     openapiDocument: string;
@@ -215,6 +209,16 @@ declare const EN: {
     schema: string;
     guide: string;
     thisPage: string;
+    footnoteBack: string;
+    editPage: string;
+    lastUpdated: string;
+    date: string;
+    months: string;
+    webhooks: string;
+    webhooksIntro: string;
+    payload: string;
+    webhook: string;
+    pageMoved: string;
     apiBadge: string;
     downloadFile: string;
     seeAlso: string;
@@ -342,4 +346,5 @@ declare const EN: {
     "lang.ja": string;
 };
 declare function translator(messages?: Record<string, string> | null): TranslatorFn;
-export { icon, iconNames, cards, slug, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, md, inline, plain, portable, firstSentence, tex, headingSlug, EN, translator };
+export { cards, firstSentence, includePartials, inline, isPartial, md, plain, portable } from "./markdown.js";
+export { icon, iconNames, slug, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, decodeEntities, tex, headingSlug, EN, translator };

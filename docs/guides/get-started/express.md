@@ -14,7 +14,7 @@ npm install @damurka/docly
 
 ### Add it to your app
 
-```js
+```js title="server.js"
 import express from "express";
 import { docly } from "@damurka/docly/express";
 
@@ -36,4 +36,10 @@ Go to `http://localhost:3000/docs`.
 - an OpenAPI object
 - an async function that returns the object
 
-Next, see the [options](../configure/options.md).
+## Next
+
+:::cards
+- [Try-it console](../api/try-it.md): Let readers send requests.
+- [Themes](../configure/themes.md): Change the colours and logo.
+- [JavaScript options](../configure/options.md): Everything you can set.
+:::

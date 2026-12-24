@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assets, clientConfig, DoclyCore, readGuides, readRPackage, renderOAuthRedirect, resolveOptions, templates, } from "./index.js";
-const USAGE = `Usage: docly build [options]
+import { dev } from "./dev.js";
+import { LinkChecker } from "./links.js";
+const USAGE = `Usage: docly <command> [options]
 
-Writes a static API reference you can host anywhere. Every page gets its own pre-rendered URL.
+Commands:
+  build                 Write a static site you can host anywhere
+  dev                   Open the site on this computer, with pages that reload when you save
 
 Options:
   --spec <file|url>     OpenAPI document (JSON or YAML) for a single document
@@ -20,11 +24,14 @@ Options:
   --public <dir>        Folder of images and other files, copied in at the same paths
   --changelog <file>    Markdown changelog, shown with the automatic API diff
   --title <text>        Page title
+  --strict              Stop with an error if a link leads nowhere (build)
+  --port <number>       Port to use (dev, default: 3000)
   -h, --help            Show this help
 
 Other options (themePreset, tryItPosition, documents, oauth, headerLinks…) go in the config file;
 it takes the same options as the docly() handler.`;
-const OPTIONS = ["spec", "config", "out", "base", "site-url", "guides", "r-package", "public", "changelog", "title"];
+const OPTIONS = ["spec", "config", "out", "base", "site-url", "guides", "r-package", "public", "changelog", "title", "port"];
+const FLAGS = ["strict"];
 function parseArgs(argv) {
     const args = { _: [] };
     for (let i = 0; i < argv.length; i++) {
@@ -34,6 +41,10 @@ function parseArgs(argv) {
         else if (a.startsWith("--")) {
             const at = a.indexOf("=");
             const k = a.slice(2, at < 0 ? undefined : at);
+            if (at < 0 && FLAGS.includes(k)) {
+                args[k] = true;
+                continue;
+            }
             if (!OPTIONS.includes(k))
                 fail(`unknown option --${k}. "docly --help" lists them; other options go in the config file.`);
             const next = argv[i + 1];
@@ -46,10 +57,13 @@ function parseArgs(argv) {
     }
     return args;
 }
-function fail(msg) {
-    console.error(`docly: ${msg}`);
-    process.exit(1);
+/** A mistake to show without a stack trace. */
+class UserError extends Error {
 }
+function fail(msg) {
+    throw new UserError(msg);
+}
+const explain = (e) => e instanceof UserError ? e.message : String(e?.stack ?? e);
 async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
@@ -62,7 +76,8 @@ async function loadConfig(file) {
             fail(`${file} isn't valid JSON: ${e.message}`);
         }
     }
-    const mod = await import(pathToFileURL(path).href);
+    // The time in the address loads a changed file again (docly dev).
+    const mod = await import(`${pathToFileURL(path).href}?t=${statSync(path).mtimeMs}`);
     return { config: mod.default ?? mod, dir: dirname(path) };
 }
 function findBrowser() {
@@ -183,7 +198,8 @@ async function printBooks(books) {
         child.kill();
     }
 }
-async function build(args) {
+/** The options of the command line and the config file together. */
+async function readSite(args) {
     let config = {};
     let dir = process.cwd();
     const configFile = args.config ??
@@ -224,14 +240,15 @@ async function build(args) {
     }
     if (config.spec === undefined && !config.documents)
         fail("no spec given. Pass --spec openapi.json or add one to docly.config.json.\n\n" + USAGE);
+    let cssFile = null;
     // `customCss: "theme.css"` names a file beside the config; anything else is the CSS itself.
     if (typeof config.customCss === "string" && /^[^{}\n;]+\.css$/i.test(config.customCss.trim())) {
         const file = resolve(dir, config.customCss.trim());
         if (!existsSync(file))
             fail(`customCss file not found: ${config.customCss}`);
+        cssFile = file;
         config = { ...config, customCss: readFileSync(file, "utf8") };
     }
-    const out = resolve(args.out ?? config.out ?? "dist");
     let opts;
     try {
         opts = resolveOptions({
@@ -242,7 +259,67 @@ async function build(args) {
     catch (e) {
         fail(e.message.replace(/^docly: /, ""));
     }
+    return { config, dir, configFile, cssFile, rDir, rPackage, opts };
+}
+function guidesFolder({ opts, dir }) {
+    const guides = opts.guides;
+    const folder = typeof guides === "string" ? guides : guides && typeof guides === "object" && "dir" in guides ? guides.dir : null;
+    return folder && resolve(dir, folder);
+}
+async function readAllGuides(site) {
+    const folder = guidesFolder(site);
+    if (folder && !existsSync(folder))
+        fail(`guides folder not found: ${folder}`);
+    const own = Array.isArray(site.opts.guides) ? site.opts.guides : folder ? await readGuides(folder) : null;
+    if (!site.rPackage)
+        return own;
+    return [
+        ...site.rPackage.guides.filter((g) => !own?.some((o) => o.path === g.path)).map((g) => ({ ...g, generated: true })),
+        ...(own ?? []),
+    ];
+}
+const readChangelog = ({ opts, dir, rPackage }) => !opts.changelog
+    ? rPackage?.changelog ?? null
+    : typeof opts.changelog === "object" && "source" in opts.changelog
+        ? opts.changelog.source
+        : readFileSync(resolve(dir, opts.changelog), "utf8");
+const explainPartial = (p) => p.reason === "missing"
+    ? `${p.file} includes ${p.include}, which doesn't exist.`
+    : `${p.file} includes ${p.include}, but the files include each other or are too long together.`;
+/** Links the options give, such as the sign-in page, may lead to another app on the same address. */
+function elsewhere(opts) {
+    const api = opts.apiReferenceUrl?.replace(/\/$/, "");
+    const given = [...opts.headerLinks, ...opts.helpLinks].map((l) => l.url).concat(opts.signInUrl ?? [], opts.signUpUrl ?? []);
+    const known = given.map((url) => new RegExp(`^${url.replace(/[?#].*$/, "").replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace("{locale}", "[^/]+")}$`));
+    return (path) => (!!api && (path === api || path.startsWith(api + "/"))) || known.some((k) => k.test(path));
+}
+/** When each guide last changed, by its path: the date of its last commit. */
+function gitDates(folder) {
+    const git = (...a) => execFileSync("git", ["-c", "core.quotepath=off", "-C", folder, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
+    const dates = new Map();
+    try {
+        if (git("rev-parse", "--is-shallow-repository").trim() === "true") {
+            console.warn("docly: lastUpdated needs the whole Git history, and this copy has only part of it. In GitHub Actions, set fetch-depth: 0 for actions/checkout.");
+            return dates;
+        }
+        let date = "";
+        for (const line of git("log", "--format=%x00%cs", "--name-only", "--relative", "--", ".").split("\n"))
+            if (line.startsWith("\0"))
+                date = line.slice(1);
+            else if (line && !dates.has(line))
+                dates.set(line, date);
+    }
+    catch {
+        console.warn(`docly: lastUpdated needs Git, and ${folder} isn't in a Git repository.`);
+    }
+    return dates;
+}
+async function build(args) {
+    const site = await readSite(args);
+    const { config, dir, rPackage, opts } = site;
+    const out = resolve(args.out ?? config.out ?? "dist");
     const base = opts.basePath;
+    const checker = new LinkChecker(base, (path) => ["", "/index.html"].some((end) => statSync(join(out, path + end), { throwIfNoEntry: false })?.isFile()), elsewhere(opts));
     const write = (rel, content) => {
         const p = join(out, rel);
         mkdirSync(dirname(p), { recursive: true });
@@ -301,26 +378,13 @@ async function build(args) {
         }
         loaded.push({ name: doc.name, spec, specUrl });
     }
-    const guidesDir = typeof opts.guides === "string"
-        ? resolve(dir, opts.guides)
-        : opts.guides && typeof opts.guides === "object" && "dir" in opts.guides
-            ? resolve(dir, opts.guides.dir)
-            : null;
-    if (guidesDir && !existsSync(guidesDir))
-        fail(`guides folder not found: ${guidesDir}`);
-    const ownGuides = Array.isArray(opts.guides)
-        ? opts.guides
-        : guidesDir
-            ? await readGuides(guidesDir)
-            : null;
-    const guides = rPackage
-        ? [...rPackage.guides.filter((g) => !ownGuides?.some((o) => o.path === g.path)), ...(ownGuides ?? [])]
-        : ownGuides;
-    const changelog = !opts.changelog
-        ? rPackage?.changelog ?? null
-        : typeof opts.changelog === "object" && "source" in opts.changelog
-            ? opts.changelog.source
-            : readFileSync(resolve(dir, opts.changelog), "utf8");
+    let guides = await readAllGuides(site);
+    const folder = guidesFolder(site);
+    if (opts.lastUpdated && guides && folder) {
+        const dates = gitDates(folder);
+        guides = guides.map((g) => (g.updated || g.generated ? g : { ...g, updated: dates.get(g.path) }));
+    }
+    const changelog = readChangelog(site);
     const specs = loaded.length > 1 && loaded.every((d) => d.spec)
         ? loaded.map((d) => ({ name: d.name, spec: d.spec }))
         : null;
@@ -329,6 +393,8 @@ async function build(args) {
     const template = templates.page;
     const locales = opts.locales.length ? opts.locales.map((l) => l.code) : [null];
     let pages = 0;
+    let moved = 0;
+    let guideFiles = {};
     const books = [];
     for (const locale of locales) {
         for (const doc of loaded) {
@@ -346,18 +412,37 @@ async function build(args) {
                 strings: opts.strings, origin: siteUrl, siteUrl, template,
                 assets: { base: base + "/_assets", versions }, customCss: opts.customCss,
                 analytics: opts.analytics, headScripts: opts.headScripts,
+                redirects: opts.redirects, socialImage: opts.socialImage,
             };
             if (!doc.spec) {
                 write(at("index.html"), DoclyCore.renderDocument({ ...input, route: "" }).html);
                 pages++;
                 continue;
             }
-            for (const route of DoclyCore.listRoutes({ ...input, route: "" })) {
-                write(at(route ? `${route}/index.html` : "index.html"), DoclyCore.renderDocument({ ...input, route }).html);
+            const { problems, files, redirects } = DoclyCore.inspect({ ...input, route: "" });
+            if (problems.length)
+                fail(problems.slice(0, 10).map(explainPartial).join("\n  "));
+            if (doc === loaded[0] && locale === locales[0])
+                guideFiles = files;
+            const routes = DoclyCore.listRoutes({ ...input, route: "" });
+            // Guides in a folder of their own (/guides): their home page is the site's root too, unless a public file is.
+            if (!routes.includes("") && !(opts.publicDir && existsSync(resolve(dir, opts.publicDir, at("index.html")))))
+                write(at("index.html"), DoclyCore.renderDocument({ ...input, route: "" }).html);
+            for (const route of routes) {
+                const { html } = DoclyCore.renderDocument({ ...input, route });
+                write(at(route ? `${route}/index.html` : "index.html"), html);
+                checker.add(at(route), `${base}/${at(route)}`, html);
                 const md = DoclyCore.renderText({ ...input, route }, "md");
                 if (md.status === 200)
                     write(at(route ? `${route}.md` : "index.md"), md.body);
                 pages++;
+            }
+            // An old address that ends in .html is that file; any other is a folder, like a page.
+            for (const [from, to] of redirects) {
+                const { html } = DoclyCore.renderDocument({ ...input, route: from });
+                write(at(/\.html?$/i.test(from) ? from : `${from}/index.html`), html);
+                checker.add(at(from), `${base}/${at(from)}`, `<a href="${to.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></a>`);
+                moved++;
             }
             for (const file of ["llms.txt", "llms-full.txt", "search.json"])
                 write(at(file), DoclyCore.renderText({ ...input, route: "" }, file).body);
@@ -415,6 +500,8 @@ async function build(args) {
         console.warn(`  note:      ${w}`);
     if (guides)
         console.log(`  guides:    ${guides.length} file${guides.length === 1 ? "" : "s"}`);
+    if (moved)
+        console.log(`  redirects: ${moved}`);
     if (opts.locales.length > 1)
         console.log(`  locales:   ${opts.locales.map((l) => l.code).join(", ")}`);
     console.log(`  also:      Markdown for every page, llms.txt, llms-full.txt, search.json, 404.html${siteUrl ? ", sitemap.xml" : ""}`);
@@ -422,13 +509,83 @@ async function build(args) {
         console.log("  Add --site-url https://your-docs.example to also write sitemap.xml and absolute canonical links.");
     if (base)
         console.log(`  Serve the folder at ${base}/ (page, asset and spec URLs start with it).`);
+    if (opts.socialImage && !siteUrl)
+        console.warn("  note:      socialImage needs --site-url, because link previews only accept a full address.");
+    const broken = checker.broken();
+    if (!broken.length)
+        return;
+    const shown = broken.slice(0, 30).map((b) => {
+        const where = guideFiles[b.route] ?? `/${b.route}`;
+        return `    ${where}${b.pages > 1 ? ` and ${b.pages - 1} more` : ""}: ${b.url}${b.reason === "heading" ? "  (the page has no such heading)" : ""}`;
+    });
+    const text = `${broken.length} link${broken.length === 1 ? " leads" : "s lead"} nowhere:\n${shown.join("\n")}${broken.length > 30 ? `\n    and ${broken.length - 30} more` : ""}`;
+    if (args.strict)
+        fail(text);
+    console.warn(`\ndocly: ${text}\n  Use --strict to stop the build when this happens.`);
 }
-const args = parseArgs(process.argv.slice(2));
-const [command] = args._;
-if (args.help || !command) {
-    console.log(USAGE);
-    process.exit(command || args.help ? 0 : 1);
+/** The site for `docly dev`: files are read again whenever something changes. */
+async function devSite(args) {
+    const site = await readSite(args);
+    const { opts, dir } = site;
+    const files = [site.configFile && resolve(site.configFile), site.cssFile, site.rDir, guidesFolder(site), opts.publicDir && resolve(dir, opts.publicDir)];
+    if (typeof opts.changelog === "string")
+        files.push(resolve(dir, opts.changelog));
+    const documents = opts.documents.map((doc) => {
+        const spec = doc.spec;
+        if (typeof spec !== "string" || /^https?:/i.test(spec))
+            return { name: doc.name, spec };
+        const file = resolve(dir, spec.replace(/^\//, ""));
+        if (!existsSync(file))
+            fail(`spec file not found: ${spec}`);
+        files.push(file);
+        try {
+            return { name: doc.name, spec: DoclyCore.parseSpec(readFileSync(file, "utf8")) };
+        }
+        catch (e) {
+            return fail(`${spec} isn't valid JSON or YAML: ${e.message}`);
+        }
+    });
+    const guides = await readAllGuides(site);
+    const changelog = readChangelog(site);
+    const { problems } = DoclyCore.inspect({ cfg: clientConfig(opts), spec: { openapi: "3.1.0", info: { title: "", version: "" }, paths: {} }, guides, route: "" });
+    return {
+        options: {
+            ...site.config,
+            basePath: opts.basePath || "/",
+            // Links stay on this computer.
+            siteUrl: undefined,
+            spec: undefined,
+            documents,
+            guides: guides ?? undefined,
+            changelog: changelog === null ? undefined : { source: changelog },
+            publicDir: opts.publicDir ? resolve(dir, opts.publicDir) : undefined,
+        },
+        watch: files.filter((f) => !!f),
+        files: new Map((site.rPackage?.files ?? []).map((f) => [f.to, f.from])),
+        notes: problems.map(explainPartial),
+    };
 }
-if (command !== "build")
-    fail(`unknown command "${command}".\n\n${USAGE}`);
-await build(args);
+async function main() {
+    const args = parseArgs(process.argv.slice(2));
+    const [command] = args._;
+    if (args.help || !command) {
+        console.log(USAGE);
+        process.exitCode = command || args.help ? 0 : 1;
+        return;
+    }
+    if (command === "build")
+        return build(args);
+    if (command !== "dev")
+        fail(`unknown command "${command}".\n\n${USAGE}`);
+    const port = Number(args.port ?? 3000);
+    if (!Number.isInteger(port) || port < 1 || port > 65535)
+        fail(`--port needs a number from 1 to 65535, not "${args.port}".`);
+    return dev(() => devSite(args), port, explain);
+}
+try {
+    await main();
+}
+catch (e) {
+    console.error(`docly: ${explain(e)}`);
+    process.exit(1);
+}

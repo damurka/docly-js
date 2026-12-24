@@ -36,7 +36,8 @@
     "index.d.ts",
     "next.d.ts",
     "express.d.ts",
-    "README.md"
+    "README.md",
+    "THIRD-PARTY-NOTICES.txt"
   ],
   "scripts": {
     "test": "node --test"

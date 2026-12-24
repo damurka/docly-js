@@ -6,10 +6,13 @@ icon: plug
 order: 2
 ---
 
-Give Docly an OpenAPI document in JSON or YAML. You get a complete reference, with an address for every part of it.
+:::hero A complete reference from one file
+Give Docly an OpenAPI document in JSON or YAML. Every operation, object and webhook gets its own address.
 
-:::buttons
-- [See the example](/example/)
+[See the live example](/example/)
+
+![The Books page of an API reference](/images/reference-light.png#light)
+![The Books page of an API reference](/images/reference-dark.png#dark)
 :::
 
 ## Tell Docly where the document is
@@ -39,8 +42,39 @@ app.MapDocly("/docs", o => o.WithOpenApiRoutePattern("/openapi/{documentName}.js
 | `/docs/customers` | A resource, from a tag |
 | `/docs/customers/create-a-customer` | An operation, from its summary |
 | `/docs/schemas/customer` | An object |
+| `/docs/webhooks/order-shipped` | A webhook |
 | `/docs/changelog` | The changelog |
 | `/docs/v2/…` | The same pages for a second version |
+
+## Describe your webhooks
+
+Put the requests your API sends under `webhooks`, as OpenAPI 3.1 does:
+
+:::result
+```yaml title="openapi.yaml"
+webhooks:
+  order.shipped:
+    post:
+      summary: Order shipped
+      description: Sent when an order leaves the shop.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderEvent"
+      responses:
+        "200":
+          description: You have the event.
+```
+@result
+![A webhook’s page: its headers, payload and an example](/images/webhook-light.webp#light)
+![A webhook’s page: its headers, payload and an example](/images/webhook-dark.webp#dark)
+:::
+
+- **In an older OpenAPI version**, use `x-webhooks`.
+- **To link to one from a guide**, write its name: `[Order shipped](api:order.shipped)`.
+
+See it live: [Order shipped](/example/webhooks/order-shipped).
 
 ## Show several versions
 

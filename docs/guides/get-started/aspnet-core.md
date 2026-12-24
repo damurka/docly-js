@@ -18,7 +18,7 @@ dotnet add package Docly.AspNetCore
 
 :::tabs
 @tab .NET 9 and later
-```csharp
+```csharp title="Program.cs"
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
@@ -29,7 +29,7 @@ app.MapDocly();
 app.Run();
 ```
 @tab .NET 8 with Swashbuckle
-```csharp
+```csharp title="Program.cs"
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -46,6 +46,9 @@ app.Run();
 
 Run your app and go to `/docs`.
 :::
+
+![The docs in your app: resources on the left, their description in the middle and code on the right](/images/reference-light.png#light)
+![The docs in your app: resources on the left, their description in the middle and code on the right](/images/reference-dark.png#dark)
 
 ## Set options
 
@@ -71,7 +74,7 @@ See [every .NET option](../configure/options-dotnet.md).
 
 Copy the folder by adding this to your project file:
 
-```xml
+```xml title="YourApp.csproj"
 <ItemGroup>
   <None Update="docs\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 </ItemGroup>

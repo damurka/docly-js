@@ -6,7 +6,14 @@ icon: sliders
 order: 4
 ---
 
-Every option is optional, and nearly all work in both npm and .NET.
+:::hero Make it yours
+Change the colours, add your links and choose what readers can do. Every option is optional.
+
+[Start with a theme](themes.md)
+
+![A reference with the ocean theme](/images/theme-ocean-light.png#light)
+![A reference with the ocean theme](/images/theme-ocean-dark.png#dark)
+:::
 
 ## Set an option
 
@@ -16,7 +23,7 @@ Every option is optional, and nearly all work in both npm and .NET.
 docly({ title: "Acme API", themePreset: "ocean" });
 ```
 @tab Config file
-```json
+```json title="docly.config.json"
 { "title": "Acme API", "themePreset": "ocean" }
 ```
 @tab C#
@@ -47,6 +54,7 @@ New to config files? [See how to use one](../get-started/static-site.md#use-a-co
 - [Analytics](analytics.md): Count visits.
 - [Feedback](feedback.md): Ask if a page was helpful.
 - [Personalisation](personalisation.md): Show readers their own keys.
+- [Edit links and dates](edit-links.md): Let readers suggest a change.
 :::
 
 ## Add AI features

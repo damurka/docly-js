@@ -5,7 +5,12 @@ icon: chat
 order: 8
 ---
 
-Add an **Ask AI** button to your docs. There are two ways:
+Add an **Ask AI** button to your docs.
+
+![A question about placing an order, answered beside the page](/images/ask-ai-light.webp#light)
+![A question about placing an order, answered beside the page](/images/ask-ai-dark.webp#dark)
+
+There are two ways:
 
 | | Your own endpoint | The reader's own key |
 |---|---|---|
@@ -14,6 +19,20 @@ Add an **Ask AI** button to your docs. There are two ways:
 | Set | `askAiEndpoint` | `askAiOwnModel` |
 
 ## Use your own endpoint
+
+```mermaid
+sequenceDiagram
+  participant R as Reader
+  participant D as Your docs
+  participant E as Your endpoint
+  participant M as AI model
+  R->>D: Asks a question
+  D->>E: The question and the page
+  E->>M: Your prompt
+  M-->>E: An answer
+  E-->>D: Markdown
+  D-->>R: Shows the answer
+```
 
 :::steps
 ### Turn it on
