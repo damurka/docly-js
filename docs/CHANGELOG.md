@@ -1,5 +1,9 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.5.3 (unreleased)
+
+- On small screens, "Copy for LLM" and "View as Markdown" are under each section's heading in the API reference. Before, they were at the end of its text
+
 ## 0.5.2 (25 December 2026)
 
 - Fixed: switching between light and dark made the page's pictures disappear for a moment
