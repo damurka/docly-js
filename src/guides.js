@@ -1,4 +1,4 @@
-import { DoclyCore } from "@docly/core";
+import { DoclyCore } from "../dist/core.js";
 const PUBLIC_TYPES = {
     png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
     svg: "image/svg+xml", webp: "image/webp", avif: "image/avif",
@@ -114,4 +114,3 @@ export function makeLoaders(resolved) {
     }
     return { loadSpec, loadGuides: loadGuides_, loadChangelog };
 }
-//# sourceMappingURL=guides.js.map

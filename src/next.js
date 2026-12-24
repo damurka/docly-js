@@ -1,6 +1,5 @@
-import { createHandler } from "@docly/node";
+import { createHandler } from "./index.js";
 export function docly(options = {}) {
     return createHandler(options);
 }
 export default docly;
-//# sourceMappingURL=index.js.map

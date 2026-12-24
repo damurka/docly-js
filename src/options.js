@@ -1,4 +1,4 @@
-import { DoclyCore } from "@docly/core";
+import { DoclyCore } from "../dist/core.js";
 import { makeLoaders } from "./guides.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
@@ -181,4 +181,3 @@ export function resolvedOnce(options) {
     resolved.loaders = makeLoaders(resolved);
     return resolved;
 }
-//# sourceMappingURL=options.js.map

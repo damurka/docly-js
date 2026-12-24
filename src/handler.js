@@ -1,5 +1,5 @@
-import { DoclyCore } from "@docly/core";
-import { assets, templates } from "./assets.js";
+import { DoclyCore } from "../dist/core.js";
+import { assets, templates } from "../dist/assets.js";
 import { clientConfig, resolvedOnce } from "./options.js";
 import { readPublicFile } from "./guides.js";
 const TEXT = "text/plain; charset=utf-8";
@@ -158,4 +158,3 @@ export function createHandler(options = {}) {
         return new Response(r.status === 304 || r.status === 204 ? null : r.body, { status: r.status, headers: r.headers });
     };
 }
-//# sourceMappingURL=handler.js.map

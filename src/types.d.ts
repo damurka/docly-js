@@ -97,7 +97,12 @@ export interface DoclyOptions {
     siteUrl?: string;
     splitPages?: boolean | "auto";
     cacheSeconds?: number;
-    analytics?: string | { src: string; [attr: string]: string };
+    /** A Google Analytics measurement ID ("G-…"), a script URL, or a script's `src` with its other attributes. */
+    analytics?: string | {
+        src: string;
+        [attr: string]: string;
+    };
+    /** Raw HTML for the page's <head>, for scripts `analytics` doesn't cover. */
     headScripts?: string;
 }
 export interface ResolvedDocument {
@@ -163,7 +168,10 @@ export interface ResolvedOptions {
     siteUrl: string | null;
     splitPages: boolean | "auto";
     cacheSeconds: number;
-    analytics: string | { src: string; [attr: string]: string } | null;
+    analytics: string | {
+        src: string;
+        [attr: string]: string;
+    } | null;
     headScripts: string;
 }
 export interface ResolvedOptionsWithLoaders extends ResolvedOptions {
@@ -185,7 +193,7 @@ export interface HandleRequest {
 export interface HandleResponse {
     status: number;
     headers: Record<string, string>;
-    body: string | Buffer;
+    body: string | Uint8Array;
 }
 export interface AssetEntry {
     body: string;
@@ -198,7 +206,6 @@ export interface Templates {
     oauthRedirect: string;
 }
 export interface PublicFileResult {
-    body: Buffer;
+    body: Uint8Array;
     type: string;
 }
-//# sourceMappingURL=types.d.ts.map

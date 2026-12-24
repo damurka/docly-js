@@ -4,4 +4,3 @@ export declare const LANGUAGES: string[];
 export declare function resolveOptions(options?: DoclyOptions): ResolvedOptions;
 export declare function clientConfig(resolved: ResolvedOptions, documentName?: string): Record<string, unknown>;
 export declare function resolvedOnce(options: DoclyOptions): ResolvedOptionsWithLoaders;
-//# sourceMappingURL=options.d.ts.map

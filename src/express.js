@@ -1,4 +1,4 @@
-import { _resolvedOnce, handle } from "@docly/node";
+import { _resolvedOnce, handle } from "./index.js";
 export function docly(options = {}) {
     const byBase = new Map();
     return function doclyMiddleware(req, res, next) {
@@ -22,4 +22,3 @@ export function docly(options = {}) {
     };
 }
 export default docly;
-//# sourceMappingURL=index.js.map
