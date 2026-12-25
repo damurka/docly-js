@@ -15,6 +15,10 @@ Give Docly an OpenAPI document in JSON or YAML. Every operation, object and webh
 ![The Books page of an API reference](/images/reference-dark.png#dark)
 :::
 
+:::note What is an OpenAPI document?
+A JSON or YAML file that lists what an API can do: its addresses, what they take and what they return. It follows the [OpenAPI standard](https://www.openapis.org), and many API frameworks can write it for you.
+:::
+
 ## Tell Docly where the document is
 
 :::tabs

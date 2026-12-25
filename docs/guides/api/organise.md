@@ -5,6 +5,14 @@ icon: folder
 order: 1
 ---
 
+Docly already sorts your API by its tags, so a small one may need nothing here.
+
+| When | Do this |
+|---|---|
+| Your introduction is long | [Split it into topics](#split-the-introduction-into-topics) |
+| The sidebar has too many resources to scan | [Group them](#group-the-resources) |
+| Readers ask what an object looks like | [Show it first](#show-a-resources-object-first) |
+
 Add these settings to your OpenAPI document. They work the same in npm and .NET.
 
 ## Split the introduction into topics

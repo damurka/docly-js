@@ -32,7 +32,7 @@ app.MapDocly("/docs", o => o.WithTitle("Acme API").WithThemePreset("ocean"));
 ```
 :::
 
-New to config files? [See how to use one](../get-started/static-site.md#use-a-config-file).
+In these pages, samples called `docly.config.json` go in your config file. New to it? [See how to use one](../get-started/static-site.md#use-a-config-file).
 
 ## Look up an option
 

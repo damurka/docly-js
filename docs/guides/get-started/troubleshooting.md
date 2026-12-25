@@ -1,0 +1,84 @@
+---
+title: Troubleshooting
+description: What to check when something doesn't look right.
+icon: help
+order: 8
+---
+
+Find what you see, then try the fix.
+
+:::tip Start with the build
+`docly build` prints a note for most mistakes, such as a missing file or a link that leads nowhere. Add `--strict` to stop when a link is wrong.
+:::
+
+## The command doesn't run
+
+| You see | What to do |
+|---|---|
+| `404 Not Found` for `docly`, from npm | Install Docly first, or use its full name: `npx @damurka/docly build` |
+| `no spec given` | Pass `--spec`. For a site of guides only, put [`"spec": false`](static-site.md#build-a-site-without-an-api) in a config file |
+| `spec file not found` | Check the path. In a config file, paths start from that file |
+
+## The site has no styles, or every link is a 404
+
+**You opened the files from your disk.** Pages need a web server:
+
+```bash
+npx serve dist
+```
+
+**The site isn't at the root of its address.** For `https://acme.github.io/my-repo/`, build it with that path:
+
+```bash
+npx docly build --config docs/docly.config.json --base /my-repo
+```
+
+## The API reference is empty
+
+The page says "Couldn't load the OpenAPI document" when it can't get the file.
+
+- **Static site:** use a file on your computer, or a URL that opens in your browser. If the build says `couldn't fetch`, the address is wrong or needs a sign-in.
+- **Node.js:** open the address in `spec`, such as `/openapi.json`. It should show your document.
+- **ASP.NET Core:** open `/openapi/v1.json`. If it's a 404, call `app.MapOpenApi()`. Project templates often call it in development only, so it's missing in production.
+- **Swashbuckle:** its address is different. Set [`WithOpenApiRoutePattern`](aspnet-core.md).
+
+## "Request failed" in the try-it console
+
+Your API doesn't allow requests from the docs. [Turn on CORS](../api/try-it.md#allow-requests-from-the-docs).
+
+If the docs use `https`, the API must too. Browsers block the request otherwise.
+
+## There's no Authorize button
+
+Your OpenAPI document has no `securitySchemes`. [Add one](../api/authorization.md#describe-how-readers-sign-in).
+
+## A picture is missing
+
+1. Set `publicDir` (`PublicPath` in .NET) to the folder with your pictures.
+2. Start the picture's address with `/`, from inside that folder. `public/images/a.png` is `/images/a.png`.
+3. Check capital letters. `Logo.png` and `logo.png` are different files on most web servers.
+
+## A guide is missing
+
+| Check | Why |
+|---|---|
+| Does its name start with `_`? | It's a [partial](../writing/index.md#use-the-same-text-on-several-pages), not a page |
+| Does it have `hidden: true`? | It has an address, but no link |
+| Is it missing only after you publish a .NET app? | The folder [isn't copied with the app](aspnet-core.md#publish-your-guides-with-the-app) |
+
+## My change doesn't show
+
+- **Static site:** build it again, or use [`docly dev`](static-site.md#see-your-changes-as-you-write) while you write.
+- **On a server:** wait a minute. Docly [reuses pages](../configure/hosting.md#update-the-docs) until then.
+
+## Something is missing from the build
+
+| Missing | What it needs |
+|---|---|
+| `sitemap.xml` | [`siteUrl`](../configure/hosting.md#set-the-public-address) |
+| The PDF book | [Node.js 22, and Chrome or Edge](../writing/book.md#what-the-pdf-needs) |
+| "Last updated" dates, in GitHub Actions | [`fetch-depth: 0`](../configure/edit-links.md#last-updated) |
+
+## Still stuck?
+
+[Report it on GitHub](license.md#get-help). Include your version of Docly, the command or code you used, and what you see.

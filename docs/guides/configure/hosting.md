@@ -5,11 +5,20 @@ icon: cloud
 order: 10
 ---
 
+Get your docs ready for search engines, shared links and a new address. Not online yet? See [how to publish them](../get-started/static-site.md#put-it-online).
+
 ## Set the public address
 
-```json
+:::tabs
+@tab Config file
+```json title="docly.config.json"
 { "siteUrl": "https://docs.acme.dev" }
 ```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithSiteUrl("https://docs.acme.dev"));
+```
+:::
 
 Set it when:
 
@@ -113,4 +122,4 @@ Scripts and styles load from your own site, with two exceptions:
 
 ## The Docly link
 
-Each page ends with a small "Powered by Docly" link to this site.
+Each page ends with a small "Powered by Docly" link to this site. It helps other people find Docly, which is [free](../get-started/about.md#what-it-costs).

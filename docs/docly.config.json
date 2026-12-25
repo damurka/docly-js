@@ -31,6 +31,10 @@
   ],
   "helpLinks": [
     {
+      "text": "About Docly",
+      "url": "/get-started/about"
+    },
+    {
       "text": "Report a problem",
       "url": "https://github.com/damurka/docly-js/issues"
     },

@@ -5,11 +5,14 @@ icon: terminal
 order: 1
 ---
 
-One command turns your files into a website. Host it on Netlify, S3 or any web server.
+One command turns your files into a website. Host it on [GitHub Pages, Netlify or any web server](#put-it-online).
 
 ```bash
+npm install --save-dev @damurka/docly
 npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.dev
 ```
+
+The site is now in the `dist` folder.
 
 ## What you get
 
@@ -17,6 +20,57 @@ npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.d
 - :icon[globe] **A page for everything** Complete HTML, so it opens fast and search engines can read it.
 - :icon[search] **Search** An index that works without a server.
 - :icon[sparkle] **Ready for AI tools** A Markdown copy of each page, and `llms.txt`.
+:::
+
+## Put it online
+
+The `dist` folder is ordinary files, so any host works. With these, your docs update each time you push:
+
+:::tabs
+@tab GitHub Pages
+Follow the [GitHub Pages guide](github-pages.md). It has the whole workflow.
+@tab Netlify
+Add this file, then connect your repository in Netlify:
+
+```toml title="netlify.toml"
+[build]
+  command = "npx --yes @damurka/docly build --config docs/docly.config.json"
+  publish = "dist"
+```
+@tab Cloudflare Pages
+Connect your repository, then set:
+
+- **Build command:** `npx --yes @damurka/docly build --config docs/docly.config.json`
+- **Build output directory:** `dist`
+@tab Vercel
+Add this file, then import your repository in Vercel:
+
+```json title="vercel.json"
+{
+  "framework": null,
+  "buildCommand": "npx --yes @damurka/docly build --config docs/docly.config.json",
+  "outputDirectory": "dist",
+  "trailingSlash": true
+}
+```
+@tab nginx
+Copy `dist` to your server:
+
+```nginx title="nginx.conf"
+server {
+  server_name docs.acme.dev;
+  root /var/www/docs;
+  error_page 404 /404.html;
+
+  location / {
+    try_files $uri $uri/ =404;
+  }
+}
+```
+:::
+
+:::note Docs under a path?
+If your docs aren't at the root, such as `acme.dev/docs`, build with `--base /docs`.
 :::
 
 ## See your changes as you write
@@ -96,3 +150,5 @@ Turn the API off with `spec`, and put the guides at the root with `guidesRoute`:
   "guidesRoute": ""
 }
 ```
+
+Then build with `npx docly build --config docly.config.json`. See [how to write guides](../writing/index.md).

@@ -28,6 +28,8 @@ export const GET = docly({
 Start your app and go to `/docs`.
 :::
 
+`spec` is where your app serves its OpenAPI document. It can also be an OpenAPI object, or an async function that returns one.
+
 :::tip Use another address
 Move the route folder, and set `basePath` to match.
 :::

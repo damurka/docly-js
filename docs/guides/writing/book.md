@@ -15,7 +15,7 @@ Join all your guides into one PDF to print or read offline.
 
 Set `book` in your config file, then [build the site](../get-started/static-site.md):
 
-```json
+```json title="docly.config.json"
 { "title": "Handbook", "guides": "guides", "spec": false, "book": true }
 ```
 
@@ -37,7 +37,7 @@ Set `DOCLY_CHROME` to its path. Without a browser, you still get `book.html`.
 
 Pass an object instead of `true`:
 
-```json
+```json title="docly.config.json"
 { "book": { "file": "handbook.pdf", "exclude": ["archive"], "introduction": true } }
 ```
 

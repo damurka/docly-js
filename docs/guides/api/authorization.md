@@ -19,6 +19,52 @@ Readers get an **Authorize** button when your OpenAPI document has `securitySche
 Only in the browser tab's memory. Reloading the page clears them.
 :::
 
+## Describe how readers sign in
+
+Add the scheme to your OpenAPI document, then say that your operations need it:
+
+:::tabs
+@tab OpenAPI
+```yaml title="openapi.yaml"
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+security:
+  - Bearer: []
+```
+@tab .NET 10
+```csharp title="Program.cs"
+using Microsoft.OpenApi;
+
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer((doc, _, _) =>
+{
+    doc.Components ??= new();
+    doc.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+    doc.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+    };
+    return Task.CompletedTask;
+}));
+```
+:::
+
+.NET doesn't add your sign-in to the document by itself, so it needs this code.
+
+For a key in a header, use this instead:
+
+```yaml title="openapi.yaml"
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+```
+
 ## Set up OAuth
 
 ```mermaid
@@ -78,5 +124,4 @@ Everything in these options is sent to the browser.
 ## Good to know
 
 - **PKCE** is on by default. Set `usePkce` to `false` only if your provider doesn't support it.
-- **In .NET**, security schemes aren't added to the OpenAPI document for you. Add them with a document transformer.
 - **To fill in a reader's own key**, see [Personalisation](../configure/personalisation.md).

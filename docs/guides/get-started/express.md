@@ -32,7 +32,7 @@ Go to `http://localhost:3000/docs`.
 
 `spec` can be:
 
-- a URL
+- a URL. One that starts with `/` is an address in your own app
 - an OpenAPI object
 - an async function that returns the object
 

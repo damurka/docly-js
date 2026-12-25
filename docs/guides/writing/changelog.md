@@ -9,7 +9,7 @@ Give Docly a Markdown file to add a changelog page:
 
 :::tabs
 @tab Config file
-```json
+```json title="docly.config.json"
 { "changelog": "CHANGELOG.md" }
 ```
 @tab C#
@@ -20,13 +20,30 @@ app.MapDocly("/docs", o => o.WithChangelog("docs/CHANGELOG.md"));
 
 See it live: [Docly's changelog](/changelog).
 
+## Write the file
+
+Any Markdown works. Give each version a `##` heading, with the newest first:
+
+```markdown title="CHANGELOG.md"
+## 2.1 (1 June 2026)
+
+- [Refunds](api:createRefund) can be partial
+- Fixed: orders with no items returned a 500
+
+## 2.0 (3 March 2026)
+
+- Removed `/v1/charges`. Use `/v2/payments`
+```
+
+Each heading gets a link and a place in "On this page". Leave out a `#` title, because the page already has one.
+
 ## List API changes automatically
 
 Add two or more versions of your API:
 
 :::tabs
 @tab Config file
-```json
+```json title="docly.config.json"
 {
   "changelog": "CHANGELOG.md",
   "documents": [

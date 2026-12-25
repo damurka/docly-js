@@ -5,7 +5,7 @@ icon: rocket
 order: 1
 ---
 
-Docly reads the files you have, and makes a website or a route in your app.
+Docly reads the files you have, and makes a website or a route in your app. New here? See [what Docly is and why](about.md).
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,15 @@ flowchart LR
   C[R package] --> D
   D --> E[Static site]
   D --> F[Page in your app]
+```
+
+## Try it now
+
+With Node.js 18 or later, this builds a site from our example API. You don't need any files:
+
+```bash
+npx @damurka/docly build --spec https://docly.damurka.com/example/specs/v1.json
+npx serve dist
 ```
 
 ## Choose how to run it
@@ -29,7 +38,9 @@ flowchart LR
 
 ## Build your first site
 
-You need Node.js 18 or later, and an OpenAPI document.
+You need Node.js 18 or later, and an OpenAPI document: a JSON or YAML file that describes your API. Many API frameworks can write one for you.
+
+No API? Start from a [folder of Markdown](static-site.md#build-a-site-without-an-api) or an [R package](r-packages.md).
 
 :::steps
 ### Install Docly
@@ -58,10 +69,6 @@ npx serve dist
 
 :::tip Writing the docs?
 Run `npx docly dev` with the same options. The page [reloads each time you save](static-site.md#see-your-changes-as-you-write).
-:::
-
-:::tip Just trying it?
-Skip the install and run `npx @damurka/docly build` with the same options.
 :::
 
 ## Next steps

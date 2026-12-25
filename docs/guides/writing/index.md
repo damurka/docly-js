@@ -68,7 +68,7 @@ order: 2
 | Setting | What it does |
 |---|---|
 | `title` | The page's title. Without it, Docly uses the first heading |
-| `description` | Shown in search engines and `llms.txt` |
+| `description` | A sentence under the title. It's also on cards, in search engines and in `llms.txt` |
 | `icon` | An [icon](icons.md) for the sidebar and cards |
 | `order` | The page's place in the sidebar |
 | `sidebar_label` | A shorter name for the sidebar |

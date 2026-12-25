@@ -5,14 +5,18 @@ icon: user
 order: 6
 ---
 
-Show signed-in readers their own test key in the code samples and the try-it console.
+Show signed-in readers their own test key in the code samples and the try-it console. They can copy a sample and run it as it is.
+
+:::note You need your own accounts
+Docly has no sign-in of its own. It asks your app who the reader is, so use this when your docs share a sign-in with your product.
+:::
 
 ![A code sample that already has the reader’s own test key](/images/signed-in-light.webp#light)
 ![A code sample that already has the reader’s own test key](/images/signed-in-dark.webp#dark)
 
 ## Return the reader's details
 
-Return nothing for readers who aren't signed in.
+Return nothing for readers who aren't signed in. `findReader` and `FindTestKey` stand for your own code. For example, `findReader` could read the session cookie from `request.headers` and look up the account.
 
 :::tabs
 @tab JavaScript

@@ -23,6 +23,8 @@ import { createHandler } from "@damurka/docly";
 const docs = createHandler({ basePath: "/docs", spec: openapiObject });
 ```
 
+`spec` can also be a URL, or an async function that returns the object.
+
 ### Connect it
 
 :::tabs

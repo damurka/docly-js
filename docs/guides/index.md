@@ -1,10 +1,11 @@
 ---
-title: Docly
-description: Documentation sites for OpenAPI documents, Markdown guides and R packages.
+title: Documentation sites from the files you have
+sidebar_label: Docly
+description: Docly is a free tool that turns an OpenAPI document, Markdown files or an R package into a documentation website.
 ---
 
 :::hero Beautiful docs from the files you **already have**
-Turn an OpenAPI document, Markdown or an R package into a fast, searchable site.
+Docly is a free tool that turns an OpenAPI document, Markdown or an R package into a fast, searchable site.
 
 :::buttons
 - [Get started](get-started/index.md)
@@ -14,6 +15,18 @@ Turn an OpenAPI document, Markdown or an R package into a fast, searchable site.
 ![An OpenAPI file, a Markdown guide and an R help page, and the website Docly makes of them](/images/hero-light.svg#light)
 ![An OpenAPI file, a Markdown guide and an R help page, and the website Docly makes of them](/images/hero-dark.svg#dark)
 :::
+
+## What is Docly?
+
+A package you install, from npm or NuGet. It reads your files, then builds the pages, menus and search.
+
+:::facts
+- :icon[refresh] **Why use it** Your docs come from the files you already keep, so there's no second copy to go out of date.
+- :icon[user] **Who makes it** David Kariuki, [damurka on GitHub](https://github.com/damurka).
+- :icon[heart] **What it costs** Nothing, at work too. There's no account, and you host the site yourself.
+:::
+
+[More about Docly, and when to choose something else](get-started/about.md)
 
 ## Start in a minute
 

@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@damurka/docly)](https://www.npmjs.com/package/@damurka/docly)
 [![license](https://img.shields.io/badge/license-Elastic--2.0-blue)](https://github.com/damurka/docly-js/blob/main/LICENSE)
 
-Documentation sites from an OpenAPI document, Markdown guides or an R package.
+Docly is a free tool that turns an OpenAPI document, Markdown files or an R package into a documentation website.
 
 **[Documentation](https://docly.damurka.com)** · **[Example](https://docly.damurka.com/example)**
 
@@ -11,6 +11,12 @@ Documentation sites from an OpenAPI document, Markdown guides or an R package.
 - Markdown guides with tabs, steps, diagrams and maths
 - Search, themes, translations and a changelog
 - Markdown and `llms.txt` for AI tools
+
+## Why Docly
+
+Your docs come from the files you already keep, so there's no second copy to go out of date. The reference, guides and changelog are on one site, with one search. There's no account and no service: you host the site.
+
+[More about Docly, and when to choose something else](https://docly.damurka.com/get-started/about)
 
 ## Install
 
@@ -64,6 +70,10 @@ For ASP.NET Core, use [`Docly.AspNetCore`](https://github.com/damurka/docly-dotn
 - [All options](https://docly.damurka.com/configure/options)
 - [Changelog](https://docly.damurka.com/changelog)
 
+## Who makes it
+
+David Kariuki ([damurka](https://github.com/damurka)). Report a problem or suggest a change in [issues](https://github.com/damurka/docly-js/issues).
+
 ## License
 
-[Elastic License 2.0](https://github.com/damurka/docly-js/blob/main/LICENSE)
+Free to use, at work too, under the [Elastic License 2.0](https://github.com/damurka/docly-js/blob/main/LICENSE). You can't offer Docly itself as a hosted service.

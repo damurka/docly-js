@@ -22,7 +22,7 @@ The first is the default.
 
 :::tabs
 @tab Config file
-```json
+```json title="docly.config.json"
 { "locales": ["en", "fr", { "code": "pt-BR", "name": "Português" }] }
 ```
 @tab C#
@@ -55,7 +55,7 @@ For another language, or different wording, use `strings`:
 
 :::tabs
 @tab Config file
-```json
+```json title="docly.config.json"
 { "strings": { "fr": { "onThisPage": "Dans cette page" } } }
 ```
 @tab C#

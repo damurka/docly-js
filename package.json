@@ -1,7 +1,8 @@
 {
   "name": "@damurka/docly",
   "version": "0.5.2",
-  "description": "A three-column, interactive API reference for any OpenAPI document. Next.js, Express, any Fetch runtime, or a static site.",
+  "description": "Turns an OpenAPI document, Markdown files or an R package into a documentation website. For Next.js, Express, any Fetch runtime, or as a static site.",
+  "author": "David Kariuki (https://github.com/damurka)",
   "type": "module",
   "license": "Elastic-2.0",
   "keywords": [
@@ -45,7 +46,7 @@
   "engines": {
     "node": ">=18"
   },
-  "homepage": "https://github.com/damurka/docly-js#readme",
+  "homepage": "https://docly.damurka.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/damurka/docly-js.git"

@@ -39,7 +39,7 @@ Use the light and dark switch to see them both ways. On small screens, it is in 
 
 :::tabs
 @tab Config file
-```json
+```json title="docly.config.json"
 {
   "themePreset": "ocean",
   "accentColor": "#0f766e",
@@ -66,7 +66,7 @@ This site's look comes from one CSS file. Here's how to write yours.
 :::steps
 ### Point Docly at the file
 
-```json
+```json title="docly.config.json"
 {
   "logoUrl": "/logo.svg",
   "customCss": "theme.css",

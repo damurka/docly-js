@@ -37,7 +37,7 @@ Press :icon[play] to run the sample, or :icon[download] to save it.
 
 Give a [header link](../configure/header.md) an icon, and only the icon is shown:
 
-```json
+```json title="docly.config.json"
 { "headerLinks": [{ "text": "GitHub", "url": "https://github.com/acme/api", "icon": "github" }] }
 ```
 

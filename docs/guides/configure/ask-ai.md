@@ -50,7 +50,7 @@ app.MapDocly("/docs", o => o.WithAskAi("/ai/ask"));
 
 ### Answer the questions
 
-Replace `askYourModel` with your own code:
+This is the shape of an endpoint. Replace `askYourModel` with your own code, or start from the [full example](#a-full-example):
 
 :::tabs
 @tab JavaScript
@@ -74,6 +74,45 @@ record AskTurn(string Role, string Content);
 
 :::warning Limit how often each reader can ask
 Every question uses your AI credit.
+:::
+
+### A full example
+
+This one is for Express and uses Claude. Any other model works too: only the middle part changes.
+
+```bash
+npm install express @anthropic-ai/sdk express-rate-limit
+```
+
+```js title="server.js"
+import Anthropic from "@anthropic-ai/sdk";
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+
+const app = express();
+const client = new Anthropic();   // reads the ANTHROPIC_API_KEY variable
+const limit = rateLimit({ windowMs: 60_000, limit: 5 });   // five questions a minute
+
+app.post("/ai/ask", limit, express.json({ limit: "1mb" }), async (req, res) => {
+  const { question, context, history } = req.body;
+
+  const message = await client.messages.create({
+    model: "claude-opus-5-6",
+    max_tokens: 16000,
+    output_config: { effort: "low" },
+    system: `Answer questions about the Acme API. Say so if you don't know.\n\n${context?.markdown ?? ""}`,
+    messages: [...history, { role: "user", content: question }],
+  });
+
+  const answer = message.content.filter((part) => part.type === "text").map((part) => part.text).join("");
+  res.json({ answer: answer || "Sorry, I can't answer that." });
+});
+
+app.listen(3000);
+```
+
+:::note It knows only what you give it
+`context` is one section of your docs. To answer wider questions, add more text to `system`, such as your [`llms-full.txt`](ai-tools.md).
 :::
 
 ### What Docly sends
@@ -103,9 +142,16 @@ Either of these, written in Markdown:
 
 ## Use the reader's own key
 
-```json
+:::tabs
+@tab Config file
+```json title="docly.config.json"
 { "askAiOwnModel": true }
 ```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.AskAiOwnModel = true);
+```
+:::
 
 - Readers enter a key for Anthropic, OpenAI or a compatible service.
 - The key stays in their browser, and is sent only to that service.

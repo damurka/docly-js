@@ -42,8 +42,29 @@ The Workbench has two tabs:
 
 Requests go straight from the reader's browser to your API.
 
-:::warning Docs on a different origin?
-Your API must allow requests from the docs with CORS.
+If both have the same address, such as `https://acme.dev/docs` and `https://acme.dev/orders`, there's nothing to set up.
+
+### Allow requests from the docs
+
+If the addresses differ, the browser blocks the request until your API allows it. This is called CORS. Give the address of your docs, without a path:
+
+:::tabs
+@tab Express
+```js title="server.js"
+import cors from "cors";   // npm install cors
+
+app.use(cors({ origin: "https://docs.acme.dev" }));
+```
+@tab ASP.NET Core
+```csharp title="Program.cs"
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins("https://docs.acme.dev")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
+var app = builder.Build();
+app.UseCors();
+```
 :::
 
 ## Choose the server
