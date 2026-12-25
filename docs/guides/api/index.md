@@ -38,6 +38,29 @@ app.MapDocly("/docs", o => o.WithOpenApiRoutePattern("/openapi/{documentName}.js
 ```
 :::
 
+## A document for each reader
+
+Use a function that takes the request. Docly calls it for every page, and never shows one reader's document to another:
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  spec: async (request) => {
+    const user = await userOf(request);
+    return user?.isPartner ? partnerApi : publicApi;
+  },
+});
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithSpecProvider(async (context, name) =>
+    await File.ReadAllTextAsync(context.User.IsInRole("Partner") ? "partner.json" : "public.json")));
+```
+:::
+
+If your function is slow, keep its answer yourself. In JavaScript, a function that takes nothing, such as `async () => loadTheDocument()`, is called once a minute for each reader.
+
 ## What you get
 
 | Address | Page |

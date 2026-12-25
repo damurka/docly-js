@@ -168,7 +168,7 @@ declare function create(state: any, cfg: any, env: any): {
     skillMarkdown: (name: any) => string;
     skillList: () => any;
     robotsTxt: (siteUrl: any) => string;
-    sitemap: (siteUrl: any) => string;
+    sitemap: (siteUrl: any, folders: any) => string;
     searchIndex: () => any[];
     allRoutes: () => any[];
     redirects: () => Map<any, any>;

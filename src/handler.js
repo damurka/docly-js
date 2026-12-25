@@ -1,7 +1,7 @@
 import { DoclyCore } from "../dist/core.js";
 import { assets, templates } from "../dist/assets.js";
 import { clientConfig, resolvedOnce } from "./options.js";
-import { readPublicFile } from "./guides.js";
+import { isFullAddress, readPublicFile } from "./guides.js";
 const TEXT = "text/plain; charset=utf-8";
 const HTML = "text/html; charset=utf-8";
 const assetVersions = () => Object.fromEntries(Object.entries(assets).map(([k, a]) => [k, a.hash]));
@@ -20,6 +20,18 @@ export function prefersMarkdown(accept) {
     return md > 0 && md >= html;
 }
 export const renderOAuthRedirect = () => templates.oauthRedirect;
+const NO_DOCUMENT = "Couldn't load the OpenAPI document. The server's log says why.";
+let lastReport = { text: "", at: 0 };
+/** Says what went wrong in the server's log, at most once a minute. Readers never see it: it can name private hosts. */
+export function report(what, error) {
+    const e = error;
+    const cause = e?.cause?.message || e?.cause?.code;
+    const text = `docly: ${what}: ${e?.message ?? error}${cause ? ` (${cause})` : ""}`;
+    if (text === lastReport.text && Date.now() - lastReport.at < 60_000)
+        return;
+    lastReport = { text, at: Date.now() };
+    console.error(text);
+}
 /** To a page's new address, its query kept. Browsers ask again each time, so a redirect can be changed. */
 function moved(to, req, extension = "") {
     const [, path = "", hash = ""] = /^([^#]*)(#.*)?$/s.exec(to) ?? [];
@@ -67,14 +79,20 @@ export async function handle(resolved, req) {
     const { loadSpec, loadGuides, loadChangelog } = resolved.loaders;
     const specFile = /^\/_spec\/([^/]+)\.json$/.exec(rest);
     if (specFile) {
-        const doc = resolved.documents.find((d) => d.name === decodeURIComponent(specFile[1]));
-        if (!doc || typeof doc.spec === "string")
+        const doc = resolved.documents.find((d) => encodeURIComponent(d.name) === specFile[1] || d.name === specFile[1]);
+        if (!doc || (typeof doc.spec === "string" && !isFullAddress(doc.spec)))
             return { status: 404, headers: { "content-type": TEXT }, body: "Not found" };
-        return {
-            status: 200,
-            headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" },
-            body: JSON.stringify(await loadSpec(doc, req)),
-        };
+        try {
+            return {
+                status: 200,
+                headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-cache" },
+                body: JSON.stringify(await loadSpec(doc, req)),
+            };
+        }
+        catch (e) {
+            report(`couldn't load the OpenAPI document "${doc.name}"`, e);
+            return { status: 503, headers: { "content-type": TEXT, "cache-control": "no-store" }, body: NO_DOCUMENT };
+        }
     }
     const p = DoclyCore.parsePath(clientConfig(resolved), rest);
     if (resolved.publicDir && /\.[A-Za-z0-9]{1,8}$/.test(rest)) {
@@ -100,7 +118,6 @@ export async function handle(resolved, req) {
     const cfg = clientConfig(resolved, doc.name);
     let spec = null;
     let specs = null;
-    let error = null;
     try {
         spec = await loadSpec(doc, req);
         if (resolved.documents.length > 1)
@@ -110,7 +127,7 @@ export async function handle(resolved, req) {
             })));
     }
     catch (e) {
-        error = e;
+        report(`couldn't load the OpenAPI document "${doc.name}"`, e);
     }
     const [guides, changelog] = await Promise.all([
         loadGuides().catch(() => null),
@@ -127,7 +144,7 @@ export async function handle(resolved, req) {
             return {
                 status: 503,
                 headers: { "content-type": TEXT },
-                body: `Couldn't load the OpenAPI document: ${error?.message}`,
+                body: NO_DOCUMENT,
             };
         const t = DoclyCore.renderText(input, p.format);
         if (t.location)

@@ -1,4 +1,4 @@
-import { _resolvedOnce, handle } from "./index.js";
+import { _report, _resolvedOnce, handle } from "./index.js";
 export function docly(options = {}) {
     const byBase = new Map();
     return function doclyMiddleware(req, res, next) {
@@ -18,7 +18,13 @@ export function docly(options = {}) {
                 return next ? next() : (res.writeHead(404), res.end("Not found"));
             res.writeHead(r.status, r.headers);
             res.end(r.status === 304 || r.status === 204 ? undefined : r.body);
-        }, (err) => (next ? next(err) : (res.writeHead(500), res.end(String(err && err.message)))));
+        }, (err) => {
+            if (next)
+                return next(err);
+            _report("couldn't answer a request", err);
+            res.writeHead(500);
+            res.end("Something went wrong.");
+        });
     };
 }
 export default docly;

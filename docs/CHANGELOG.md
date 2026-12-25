@@ -2,6 +2,20 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
 ## 0.5.3 (unreleased)
 
+**Security fixes for docs on a server.** Update if yours are. Sites made with `docly build` aren't affected.
+
+- Fixed: with `spec` as an address on another site, readers' cookies and `Authorization` header were sent to that site. They now go to your own site only
+- Fixed: a request with a false `Host` header could change the document other readers saw, when `spec` is a path such as `/openapi.json`. In .NET too, for a document Docly fetches or gets from an endpoint
+- Fixed: a document from a `spec` function, or `SpecProvider` in .NET, could be shown to another reader. [When Docly calls it](/api#a-document-for-each-reader)
+- Fixed, .NET: when Docly fetched the document, a cookie your site set in its answer was kept and sent with other readers' requests
+- Fixed: a server could keep a copy of the document for every cookie it saw, with no limit. It keeps 100 values at most
+- Fixed: readers saw why a document couldn't load, with its full address. The reason is now in the server's log only
+
+Also in this version:
+
+- On a site made with `docly build`, canonical links and the sitemap give each page's final address, with `/` at the end. Before, search engines were sent to one that redirects
+- With `allowHtml`, a page with no `description` had HTML tags in the one search engines get. A page's heading is no longer used as its description either
+- With `spec` as an address on another site, the browser gets the document from your docs, so the address stays private
 - [What Docly is, who makes it and why](/get-started/about), in the docs
 - [Troubleshooting](/get-started/troubleshooting), and [how to publish on Netlify, Cloudflare Pages, Vercel and nginx](/get-started/static-site#put-it-online)
 - A `nuget` [icon](/writing/icons), for links to a .NET package

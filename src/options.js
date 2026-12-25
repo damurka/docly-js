@@ -1,5 +1,5 @@
 import { DoclyCore } from "../dist/core.js";
-import { makeLoaders } from "./guides.js";
+import { isFullAddress, makeLoaders } from "./guides.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
 const normalizeBase = (p) => {
@@ -181,7 +181,8 @@ export function clientConfig(resolved, documentName) {
         currentDocument: documentName ?? resolved.documents[0].name,
         documents: resolved.documents.map((d) => ({
             name: d.name,
-            specUrl: typeof d.spec === "string" ? d.spec : `${base}/_spec/${encodeURIComponent(d.name)}.json`,
+            // Another site's address stays on the server: it can have a key in it, or be out of readers' reach.
+            specUrl: typeof d.spec === "string" && !isFullAddress(d.spec) ? d.spec : `${base}/_spec/${encodeURIComponent(d.name)}.json`,
         })),
     };
 }

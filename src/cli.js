@@ -409,7 +409,7 @@ async function build(args) {
             const at = (rel) => (dirOf ? `${dirOf}/${rel}` : rel);
             const input = {
                 cfg, spec: doc.spec, specs, guides, changelog, locale,
-                strings: opts.strings, origin: siteUrl, siteUrl, template,
+                strings: opts.strings, origin: siteUrl, siteUrl, folders: true, template,
                 assets: { base: base + "/_assets", versions }, customCss: opts.customCss,
                 analytics: opts.analytics, headScripts: opts.headScripts,
                 redirects: opts.redirects, socialImage: opts.socialImage,

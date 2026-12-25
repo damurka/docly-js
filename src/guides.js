@@ -53,6 +53,10 @@ export async function readGuides(dir) {
     await walk(path.resolve(dir), "");
     return out.sort((a, b) => a.path.localeCompare(b.path));
 }
+/** The most values kept at once. Each reader can have their own copy of a document. */
+const MOST_CACHED = 100;
+/** An address on another site, or on this one in full. */
+export const isFullAddress = (spec) => typeof spec === "string" && /^https?:\/\//i.test(spec);
 export function makeLoaders(resolved) {
     const cache = new Map();
     const ttl = () => Math.max(0, resolved.cacheSeconds) * 1000;
@@ -61,37 +65,53 @@ export function makeLoaders(resolved) {
         if (hit && ttl() && Date.now() - hit.at < ttl())
             return hit.value;
         const value = await load();
-        if (ttl())
+        if (ttl()) {
+            cache.delete(key);
+            for (const [k, entry] of cache)
+                if (Date.now() - entry.at >= ttl())
+                    cache.delete(k);
+            for (const k of cache.keys())
+                if (cache.size >= MOST_CACHED)
+                    cache.delete(k); // the oldest first
             cache.set(key, { at: Date.now(), value });
+        }
         return value;
     }
     async function loadSpec(doc, ctx) {
         const s = doc.spec;
         if (s && typeof s === "object" && typeof s !== "function")
             return s;
-        const creds = typeof s === "string"
-            ? [ctx.header("cookie"), ctx.header("authorization")].filter(Boolean).join("|")
-            : "";
-        return cached(`spec:${doc.name}:${creds}`, async () => {
-            if (typeof s === "function") {
+        const reader = {};
+        for (const name of ["cookie", "authorization"]) {
+            const v = ctx.header(name);
+            if (v)
+                reader[name] = v;
+        }
+        if (typeof s === "function") {
+            const load = async () => {
                 const v = await s(ctx.request);
                 return typeof v === "string" ? DoclyCore.parseSpec(v) : v;
-            }
-            const specUrl = s;
-            const url = /^https?:\/\//i.test(specUrl)
-                ? specUrl
-                : ctx.origin + (specUrl.startsWith("/") ? specUrl : "/" + specUrl);
-            const headers = {
-                accept: "application/json, application/yaml;q=0.9, */*;q=0.5",
             };
-            for (const name of ["cookie", "authorization"]) {
-                const v = ctx.header(name);
-                if (v)
-                    headers[name] = v;
-            }
-            const res = await fetch(url, { headers });
+            // One that takes the request can answer each one differently, so its answer isn't kept. One that doesn't can
+            // still find the reader (Next's cookies()), so each reader has their own.
+            return s.length ? load() : cached(`spec:${JSON.stringify([doc.name, reader])}`, load);
+        }
+        const url = new URL(isFullAddress(s) ? s : ctx.origin + (s.startsWith("/") ? s : "/" + s));
+        // The reader's cookies and keys are for this site only, and never go from https to http. Behind a proxy the request
+        // can look like http, or have the proxy's host.
+        const own = [ctx.origin, resolved.siteUrl].some((site) => {
+            if (!site)
+                return false;
+            const at = new URL(site);
+            return url.host === at.host && (url.protocol === at.protocol || url.protocol === "https:");
+        });
+        // The address is part of the key: the request's Host decides it, and anyone can send any Host.
+        return cached(`spec:${JSON.stringify([doc.name, url.href, own ? reader : null])}`, async () => {
+            const res = await fetch(url, {
+                headers: { accept: "application/json, application/yaml;q=0.9, */*;q=0.5", ...(own ? reader : {}) },
+            });
             if (!res.ok)
-                throw new Error(`${res.status} ${res.statusText} from ${url}`);
+                throw new Error(`${res.status} ${res.statusText} from ${url.origin}${url.pathname}`);
             return DoclyCore.parseSpec(await res.text());
         });
     }

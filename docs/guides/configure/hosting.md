@@ -97,6 +97,8 @@ app.MapDocly("/docs", o => o
 
 To change the minute, set `cacheSeconds` in JavaScript or `CacheDuration` in .NET.
 
+A document from a function can be [different for each reader](../api/index.md#a-document-for-each-reader).
+
 :::note Scripts and styles
 Their addresses include a version, so browsers can keep them.
 :::
@@ -109,6 +111,19 @@ These are ready without any setup:
 - :icon[file] **Complete pages** Each has a title, description and canonical link.
 - :icon[alert] **Real 404s** For addresses that don't exist.
 - :icon[search] **`robots.txt`** When the docs are at the root of the site.
+:::
+
+## Which address Docly loads your document from
+
+| `spec` is | The server gets it from | Your readers' cookies |
+|---|---|---|
+| A path, `/openapi.json` | The host each reader asked for | Sent along, so protected documents work |
+| A full address on your own site (the same host) | That address | Sent along |
+| A full address on another site | That address, once for everyone | Never sent |
+| An object or a function | Your own code | Yours to read, in a function |
+
+:::tip Using a path?
+Let your web server or proxy accept only your own host names. A request can name any host, and Docly asks that host for the document. In ASP.NET Core, set `AllowedHosts`.
 :::
 
 ## Outside services
