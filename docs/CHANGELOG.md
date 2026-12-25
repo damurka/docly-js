@@ -18,6 +18,8 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
 Also in this version:
 
+- Fixed: on Mac and Linux, `docly build` with a full path to the OpenAPI document made a site without its API pages
+- Fixed: in the Markdown versions of pages, `[[term]]` had lost its definition from the glossary
 - Fixed: with `askAiOwnModel`, sending a question reloaded the page instead of asking it
 - On a site made with `docly build`, links to your own pages go straight to them. Before, web servers sent readers on from an address without `/` at the end
 - An operation with no description has a better one for search engines: its name, method, path and API

@@ -2,11 +2,16 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
-import { basename, dirname, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { _isHidden, assets, clientConfig, DoclyCore, readGuides, readRPackage, renderOAuthRedirect, resolveOptions, templates, } from "./index.js";
 import { dev } from "./dev.js";
 import { LinkChecker, withSlashes } from "./links.js";
+/** A spec's file. "/openapi.json" is in the site's folder, as on a server, or else a full path on this computer. */
+function specFile(dir, spec) {
+    const inFolder = resolve(dir, spec.replace(/^\//, ""));
+    return !existsSync(inFolder) && existsSync(spec) && isAbsolute(spec) ? spec : inFolder;
+}
 const USAGE = `Usage: docly <command> [options]
 
 Commands:
@@ -357,7 +362,7 @@ async function build(args) {
             }
         }
         else {
-            const local = resolve(dir, doc.spec.replace(/^\//, ""));
+            const local = specFile(dir, doc.spec);
             if (!existsSync(local)) {
                 if (doc.spec.startsWith("/")) {
                     specUrl = doc.spec;
@@ -553,7 +558,7 @@ async function devSite(args) {
         const spec = doc.spec;
         if (typeof spec !== "string" || /^https?:/i.test(spec))
             return { name: doc.name, spec };
-        const file = resolve(dir, spec.replace(/^\//, ""));
+        const file = specFile(dir, spec);
         if (!existsSync(file))
             fail(`spec file not found: ${spec}`);
         files.push(file);
