@@ -19,6 +19,11 @@
       "icon": "npm"
     },
     {
+      "text": "NuGet",
+      "url": "https://www.nuget.org/packages/Docly.AspNetCore",
+      "icon": "nuget"
+    },
+    {
       "text": "GitHub",
       "url": "https://github.com/damurka/docly-js",
       "icon": "github"

@@ -2,6 +2,8 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
 ## 0.5.3 (unreleased)
 
+- A `nuget` [icon](/writing/icons), for links to a .NET package
+- On small screens, the header keeps three icons, not two
 - On small screens, "Copy for LLM" and "View as Markdown" are under each section's heading in the API reference. Before, they were at the end of its text
 
 ## 0.5.2 (25 December 2026)

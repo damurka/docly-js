@@ -57,12 +57,12 @@ See it live at the top of this page.
 | :icon[info] `info` | :icon[key] `key` | :icon[language] `language` | :icon[layers] `layers` |
 | :icon[layout] `layout` | :icon[lightbulb] `lightbulb` | :icon[link] `link` | :icon[list] `list` |
 | :icon[lock] `lock` | :icon[mail] `mail` | :icon[map] `map` | :icon[npm] `npm` |
-| :icon[package] `package` | :icon[palette] `palette` | :icon[pencil] `pencil` | :icon[play] `play` |
-| :icon[plug] `plug` | :icon[refresh] `refresh` | :icon[rocket] `rocket` | :icon[search] `search` |
-| :icon[server] `server` | :icon[shield] `shield` | :icon[sliders] `sliders` | :icon[sparkle] `sparkle` |
-| :icon[star] `star` | :icon[terminal] `terminal` | :icon[thumbsup] `thumbsup` | :icon[upload] `upload` |
-| :icon[user] `user` | :icon[users] `users` |  |  |
+| :icon[nuget] `nuget` | :icon[package] `package` | :icon[palette] `palette` | :icon[pencil] `pencil` |
+| :icon[play] `play` | :icon[plug] `plug` | :icon[refresh] `refresh` | :icon[rocket] `rocket` |
+| :icon[search] `search` | :icon[server] `server` | :icon[shield] `shield` | :icon[sliders] `sliders` |
+| :icon[sparkle] `sparkle` | :icon[star] `star` | :icon[terminal] `terminal` | :icon[thumbsup] `thumbsup` |
+| :icon[upload] `upload` | :icon[user] `user` | :icon[users] `users` |  |
 
-:::note GitHub and npm
+:::note GitHub, npm and NuGet
 These marks belong to their owners. Use them only for links to those sites.
 :::

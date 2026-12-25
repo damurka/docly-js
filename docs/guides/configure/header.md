@@ -50,7 +50,7 @@ app.MapDocly("/docs", o => o
 Up to 1,020 pixels wide, the header has a menu button with the page's name.
 
 - **The menu** opens over the page. It has the search box, and one level of the site at a time.
-- **Your links** are in the menu. Up to two icons stay in the header.
+- **Your links** are in the menu. Up to three icons stay in the header.
 - **On this page** is a button that follows the reader down the page.
 
 ## Links in several languages
