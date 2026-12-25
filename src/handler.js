@@ -32,6 +32,8 @@ export function report(what, error) {
     lastReport = { text, at: Date.now() };
     console.error(text);
 }
+/** A header can't have letters such as "é" in it. */
+const ascii = (url) => url.replace(/[^\x00-\x7f]+/g, encodeURIComponent);
 /** To a page's new address, its query kept. Browsers ask again each time, so a redirect can be changed. */
 function moved(to, req, extension = "") {
     const [, path = "", hash = ""] = /^([^#]*)(#.*)?$/s.exec(to) ?? [];
@@ -39,11 +41,16 @@ function moved(to, req, extension = "") {
     const page = extension && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(path) && !path.includes("?") ? path.replace(/\/$/, "") + extension : path;
     return {
         status: 301,
-        headers: { location: page + (query ? (page.includes("?") ? "&" : "?") + query : "") + hash, "cache-control": "no-cache" },
+        headers: { location: ascii(page + (query ? (page.includes("?") ? "&" : "?") + query : "") + hash), "cache-control": "no-cache" },
         body: "",
     };
 }
 export async function handle(resolved, req) {
+    const r = await respond(resolved, req);
+    // A browser takes each file as the type it is sent as, never as a script it only looks like.
+    return r && { ...r, headers: { ...r.headers, "x-content-type-options": "nosniff" } };
+}
+async function respond(resolved, req) {
     const base = resolved.basePath;
     const { pathname } = req;
     if (base && pathname !== base && !pathname.startsWith(base + "/"))
@@ -51,7 +58,7 @@ export async function handle(resolved, req) {
     const rest = pathname.slice(base.length);
     const asset = /^\/_assets\/([^/]+)$/.exec(rest);
     if (asset) {
-        const a = assets[asset[1]];
+        const a = Object.prototype.hasOwnProperty.call(assets, asset[1]) ? assets[asset[1]] : null; // not "constructor"
         if (!a)
             return { status: 404, headers: { "content-type": TEXT }, body: "Not found" };
         const etag = `"${a.hash}"`;

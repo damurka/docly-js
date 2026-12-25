@@ -101,7 +101,7 @@ webhooks:
 - **In an older OpenAPI version**, use `x-webhooks`.
 - **To link to one from a guide**, write its name: `[Order shipped](api:order.shipped)`.
 
-See it live: [Order shipped](/example/webhooks/order-shipped).
+See it live: [Order shipped](/example/webhooks/order-shipped/).
 
 ## Show several versions
 

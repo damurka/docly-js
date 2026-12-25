@@ -2,11 +2,11 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { assets, clientConfig, DoclyCore, readGuides, readRPackage, renderOAuthRedirect, resolveOptions, templates, } from "./index.js";
+import { _isHidden, assets, clientConfig, DoclyCore, readGuides, readRPackage, renderOAuthRedirect, resolveOptions, templates, } from "./index.js";
 import { dev } from "./dev.js";
-import { LinkChecker } from "./links.js";
+import { LinkChecker, withSlashes } from "./links.js";
 const USAGE = `Usage: docly <command> [options]
 
 Commands:
@@ -320,14 +320,20 @@ async function build(args) {
     const out = resolve(args.out ?? config.out ?? "dist");
     const base = opts.basePath;
     const checker = new LinkChecker(base, (path) => ["", "/index.html"].some((end) => statSync(join(out, path + end), { throwIfNoEntry: false })?.isFile()), elsewhere(opts));
+    const written = new Set();
     const write = (rel, content) => {
+        written.add(rel);
         const p = join(out, rel);
         mkdirSync(dirname(p), { recursive: true });
         writeFileSync(p, content);
     };
     // Public files first, so that a page Docly writes wins over a file with its name.
-    if (opts.publicDir)
-        cpSync(resolve(dir, opts.publicDir), out, { recursive: true });
+    if (opts.publicDir) {
+        const from = resolve(dir, opts.publicDir);
+        // Not .env, .git and the like. Web servers do read these two.
+        const filter = (file) => /^\.(nojekyll|htaccess)$/.test(basename(file)) || !_isHidden(relative(from, file));
+        cpSync(from, out, { recursive: true, filter });
+    }
     const loaded = [];
     for (const doc of opts.documents) {
         let spec;
@@ -490,6 +496,19 @@ async function build(args) {
     for (const [file, a] of Object.entries(assets))
         write(`_assets/${file}`, a.body);
     write("oauth2-redirect/index.html", renderOAuthRedirect());
+    // Now that every page is there: links to them get their final address.
+    const isPage = (address) => !address.endsWith("/") && `${address}/`.startsWith(`${base}/`) && written.has(`${address.slice(base.length + 1)}/index.html`.replace(/^\//, ""));
+    for (const rel of written) {
+        const search = /(^|\/)search\.json$/.test(rel);
+        if (!search && !rel.endsWith(".html"))
+            continue;
+        const before = readFileSync(join(out, rel), "utf8");
+        const after = search
+            ? JSON.stringify(JSON.parse(before).map((x) => (x.href && isPage(decodeURIComponent(x.href)) ? { ...x, href: `${x.href}/` } : x)))
+            : withSlashes(before, isPage);
+        if (after !== before)
+            writeFileSync(join(out, rel), after);
+    }
     if (books.length)
         await printBooks(books);
     console.log(`Docly: wrote ${pages} pages to ${out}`);

@@ -11,9 +11,10 @@ interface IncomingMessage {
     };
 }
 interface ServerResponse {
+    headersSent?: boolean;
     writeHead(statusCode: number, headers?: Record<string, string>): void;
     end(data?: string | Uint8Array): void;
 }
 type NextFunction = (err?: unknown) => void;
-export declare function docly(options?: DoclyOptions): (req: IncomingMessage, res: ServerResponse, next?: NextFunction) => void;
+export declare function docly(options?: DoclyOptions): (req: IncomingMessage, res: ServerResponse, next?: NextFunction) => Promise<void>;
 export default docly;

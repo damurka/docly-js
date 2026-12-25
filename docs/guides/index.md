@@ -89,7 +89,7 @@ Use the key as a bearer token.
 > Never put your key in client code.
 :::
 
-For an API, your OpenAPI document is enough. [See this one live](/example/books/list-books).
+For an API, your OpenAPI document is enough. [See this one live](/example/books/list-books/).
 
 :::result
 ```yaml

@@ -102,7 +102,13 @@ export async function dev(load, port, explain) {
     if (problem && !handler)
         process.exit(1);
     const server = createServer(async (req, res) => {
-        const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+        let url;
+        try {
+            url = new URL(`http://${req.headers.host ?? "localhost"}${req.url ?? "/"}`);
+        }
+        catch {
+            return void res.writeHead(400).end("Bad request");
+        }
         if (url.pathname === EVENTS) {
             res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }).write("\n");
             open.add(res);

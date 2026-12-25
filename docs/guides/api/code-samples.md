@@ -62,4 +62,4 @@ paths:
 - Your sample is shown first. Readers can switch to the plain HTTP one.
 - You can use any language, such as Swift.
 
-See it live: [List books](/example/books/list-books).
+See it live: [List books](/example/books/list-books/).

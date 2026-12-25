@@ -2,17 +2,29 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
 ## 0.5.3 (unreleased)
 
-**Security fixes for docs on a server.** Update if yours are. Sites made with `docly build` aren't affected.
+**Security fixes.** Update soon if your docs are on a server: most of these are about servers. For sites made with `docly build`, see the one about hidden files.
 
+- Fixed, npm: some wrong addresses could stop a server
 - Fixed: with `spec` as an address on another site, readers' cookies and `Authorization` header were sent to that site. They now go to your own site only
 - Fixed: a request with a false `Host` header could change the document other readers saw, when `spec` is a path such as `/openapi.json`. In .NET too, for a document Docly fetches or gets from an endpoint
 - Fixed: a document from a `spec` function, or `SpecProvider` in .NET, could be shown to another reader. [When Docly calls it](/api#a-document-for-each-reader)
 - Fixed, .NET: when Docly fetched the document, a cookie your site set in its answer was kept and sent with other readers' requests
 - Fixed: a server could keep a copy of the document for every cookie it saw, with no limit. It keeps 100 values at most
 - Fixed: readers saw why a document couldn't load, with its full address. The reason is now in the server's log only
+- Fixed: hidden files in the folder of `publicDir` or `PublicPath`, such as `.env` and `.git`, were served, and copied into sites made with `docly build`. If you had any there, change the passwords and keys in them
+- Fixed: a link in your settings or OpenAPI document with a space or a line break in front of `javascript:` was kept. The sign-in window has the same check now
+- Fixed, .NET: a server kept pages that don't exist, for a minute each
+- Browsers are told not to guess a file's type (`X-Content-Type-Options`)
 
 Also in this version:
 
+- Fixed: with `askAiOwnModel`, sending a question reloaded the page instead of asking it
+- On a site made with `docly build`, links to your own pages go straight to them. Before, web servers sent readers on from an address without `/` at the end
+- An operation with no description has a better one for search engines: its name, method, path and API
+- `og:url` and `og:site_name` are on every page when `siteUrl` is set, not only on those with a picture
+- Fixed: guides with a file name in another script, such as `安装.md`, all had the same address, so only one was shown. Each keeps its own name now
+- Fixed: a redirect to an address with letters such as `é` could give an error. In .NET, so could any such address
+- Text such as `{{TITLE}}` in a page's title or description stays as you wrote it
 - On a site made with `docly build`, canonical links and the sitemap give each page's final address, with `/` at the end. Before, search engines were sent to one that redirects
 - With `allowHtml`, a page with no `description` had HTML tags in the one search engines get. A page's heading is no longer used as its description either
 - With `spec` as an address on another site, the browser gets the document from your docs, so the address stays private

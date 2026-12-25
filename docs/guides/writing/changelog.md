@@ -1,5 +1,5 @@
 ---
-title: Changelog
+title: Publish a changelog
 description: Publish release notes and API changes.
 icon: history
 order: 5

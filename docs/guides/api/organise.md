@@ -32,7 +32,7 @@ info:
     Failed requests return a `4xx` status.
 ```
 
-Code blocks move to the right-hand column. See it live: [Authentication](/example/authentication).
+Code blocks move to the right-hand column. See it live: [Authentication](/example/authentication/).
 
 ### List an object's attributes
 
@@ -43,7 +43,7 @@ Name the object in an `attributes` block:
 :::
 ```
 
-See it live: [Errors](/example/errors).
+See it live: [Errors](/example/errors/).
 
 ## Group the resources
 
@@ -74,7 +74,7 @@ tags:
     x-docly-object: Customer
 ```
 
-It's shown at the top of the resource. See it live: [the Book object](/example/books/object).
+It's shown at the top of the resource. See it live: [the Book object](/example/books/object/).
 
 ## Describe what an operation returns
 
@@ -87,7 +87,7 @@ responses:
     x-docly-returns: Returns nothing if the customer was deleted.
 ```
 
-See it live: [Delete a book](/example/books/delete-a-book).
+See it live: [Delete a book](/example/books/delete-a-book/).
 
 ## Change how answers look
 

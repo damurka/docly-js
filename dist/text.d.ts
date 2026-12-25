@@ -32,6 +32,7 @@ export interface MdOptions {
 }
 export declare const esc: (s: any) => string;
 declare const slug: (s: any) => string;
+declare const asciiUrl: (url: any) => string;
 declare function headingSlug(text: any): string;
 declare const decodeEntities: (s: any) => any;
 declare function base64(text: any): string;
@@ -348,4 +349,4 @@ declare const EN: {
 };
 declare function translator(messages?: Record<string, string> | null): TranslatorFn;
 export { cards, firstSentence, includePartials, inline, isPartial, md, plain, portable, withoutHtml } from "./markdown.js";
-export { icon, iconNames, slug, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, decodeEntities, tex, headingSlug, EN, translator };
+export { icon, iconNames, slug, asciiUrl, base64, encodeQuery, originOf, resolveUrl, isAbsolute, parseYaml, frontMatter, highlight, hlLang, decodeEntities, tex, headingSlug, EN, translator };

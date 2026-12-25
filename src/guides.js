@@ -7,6 +7,8 @@ const PUBLIC_TYPES = {
     js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8",
     txt: "text/plain; charset=utf-8", xml: "application/xml; charset=utf-8", zip: "application/zip",
 };
+/** A file or folder whose name starts with ".", such as .env or .git. They are never served, except .well-known. */
+export const isHidden = (path) => /(^|[\\/])\.(?!well-known([\\/]|$))/.test(path);
 export async function readPublicFile(dir, requestPath) {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
@@ -18,6 +20,8 @@ export async function readPublicFile(dir, requestPath) {
     catch {
         return null;
     }
+    if (isHidden(rel))
+        return null;
     const full = path.resolve(root, "." + rel);
     if (full !== root && !full.startsWith(root + path.sep))
         return null;

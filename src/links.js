@@ -9,6 +9,13 @@ const decode = (s) => {
     }
 };
 const trim = (path) => path.replace(/\/(index\.html)?$/, "") || "/";
+/**
+ * Links to the site's own pages with "/" at the end. A page is a folder with an index.html, and web servers send its
+ * address without the "/" on to the one with it: a wait for readers, and a detour for search engines.
+ */
+export function withSlashes(html, isPage) {
+    return html.replace(/(<a\b[^>]*?\shref=")(\/[^"?#]*[^"?#/])(?=["?#])/g, (all, before, path) => isPage(decode(unescape(path))) ? `${before}${path}/` : all);
+}
 export class LinkChecker {
     base;
     exists;
