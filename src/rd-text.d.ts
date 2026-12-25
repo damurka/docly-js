@@ -1,0 +1,20 @@
+/** The text of a parsed R help page, and Markdown made from it. */
+import type { Macro, RdNode } from "./rd-parser.js";
+export declare const isMacro: (n: RdNode, name?: string) => n is Macro;
+export declare const SYMBOLS: Record<string, string>;
+export declare const unbrace: (s: string) => string;
+export declare function branch(n: Macro): RdNode[];
+export declare function raw(nodes: RdNode[]): string;
+export declare const collapse: (s: string) => string;
+export declare function escapeText(s: string): string;
+export declare const formula: (s: string) => string;
+export declare const longestRun: (s: string) => number;
+export declare function codeSpan(s: string): string;
+export declare function fenced(code: string, lang: string): string;
+export declare const badge: (stage: string) => string;
+export declare const items: (nodes: RdNode[]) => Macro[];
+export declare const cell: (s: string) => string;
+export declare const argNames: (s: string) => string;
+export declare const listItem: (mark: string, body: string) => string;
+export declare const startsBlock: (s: string) => boolean;
+export declare function paragraph(s: string): string;

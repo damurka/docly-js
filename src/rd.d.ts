@@ -1,9 +1,7 @@
-interface Macro {
-    macro: string;
-    option: string | null;
-    args: RdNode[][];
-}
-type RdNode = string | Macro;
+/** R help pages (man/*.Rd) to Markdown, without needing R. */
+import { type RdNode } from "./rd-parser.js";
+import { type RdRenderOptions } from "./rd-renderer.js";
+export type { RdLinker, RdRenderOptions } from "./rd-renderer.js";
 export interface RdTopic {
     name: string;
     aliases: string[];
@@ -14,14 +12,6 @@ export interface RdTopic {
     isFunction: boolean;
     nodes: RdNode[];
 }
-/** Turns a link to a topic into a URL; null leaves it as text. `pkg` is null for a link inside the package. */
-export type RdLinker = (topic: string, pkg: string | null) => string | null;
-export interface RdRenderOptions {
-    link?: RdLinker;
-    /** The URL for a file in man/figures; null shows its alt text. */
-    figure?: (file: string) => string | null;
-}
 export declare function parseRd(source: string): RdTopic;
 /** The page's Markdown, without its title. */
 export declare function renderRd(topic: RdTopic, options?: RdRenderOptions): string;
-export {};

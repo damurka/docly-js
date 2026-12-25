@@ -5,63 +5,34 @@ import * as _renderer from './renderer.js';
 import * as _i18n from './i18n.js';
 export declare const DoclyCore: {
     I18n: typeof _i18n;
+    ICONS: Record<string, string>;
+    LANG_LABELS: Record<string, string>;
+    create: (state: any, cfg: any, env?: {
+        origin?: string;
+    }) => _renderer.Renderer;
+    parseSpec: (text: any) => any;
+    parsePath: (cfg: any, rest: any) => _renderer.PathParts;
+    renderDocument: (input: any) => _renderer.DocumentResult;
+    renderText: (input: any, format: any) => _renderer.TextResult;
+    renderBook: (input: any) => {
+        status: number;
+        title: any;
+        html: string;
+    };
+    listRoutes: (input: any) => any[];
+    inspect: (input: any) => {
+        problems: any;
+        files: {
+            [route: string]: any;
+        };
+        redirects: [any, any][];
+    };
     json: {
         parsePath: (cfgJson: string, rest: string) => string;
         renderDocument: (inputJson: string) => string;
         renderText: (inputJson: string, format: string) => string;
         listRoutes: (inputJson: string) => string;
         parseSpec: (text: string) => string;
-    };
-    create: typeof _renderer.create;
-    parseSpec: typeof _renderer.parseSpec;
-    parsePath: typeof _renderer.parsePath;
-    renderDocument: typeof _renderer.renderDocument;
-    renderText: typeof _renderer.renderText;
-    renderBook: typeof _renderer.renderBook;
-    listRoutes: typeof _renderer.listRoutes;
-    inspect: typeof _renderer.inspect;
-    ICONS: {
-        search: string;
-        sun: string;
-        moon: string;
-        menu: string;
-        close: string;
-        chevron: string;
-        copy: string;
-        play: string;
-        clock: string;
-        box: string;
-        terminal: string;
-        settings: string;
-        sparkle: string;
-        expand: string;
-        markdown: string;
-        lock: string;
-        hash: string;
-        doc: string;
-        external: string;
-        help: string;
-        plus: string;
-        arrowUp: string;
-        book: string;
-        check: string;
-        chat: string;
-        thumbUp: string;
-        thumbDown: string;
-        globe: string;
-        sideCollapse: string;
-        sideExpand: string;
-        user: string;
-    };
-    LANG_LABELS: {
-        curl: string;
-        csharp: string;
-        javascript: string;
-        python: string;
-        go: string;
-        java: string;
-        php: string;
-        ruby: string;
     };
     T: typeof _renderer.T;
 };

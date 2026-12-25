@@ -19,6 +19,8 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 Also in this version:
 
 - Fixed: on Mac and Linux, `docly build` with a full path to the OpenAPI document made a site without its API pages
+- Fixed, npm: a type file was missing from the package, so TypeScript could stop with an error in it
+- Fixed: picking an earlier chat in Ask AI left the list open, with an error in the console
 - Fixed: in the Markdown versions of pages, `[[term]]` had lost its definition from the glossary
 - Fixed: with `askAiOwnModel`, sending a question reloaded the page instead of asking it
 - On a site made with `docly build`, links to your own pages go straight to them. Before, web servers sent readers on from an address without `/` at the end
@@ -85,6 +87,7 @@ Also in this version:
 - Fixed: choosing another API version or language opened "Page not found" when it doesn't have the page you were on. It now opens its first page
 - Fixed: the language links on the "Page not found" page led nowhere
 - Fixed: a site with only guides, in a folder such as `/guides`, had no page at its root
+- Fixed: picking an earlier chat in Ask AI left the list open, with an error in the console
 - Fixed: in the Markdown versions of pages, links to the home page of a site under a path or in another language were broken
 
 ## 0.4.2 (24 December 2026)
