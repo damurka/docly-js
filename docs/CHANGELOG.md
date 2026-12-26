@@ -1,6 +1,6 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## 0.6.2
+## 0.6.2 (26 December 2026)
 
 - New in npm: `_docly.yml`, one settings file for an R package: its look, its links, and the groups of its functions and articles. It works for other sites too. [How to use it](/get-started/r-packages#change-how-it-looks)
 - `_pkgdown.yml` is still read when `_docly.yml` has no groups
