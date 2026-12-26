@@ -158,7 +158,6 @@
   "changelogDescription": "What changed in the {api}.",
   "notFoundHome": "Go to the home page",
   "didYouMean": "Did you mean one of these?",
-  "notFoundBrowse": "Or start here",
   "tryAgain": "Try again",
   "cantReach": "The server couldn't be reached.",
   "apiNotLoaded": "Couldn't load the API's details. Check your connection and try again.",

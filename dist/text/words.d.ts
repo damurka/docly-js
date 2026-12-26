@@ -163,7 +163,6 @@ export declare const EN: {
     changelogDescription: string;
     notFoundHome: string;
     didYouMean: string;
-    notFoundBrowse: string;
     tryAgain: string;
     cantReach: string;
     apiNotLoaded: string;

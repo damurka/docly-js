@@ -11,7 +11,7 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - New for R packages: help pages show what their examples give, and HTML tables such as those of `kable(format = "html")` and gt look like the rest of the site. [See results and plots](/get-started/r-packages#results-and-plots)
 - A YAML file that repeats itself millions of times with aliases is refused, so it can't use up a server's memory
 - New in npm: `docly --version` shows which version you have
-- Better "Page not found": it suggests the pages you may have meant, and links to the home page, search and the main sections
+- Better "Page not found", with a look of its own: it underlines the wrong part of the address, suggests the pages you may have meant, and links to the home page, search and the main sections
 - Clearer errors in the browser: when the API document, a request or Ask AI fails, the page says what to check, and most have a "Try again" button
 - Clearer errors in npm's command line: a wrong file name, option or command shows the one you may have meant
 - Fixed: "Try it", the server list and the response codes did nothing when the API document couldn't load. They now say so, and try again on the next click
