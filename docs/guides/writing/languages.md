@@ -1,6 +1,6 @@
 ---
 title: Languages
-description: Translate your guides and the interface.
+description: Show your docs in more than one language.
 icon: language
 order: 4
 ---
@@ -15,55 +15,212 @@ Each page can have a version in every language, and so do the menus:
 ![The Install page in French, with French menus](/images/french-dark.webp#dark)
 :::
 
+There are two parts to translate:
+
+| Part | Who translates it |
+|---|---|
+| **Your guides** | You, one file for each page |
+| **Buttons and menus** | Docly, in six languages. You, for [any other](#add-a-language-docly-doesnt-have) |
+
+Docly doesn't translate your guides by itself. Looking for Python, C# and so on? See [Code samples](../api/code-samples.md).
+
+## Add a language
+
 :::steps
 ### List your languages
 
-The first is the default.
+The first is the default, for pages with no translation.
 
 :::tabs
 @tab Config file
 ```json title="docly.config.json"
-{ "locales": ["en", "fr", { "code": "pt-BR", "name": "Português" }] }
+{ "locales": ["en", "fr"] }
+```
+@tab JavaScript
+```js
+docly({ guides: "guides", locales: ["en", "fr"] });
 ```
 @tab C#
 ```csharp
-app.MapDocly("/docs", o => o.AddLocale("en").AddLocale("fr").AddLocale("pt-BR", "Português"));
+app.MapDocly("/docs", o => o.WithGuides("guides").AddLocale("en").AddLocale("fr"));
 ```
 :::
 
-### Add the translated guides
+### Make a folder for it
 
-Put them in a folder named after the language, at the same paths:
+Name it after the language. Keep the same folders and file names inside, because that's how Docly knows which pages belong together:
 
+```text title="Your files"
+guides/
+  index.md
+  get-started/
+    index.md
+    install.md
+  fr/
+    index.md
+    get-started/
+      index.md
+      install.md
 ```
-guides/get-started/install.md
-guides/fr/get-started/install.md
+
+### Translate a page
+
+Copy the English file, then translate the settings at the top and the text:
+
+:::tabs
+@tab English
+```markdown title="guides/get-started/install.md"
+---
+title: Install
+description: Add Acme to your app.
+---
+
+## Install the package
+
+Then see [your first payment](first-payment.md).
+```
+@tab French
+```markdown title="guides/fr/get-started/install.md"
+---
+title: Installer
+description: Ajoutez Acme à votre application.
+---
+
+## Installer le package
+
+Voyez ensuite [votre premier paiement](first-payment.md).
 ```
 :::
+
+- **Translate:** titles, descriptions, headings and text.
+- **Keep:** file names, link addresses, code and names such as `:::tip`.
+- **The name of a tab or folder** is the `title` of its `index.md`, so translate that file too.
+
+### Look at it
+
+Start or build your docs, and pick the language in the header. The French page is at `/fr/get-started/install`.
+:::
+
+You don't have to translate everything at once. A page with no translation is shown in the default language, with a short note.
+
+## Language codes
+
+A code is two letters: `en`, `fr`, `sw`. Add a country when it matters: `pt-BR` is Portuguese as in Brazil.
+
+To choose the name readers see, give both:
+
+:::tabs
+@tab Config file
+```json title="docly.config.json"
+{ "locales": ["en", { "code": "sw", "name": "Kiswahili" }] }
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.AddLocale("en").AddLocale("sw", "Kiswahili"));
+```
+:::
+
+The folder's name must match the code: `guides/sw/`.
+
+## Buttons and menus
+
+These are ready in six languages:
+
+| Language | Code |
+|---|---|
+| English | `en` |
+| French | `fr` |
+| German | `de` |
+| Spanish | `es` |
+| Portuguese | `pt` |
+| Japanese | `ja` |
+
+A code with a country uses the same words: `pt-BR` gets Portuguese.
+
+### Add a language Docly doesn't have
+
+Give the words yourself, under the language's code. This is a start for Swahili:
+
+:::tabs
+@tab Config file
+```json title="docly.config.json"
+{
+  "locales": ["en", { "code": "sw", "name": "Kiswahili" }],
+  "strings": {
+    "sw": {
+      "search": "Tafuta",
+      "onThisPage": "Kwenye ukurasa huu",
+      "previous": "Iliyotangulia",
+      "next": "Inayofuata"
+    }
+  }
+}
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o =>
+{
+    o.AddLocale("en").AddLocale("sw", "Kiswahili");
+    o.Strings["sw"] = new Dictionary<string, string>
+    {
+        ["search"] = "Tafuta",
+        ["onThisPage"] = "Kwenye ukurasa huu",
+        ["previous"] = "Iliyotangulia",
+        ["next"] = "Inayofuata",
+    };
+});
+```
+:::
+
+Words you leave out stay in English. Start with the ones readers see most:
+
+| Name | English |
+|---|---|
+| `search`, `searchDocs` | Search, Search the docs… |
+| `menu`, `back`, `close` | Menu, Back, Close |
+| `onThisPage` | On this page |
+| `previous`, `next` | Previous, Next |
+| `copy`, `copied` | Copy, Copied |
+| `editPage`, `lastUpdated` | Edit this page, Last updated {date} |
+| `wasHelpful`, `yes`, `no` | Was this page helpful?, Yes, No |
+| `untranslated` | This page hasn't been translated into {language} yet, so it's shown in {fallback}. |
+
+- **All of them:** [open the full list](/interface-text.json), translate the text on the right, and put it in `strings` under your language's code.
+- **Words in `{ }`** are filled in by Docly. Keep them as they are.
+
+### Change a word
+
+The same setting changes any word, in English too:
+
+```json title="docly.config.json"
+{ "strings": { "en": { "askAi": "Ask our assistant" } } }
+```
 
 ## What readers see
 
-- A language picker
-- An address for each other language, such as `/fr/`
-- The original page, with a short note, where there's no translation
+- A language picker in the header
+- The same page in the language they pick, at its own address, such as `/fr/get-started/install`
+- Search, `llms.txt` and Markdown pages in that language
 
-## Translate the interface
+Search engines are told which pages are translations of each other. Set [`siteUrl`](../configure/hosting.md#set-the-public-address) so they get full addresses.
 
-Buttons and menus are ready in English, French, German, Spanish, Portuguese and Japanese.
+Docly doesn't switch the language by itself. Readers start with the default and choose.
 
-For another language, or different wording, use `strings`:
+### Give every language a prefix
 
-:::tabs
-@tab Config file
-```json title="docly.config.json"
-{ "strings": { "fr": { "onThisPage": "Dans cette page" } } }
-```
-@tab C#
-```csharp
-o.Strings["fr"] = new Dictionary<string, string> { ["onThisPage"] = "Dans cette page" };
-```
-:::
+The default language has no prefix: `/get-started/install`. To use `/en/get-started/install`, set `prefixDefaultLocale` to `true`. Addresses without a prefix then lead to the default language.
 
-:::note The API reference isn't translated
-Its text comes from your OpenAPI document.
-:::
+## Good to know
+
+- **The API reference:** its text comes from your OpenAPI document, so it stays in that document's language. The buttons around it are translated.
+- **Links in the header:** [their text](../configure/header.md) can be different in each language.
+- **Arabic, Hebrew and other right-to-left languages:** the text shows, but the page keeps its left-to-right layout.
+
+## If it doesn't work
+
+| You see | Check |
+|---|---|
+| No language picker | `locales` has at least two languages |
+| The page is still in English | The file has the same path and name as the English one, inside the language's folder |
+| Some buttons are in English | `strings` has those words. Names must match exactly |
+| A tab named after its folder | The folder has a translated `index.md` with a `title` |

@@ -62,6 +62,7 @@ In these pages, samples called `docly.config.json` go in your config file. New t
 :::cards
 - [AI tools](ai-tools.md): Markdown pages and `llms.txt`.
 - [Ask AI](ask-ai.md): Answer readers' questions.
+- [Public Ask AI](public-ask-ai.md): Limits for docs anyone can read.
 :::
 
 ## Go live

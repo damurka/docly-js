@@ -1,20 +1,40 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## 0.5.3 (unreleased)
+## 0.6.0 (26 December 2026)
 
 **Security fixes.** Update soon if your docs are on a server: most of these are about servers. For sites made with `docly build`, see the one about hidden files.
 
+- Fixed: text in an OpenAPI document could run a script in the reader's browser, through `minimum`, `maximum`, `minLength` or `maxLength`. **Update if your documents come from people you don't fully trust.** Sites made with `docly build` need to be built again
 - Fixed, npm: some wrong addresses could stop a server
+- Fixed: with `spec` as a path, a request with a false `Host` header could send the server on to another host, through a redirect. If your path redirects to another host, use the full address. [Which hosts to accept](/configure/hosting#which-address-docly-loads-your-document-from)
 - Fixed: with `spec` as an address on another site, readers' cookies and `Authorization` header were sent to that site. They now go to your own site only
 - Fixed: a request with a false `Host` header could change the document other readers saw, when `spec` is a path such as `/openapi.json`. In .NET too, for a document Docly fetches or gets from an endpoint
 - Fixed: a document from a `spec` function, or `SpecProvider` in .NET, could be shown to another reader. [When Docly calls it](/api#a-document-for-each-reader)
 - Fixed, .NET: when Docly fetched the document, a cookie your site set in its answer was kept and sent with other readers' requests
 - Fixed: a server could keep a copy of the document for every cookie it saw, with no limit. It keeps 100 values at most
 - Fixed: readers saw why a document couldn't load, with its full address. The reason is now in the server's log only
-- Fixed: hidden files in the folder of `publicDir` or `PublicPath`, such as `.env` and `.git`, were served, and copied into sites made with `docly build`. If you had any there, change the passwords and keys in them
+- Fixed: hidden files in the folder of `publicDir` or `PublicPath`, such as `.env` and `.git`, were served, and copied into sites made with `docly build`. If you had any there, change the passwords and keys in them. On Windows, their short names, such as `ENV~1.TXT`, are blocked too
+- Fixed: a copied cURL sample could run a command, if the OpenAPI document had `$(…)` in an address, a header or a form field. Ruby samples too, in the body
+- Fixed: a few kinds of unusual text took seconds to read: many blank lines or long lists in brackets in YAML, `$$` without an end, and spaces in an `@step`
 - Fixed: a link in your settings or OpenAPI document with a space or a line break in front of `javascript:` was kept. The sign-in window has the same check now
 - Fixed, .NET: a server kept pages that don't exist, for a minute each
 - Browsers are told not to guess a file's type (`X-Content-Type-Options`)
+
+**Simpler themes.** Three colours make a theme now. [How to write one](/configure/themes#make-it-your-own)
+
+- Set `--accent`, `--bg` and `--text`, and Docly works out the other colours. The ones you set yourself stay as they are
+- The dark theme is worked out too. **If you set your colours for light only, your dark theme changes:** it now uses your colours, not Docly's
+- The text on buttons is black or white, whichever can be read. `--accent-text` still sets it
+- `accentColor` gets a lighter version for the dark theme, where some colours were hard to read. A colour in `customCss` wins over it
+- New settings for sizes: `--text-size`, `--h1-size`, `--h2-size`, `--h3-size`, `--home-h2-size`, `--heading-weight` and `--brand-size`
+- New settings for the banner of a landing page: `--hero-bg`, `--hero-text`, `--hero-link`, `--hero-button`, `--hero-button-text` and `--hero-size`
+- Your own CSS wins over Docly's, however short its selectors are. **Check your site if you have `customCss`:** a rule such as `a { color: green; }`, which had little effect before, reaches everything it names
+- The ready-made themes have slightly different greys, with more contrast in small text
+- Text, corners and spacing come in fewer sizes, so some move by a pixel or two
+- Line numbers in guides are level with their code
+- Landing pages have larger headings, with softer text under them, and the banner's picture has no border or shadow
+- List dots and numbers have the colour of links
+- On phones, long names go onto the next line, and a wide diagram keeps a readable size and scrolls sideways
 
 Also in this version:
 
@@ -22,6 +42,10 @@ Also in this version:
 - Fixed, npm: a type file was missing from the package, so TypeScript could stop with an error in it
 - Fixed: picking an earlier chat in Ask AI left the list open, with an error in the console
 - Fixed: in the Markdown versions of pages, `[[term]]` had lost its definition from the glossary
+- Ask AI shows your endpoint's own words when it can't answer, such as "Try again tomorrow". [What to send back](/configure/ask-ai#what-to-send-back)
+- Ask AI sends the last 20 messages of a chat, not all of them
+- New guides: [Public Ask AI](/configure/public-ask-ai), with limits for docs anyone can read, and a fuller [Languages](/writing/languages) with all the interface's words to translate
+- **If you copied the older Ask AI example, replace it.** It put text from the reader in the model's instructions, so anyone could change them
 - Fixed: with `askAiOwnModel`, sending a question reloaded the page instead of asking it
 - On a site made with `docly build`, links to your own pages go straight to them. Before, web servers sent readers on from an address without `/` at the end
 - An operation with no description has a better one for search engines: its name, method, path and API
@@ -49,7 +73,7 @@ Also in this version:
 - "On this page" is a button on smaller screens. Before, the list was missing there
 - Every folder in the breadcrumbs is a link, and the changelog has breadcrumbs
 - `hideTitle: true` at the top of a page [hides its title](/writing#page-settings)
-- [Your own colours for diagrams](/configure/themes#set-the-colours-of-diagrams)
+- [Your own colours for diagrams](/configure/themes#diagrams)
 - [Class names that stay the same](/configure/themes#class-names-you-can-use), for your own CSS
 - Folder names are in sentence case: `error-codes` is now "Error codes", not "Error Codes". To choose the words yourself, give the folder an `index.md` with a `title`
 - With `allowHtml`, search, `llms.txt` and the Markdown versions of pages no longer have HTML tags in them

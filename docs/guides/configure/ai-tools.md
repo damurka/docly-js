@@ -1,11 +1,22 @@
 ---
 title: AI tools
-description: Make your documentation easy for AI tools to read.
+description: Help ChatGPT, Claude and coding assistants give right answers about your product.
 icon: sparkle
 order: 7
 ---
 
-AI tools such as ChatGPT and Claude read Markdown better than web pages. Docly gives them both.
+People ask ChatGPT, Claude or their code editor about your product. These tools read your docs to answer. Web pages are full of menus and scripts, so Docly also gives them plain text.
+
+## What do you want?
+
+| I want | Use | Setup |
+|---|---|---|
+| AI tools to read my docs well | Markdown pages and `llms.txt` | None |
+| Readers to ask ChatGPT or Claude about a page | [`openInAi`](#open-pages-in-chatgpt-or-claude) | One line |
+| AI tools to stop giving old advice | [`llmsInstructions`](#guide-ai-agents) | One line |
+| Coding assistants to do a task the right way | [Skills](#publish-skills) | One line in a guide |
+| To say how AI companies may use my docs | [`contentSignal`](#set-terms-for-ai-use) | One line |
+| Readers to ask questions inside my docs | [Ask AI](ask-ai.md) | A few steps |
 
 ## Ready without any setup
 
@@ -15,9 +26,30 @@ AI tools such as ChatGPT and Claude read Markdown better than web pages. Docly g
 - :icon[book] **`llms-full.txt`** Everything in one file.
 :::
 
-Try it: [this page as Markdown](/configure/ai-tools.md) and [this site's `llms.txt`](/llms.txt).
+See them for this site: [this page as Markdown](/configure/ai-tools.md), [`llms.txt`](/llms.txt) and [`llms-full.txt`](/llms-full.txt).
 
-Readers also get **Copy for LLM** and **View as Markdown** buttons.
+`llms.txt` is a list of your pages, with what each is about:
+
+```markdown title="llms.txt"
+# Acme
+
+> Payments for small shops.
+
+## Get started
+
+- [Install](https://docs.acme.dev/install.md): Add Acme to your app.
+- [First payment](https://docs.acme.dev/first-payment.md): Take a test payment.
+```
+
+The text after each link is the page's `description`. A good one helps the tool pick the right page.
+
+### Try it yourself
+
+1. Open a guide and choose **Copy for LLM**.
+2. Paste it into ChatGPT or Claude.
+3. Ask a question about it.
+
+**View as Markdown** shows the same text. An "LLM" is a large language model: the AI behind these tools.
 
 :::tip On a server
 A request with `Accept: text/markdown` gets Markdown at the page's usual address.
@@ -25,11 +57,24 @@ A request with `Accept: text/markdown` gets Markdown at the page's usual address
 
 ## Open pages in ChatGPT or Claude
 
-Set `openInAi` (`OpenInAi` in .NET) to `true`. Guides then get an **Open in…** menu, like the one at the top of this page.
+This adds an **Open in…** menu to guides, like the one at the top of this page:
+
+:::tabs
+@tab Config file
+```json title="docly.config.json"
+{ "openInAi": true }
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.OpenInAi = true);
+```
+:::
+
+It opens the tool with a question about the page already written. Readers use their own account, so it costs you nothing. The tool must be able to reach the page, so it works for public docs only.
 
 ## Guide AI agents
 
-Add your own advice to `llms.txt`:
+AI tools often learned about your product long ago. Tell them what changed, at the top of `llms.txt`:
 
 :::tabs
 @tab Config file
@@ -42,22 +87,30 @@ app.MapDocly("/docs", o => o.WithLlmsInstructions("Use `POST /v2/payments`. `/v1
 ```
 :::
 
+Good advice is short and exact:
+
+- Which version to use, and which to avoid
+- The package to install, by its exact name
+- A mistake people often make
+
 ## Publish skills
 
-Turn a guide into an agent skill by saying when to use it:
+A skill is a guide that an AI agent, such as a coding assistant, follows to do a task. Say when to use it, in the guide's settings:
 
-```markdown
+```markdown title="guides/take-a-payment.md"
 ---
 title: Take a payment
 skill: Use when adding payments to an app.
 ---
+
+1. Install the package …
 ```
 
-Skills are listed at `.well-known/skills/index.json`.
+Docly then publishes the guide as a skill and lists all of them at `.well-known/skills/index.json`. The best skills are steps with complete code.
 
 ## Set terms for AI use
 
-Add a line to `robots.txt`. This one asks AI companies not to train on your docs, but lets them search and quote them:
+Add a line to `robots.txt`, the file that tells robots what they may do:
 
 :::tabs
 @tab Config file
@@ -70,4 +123,11 @@ app.MapDocly("/", o => o.WithContentSignal("ai-train=no, search=yes, ai-input=ye
 ```
 :::
 
-This works when the docs are at the root of the site.
+| Signal | `yes` lets them |
+|---|---|
+| `ai-train` | Train AI models on your docs |
+| `search` | Show your docs in search results |
+| `ai-input` | Use your docs to answer a question |
+
+- It's a request, not a lock. Keep private pages behind a sign-in.
+- It works when the docs are at the root of the site.

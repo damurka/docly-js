@@ -30,6 +30,7 @@ export interface Renderer {
     authLabel: (s: any) => any;
     sampleRequest: (o: any, overrides: any) => {
         method: any;
+        url?: string;
         headers: {};
         body: any;
         bodyKind: any;
@@ -60,7 +61,7 @@ export interface Renderer {
         label: any;
         source: string;
     }[];
-    md: (text: any, extra: any) => string;
+    md: (text: any, extra?: any) => string;
     codeBlock: (code: any, lang: any, attrs?: string) => string;
     jsonTree: (value: any) => string;
     copyBtn: () => string;

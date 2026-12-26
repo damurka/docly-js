@@ -123,7 +123,12 @@ These are ready without any setup:
 | An object or a function | Your own code | Yours to read, in a function |
 
 :::tip Using a path?
-Let your web server or proxy accept only your own host names. A request can name any host, and Docly asks that host for the document. In ASP.NET Core, set `AllowedHosts`.
+A request can name any host, and Docly asks that host for the document. So do one of these:
+
+- Let your web server or proxy accept only your own host names. In ASP.NET Core, set `AllowedHosts`.
+- In JavaScript, set `spec` to the full address, such as `https://docs.acme.dev/openapi.json`.
+
+A redirect to another host isn't followed.
 :::
 
 ## Outside services

@@ -1,6 +1,6 @@
 {
   "name": "@damurka/docly",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Turns an OpenAPI document, Markdown files or an R package into a documentation website. For Next.js, Express, any Fetch runtime, or as a static site.",
   "author": "David Kariuki (https://github.com/damurka)",
   "type": "module",

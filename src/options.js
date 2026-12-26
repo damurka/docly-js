@@ -1,5 +1,5 @@
 import { DoclyCore } from "../dist/core.js";
-import { isFullAddress, makeLoaders } from "./guides.js";
+import { DocumentLoader, isFullAddress } from "./loader.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
 const normalizeBase = (p) => {
@@ -191,6 +191,6 @@ export function resolvedOnce(options) {
         __resolved: true,
         loaders: undefined,
     });
-    resolved.loaders = makeLoaders(resolved);
+    resolved.loaders = new DocumentLoader(resolved);
     return resolved;
 }
