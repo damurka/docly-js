@@ -1,9 +1,10 @@
 /* An R package's folder as a documentation site: the README is the home page, vignettes are articles, man/*.Rd the
- * function reference (grouped by _pkgdown.yml when there is one) and NEWS.md the changelog.
+ * function reference (grouped by _docly.yml, or _pkgdown.yml) and NEWS.md the changelog.
  *
  * R never runs, so vignettes show their code without its output, unless a knitted .md sits next to the .Rmd. */
 import { DoclyCore } from "../dist/core.js";
 import { parseRd, renderRd } from "./rd.js";
+import { pick, sections } from "./rpackage-groups.js";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
 // JSON strings are valid YAML, so any title is safe in front matter.
@@ -106,60 +107,9 @@ export function vignetteToMarkdown(source) {
         .replace(/`r\s+([^`]+)`/g, "`$1`"));
     return { body, chunks };
 }
-// _pkgdown.yml's sections. One without its own title continues the section above (a subtitle).
-function sections(list) {
-    const out = [];
-    for (const s of Array.isArray(list) ? list : []) {
-        if (!s || typeof s !== "object")
-            continue;
-        const contents = (Array.isArray(s.contents) ? s.contents : s.contents ? [s.contents] : []).map(String);
-        if (s.title || !out.length)
-            out.push({ title: collapse(String(s.title ?? "")), desc: collapse(String(s.desc ?? "")), contents });
-        else
-            out[out.length - 1].contents.push(...contents);
-    }
-    return out;
-}
-// What a line of `contents` picks: a name, or a pkgdown helper such as starts_with("plot_").
-function selector(entry, warn) {
-    const m = /^(\w+)\((.*)\)$/s.exec(entry.trim());
-    if (!m) {
-        const name = entry.trim().replace(/^[`"']|[`"']$/g, "");
-        return (names) => names.includes(name);
-    }
-    const values = [...m[2].matchAll(/"([^"]*)"|'([^']*)'/g)].map((v) => v[1] ?? v[2]);
-    const any = (test) => (names) => names.some((n) => values.some((v) => test(n, v)));
-    switch (m[1]) {
-        case "starts_with": return any((n, v) => n.startsWith(v));
-        case "ends_with": return any((n, v) => n.endsWith(v));
-        case "contains": return any((n, v) => n.includes(v));
-        case "matches": return any((n, v) => { try {
-            return new RegExp(v).test(n);
-        }
-        catch {
-            return false;
-        } });
-        case "everything": return () => true;
-        case "has_keyword": return (_, t) => values.some((v) => t?.keywords.includes(v));
-        case "has_concept": return (_, t) => values.some((v) => t?.concepts.includes(v));
-    }
-    warn(`_pkgdown.yml: "${entry}" isn't supported, so the pages it picks are listed under "Other".`);
-    return () => false;
-}
-// Picks a section's pages in order. "-name" removes one; as the first entry it starts from everything, as pkgdown does.
-function pick(contents, pool, names, topic, warn) {
-    let out = contents[0]?.trim().startsWith("-") ? [...pool] : [];
-    for (const entry of contents) {
-        const drop = entry.trim().startsWith("-");
-        const test = selector(drop ? entry.trim().slice(1) : entry, warn);
-        const hits = pool.filter((x) => test(names(x), topic(x)));
-        out = drop ? out.filter((x) => !hits.includes(x)) : [...out, ...hits.filter((x) => !out.includes(x))];
-    }
-    return out;
-}
-/** Reads a package's source folder (the one with DESCRIPTION). `base` is the URL path the site is served from, and
- * `guidesRoute` the path of its guides under that. */
-export async function readRPackage(dir, { base = "", guidesRoute = "" } = {}) {
+/** Reads a package's source folder (the one with DESCRIPTION). */
+export async function readRPackage(dir, options = {}) {
+    const { base = "", guidesRoute = "", settingsFile = "_docly.yml" } = options;
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
     const root = path.resolve(dir);
@@ -191,10 +141,12 @@ export async function readRPackage(dir, { base = "", guidesRoute = "" } = {}) {
     const warn = (s) => { if (!warnings.includes(s))
         warnings.push(s); };
     let config = {};
+    let pkgdownFile = "";
     for (const f of ["_pkgdown.yml", "_pkgdown.yaml", "pkgdown/_pkgdown.yml", "pkgdown/_pkgdown.yaml", "inst/_pkgdown.yml"]) {
         const text = await read(f);
         if (text === null)
             continue;
+        pkgdownFile = f;
         try {
             config = DoclyCore.parseSpec(text) || {};
         }
@@ -203,6 +155,10 @@ export async function readRPackage(dir, { base = "", guidesRoute = "" } = {}) {
         }
         break;
     }
+    const groupsOf = (key) => {
+        const file = options[key] === undefined ? pkgdownFile : settingsFile;
+        return { list: sections(options[key] ?? config[key]), warn: (s) => warn(`${file}: ${s}`) };
+    };
     /* ---- What there is: help topics and vignettes, and the path each page gets ---- */
     const taken = new Set();
     const unique = (folder, stem) => {
@@ -238,10 +194,10 @@ export async function readRPackage(dir, { base = "", guidesRoute = "" } = {}) {
         groups.push({ title, desc, folder, topics: fresh.map((t) => ({ ...t, path: unique(folder, t.name) })) });
     };
     const isPublic = (t) => !t.keywords.includes("internal");
-    const referenceSections = sections(config.reference);
-    for (const s of referenceSections) {
+    const reference = groupsOf("reference");
+    for (const s of reference.list) {
         // A helper picks public topics only; a name picks its topic, internal or not.
-        const found = pick(s.contents, topics, named, (t) => t, warn)
+        const found = pick(s.contents, topics, named, (t) => t, "help page", reference.warn)
             .filter((t) => isPublic(t) || s.contents.some((c) => named(t).includes(c.trim())));
         if (s.title.toLowerCase() === "internal")
             found.forEach((t) => placed.add(t));
@@ -271,8 +227,9 @@ export async function readRPackage(dir, { base = "", guidesRoute = "" } = {}) {
     const articleGroups = [];
     const started = articles.filter((a) => a.key === name || a.key === name.replace(/\./g, "-"));
     const left = new Set(articles.filter((a) => !started.includes(a)));
-    for (const s of sections(config.articles)) {
-        const found = pick(s.contents, articles, (a) => [a.key, stem(a)], () => undefined, warn).filter((a) => left.has(a));
+    const listed = groupsOf("articles");
+    for (const s of listed.list) {
+        const found = pick(s.contents, articles, (a) => [a.key, stem(a)], () => undefined, "vignette", listed.warn).filter((a) => left.has(a));
         found.forEach((a) => left.delete(a));
         if (found.length && s.title.toLowerCase() !== "internal")
             articleGroups.push({ title: s.title, desc: s.desc, list: found });

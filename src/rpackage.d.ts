@@ -12,6 +12,17 @@ export interface RPackageSite {
     }>;
     warnings: string[];
 }
+/** How to read a package. `reference` and `articles` are the groups in Docly's settings; without them, _pkgdown.yml's are used. */
+export interface RPackageOptions {
+    /** The URL path the site is served from. */
+    base?: string;
+    /** The path of its guides under that. */
+    guidesRoute?: string;
+    reference?: unknown;
+    articles?: unknown;
+    /** The file those groups are from, for messages. */
+    settingsFile?: string;
+}
 /** DESCRIPTION's fields; a line that starts with a space continues the one above. */
 export declare function parseDescription(text: string): Record<string, string>;
 /** A vignette's source as Markdown: hidden chunks go, the others become plain code blocks. */
@@ -19,9 +30,5 @@ export declare function vignetteToMarkdown(source: string): {
     body: string;
     chunks: number;
 };
-/** Reads a package's source folder (the one with DESCRIPTION). `base` is the URL path the site is served from, and
- * `guidesRoute` the path of its guides under that. */
-export declare function readRPackage(dir: string, { base, guidesRoute }?: {
-    base?: string;
-    guidesRoute?: string;
-}): Promise<RPackageSite>;
+/** Reads a package's source folder (the one with DESCRIPTION). */
+export declare function readRPackage(dir: string, options?: RPackageOptions): Promise<RPackageSite>;

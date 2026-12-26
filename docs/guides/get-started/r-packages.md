@@ -42,7 +42,7 @@ If you know pkgdown, you know most of them.
 | Build the whole site | [`build_site()`](https://docly-r.damurka.com/reference/build-a-site/build-site/) |
 | See it change while you write | [`preview_site()`](https://docly-r.damurka.com/reference/while-you-write/preview-site/) |
 | Find broken links and other problems | [`check_site()`](https://docly-r.damurka.com/reference/while-you-write/check-site/) |
-| Start a file for the theme and other settings | [`init_site()`](https://docly-r.damurka.com/reference/while-you-write/init-site/) |
+| Start a settings file, `_docly.yml` | [`init_site()`](https://docly-r.damurka.com/reference/while-you-write/init-site/) |
 
 The [package's own site](https://docly-r.damurka.com) has a guide for each of these. It's also an example of what you get.
 
@@ -74,7 +74,7 @@ The [package's own site](https://docly-r.damurka.com) has a guide for each of th
 | `man/*.Rd` | Function reference |
 | `vignettes/` (`.Rmd`, `.qmd` or `.md`) | Articles |
 | `NEWS.md` | Changelog |
-| `_pkgdown.yml` | Groups and order |
+| `_docly.yml` | The look, links, groups and order |
 
 ## Results and plots in vignettes
 
@@ -94,11 +94,27 @@ Docly makes these for you:
 - Help links to other packages go to rdrr.io.
 - Links to your old pkgdown site go to the matching new page.
 
+## Change how it looks
+
+Run `docly::init_site()`. It makes `_docly.yml` in your package, for all of your site's settings:
+
+```yaml title="_docly.yml"
+themePreset: forest
+siteUrl: https://mypackage.example.com
+
+headerLinks:
+  - text: GitHub
+    url: https://github.com/me/mypackage
+    icon: github
+```
+
+See [every option](../configure/options.md) and the [themes](../configure/themes.md). They have the same names here.
+
 ## Group the reference
 
-Docly uses `reference` and `articles` from your `_pkgdown.yml`:
+In the same file, list your functions and articles under titles:
 
-```yaml title="_pkgdown.yml"
+```yaml title="_docly.yml"
 reference:
   - title: Get data
     desc: Download data from the server.
@@ -116,7 +132,7 @@ articles:
 
 - **To leave something out**, put `-` before it.
 - **Public topics in no group** are listed under "Other".
-- **The theme and navbar** aren't used. Set them in Docly's config file.
+- **A name that doesn't exist** gives a note when you build.
 
 :::details Which helpers can I use?
 - `starts_with()`, `ends_with()` and `contains()`
@@ -126,24 +142,13 @@ articles:
 The build prints a note about any other helper.
 :::
 
-## Change how it looks
-
-Run `docly::init_site()`, then edit the file it makes:
-
-```json title="docly/docly.config.json"
-{
-  "rPackage": "..",
-  "themePreset": "forest",
-  "siteUrl": "https://mypackage.example.com",
-  "headerLinks": [{ "text": "GitHub", "url": "https://github.com/me/mypackage", "icon": "github" }]
-}
-```
-
-See [every option](../configure/options.md) and the [themes](../configure/themes.md).
+:::note Do you have a `_pkgdown.yml`?
+Keep it. Docly uses its `reference` and `articles` when `_docly.yml` has none. Its theme and navbar aren't used.
+:::
 
 ## Add your own pages
 
-Put [Markdown guides](../writing/index.md) in a folder, and name it in the config file, for example `"guides": "guides"`.
+Put [Markdown guides](../writing/index.md) in a folder, and name it in `_docly.yml`, for example `guides: docly/guides`.
 
 To replace a generated page, use the same path. For example, `index.md` replaces the home page, and `reference/index.md` the first page of the reference.
 
@@ -154,6 +159,8 @@ The command line from npm reads a package too. Use it where R isn't installed:
 ```bash
 npx @damurka/docly build --r-package path/to/mypackage
 ```
+
+It uses the package's `_docly.yml`.
 
 It doesn't run R, so a vignette shows only its code, unless a knitted `.md` file is beside it.
 

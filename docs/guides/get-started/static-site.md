@@ -120,6 +120,10 @@ Add `--strict` to stop the build when it finds one, such as in a workflow. Links
 
 Name it `docly.config.json`, `.js` or `.mjs`. Paths in it are relative to the file.
 
+:::tip Prefer YAML?
+Name it `_docly.yml`, and write the same options as `themePreset: ocean`. You can add comments with `#`.
+:::
+
 ```json title="docs/docly.config.json"
 {
   "title": "Acme API",

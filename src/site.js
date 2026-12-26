@@ -1,9 +1,13 @@
 /** The site to build: the options of the command line and the config file, and the files they name. */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, isAbsolute, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { readGuides, readRPackage, resolveOptions } from "./index.js";
+import { DoclyCore, readGuides, readRPackage, resolveOptions } from "./index.js";
 import { fail, USAGE } from "./args.js";
+const CONFIG_FILES = ["_docly.yml", "_docly.yaml", "docly.config.json", "docly.config.mjs", "docly.config.js"];
+const isYaml = (file) => /\.ya?ml$/i.test(file);
+// What someone who comes from pkgdown may have in the file, and Docly's names for it.
+const PKGDOWN_SETTINGS = { url: "siteUrl", template: "themePreset", navbar: "headerLinks" };
 async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
@@ -15,6 +19,18 @@ async function loadConfig(file) {
         catch (e) {
             fail(`${file} isn't valid JSON: ${e.message}`);
         }
+    }
+    if (isYaml(path)) {
+        let config;
+        try {
+            config = DoclyCore.parseSpec(readFileSync(path, "utf8").replace(/^\uFEFF/, "")) ?? {};
+        }
+        catch (e) {
+            fail(`${file} isn't valid YAML: ${e.message}`);
+        }
+        if (typeof config !== "object" || Array.isArray(config))
+            fail(`${file} needs settings such as "themePreset: ocean", each on a line of its own.`);
+        return { config: config, dir: dirname(path) };
     }
     // The time in the address loads a changed file again (docly dev).
     const mod = await import(`${pathToFileURL(path).href}?t=${statSync(path).mtimeMs}`);
@@ -29,8 +45,10 @@ export function specFile(dir, spec) {
 export async function readSite(args) {
     let config = {};
     let dir = process.cwd();
+    const rArg = args["r-package"];
     const configFile = args.config ??
-        ["docly.config.json", "docly.config.mjs", "docly.config.js"].find((f) => existsSync(f));
+        CONFIG_FILES.find((f) => existsSync(f)) ??
+        (rArg && CONFIG_FILES.filter(isYaml).map((f) => join(rArg, f)).find((f) => existsSync(f)));
     if (configFile)
         ({ config, dir } = await loadConfig(configFile));
     if (args.spec)
@@ -46,7 +64,9 @@ export async function readSite(args) {
     if (args["site-url"])
         config = { ...config, siteUrl: args["site-url"] };
     // An R package is a guides site of its own; --guides (or `guides`) adds pages to it, or replaces those at the same path.
-    const rDir = args["r-package"] ? resolve(args["r-package"]) : config.rPackage ? resolve(dir, config.rPackage) : null;
+    // _docly.yml beside a DESCRIPTION is for that package.
+    const beside = !!configFile && isYaml(configFile) && existsSync(join(dir, "DESCRIPTION"));
+    const rDir = rArg ? resolve(rArg) : config.rPackage ? resolve(dir, config.rPackage) : beside ? dir : null;
     let rPackage = null;
     if (rDir) {
         const site = (args.base ?? config.basePath ?? "").replace(/^\/+|\/+$/g, "");
@@ -54,11 +74,18 @@ export async function readSite(args) {
             rPackage = await readRPackage(rDir, {
                 base: site && "/" + site,
                 guidesRoute: String(config.guidesRoute ?? "").replace(/^\/+|\/+$/g, ""),
+                reference: config.reference ?? undefined,
+                articles: config.articles ?? undefined,
+                settingsFile: configFile && basename(configFile),
             });
         }
         catch (e) {
             fail(e.message.replace(/^docly: /, ""));
         }
+        if (configFile && isYaml(configFile))
+            for (const [theirs, ours] of Object.entries(PKGDOWN_SETTINGS))
+                if (theirs in config)
+                    rPackage.warnings.push(`${basename(configFile)}: "${theirs}" is a pkgdown setting. Docly's is called ${ours}.`);
         config = {
             title: rPackage.name, guidesRoute: "",
             ...config,
@@ -66,7 +93,7 @@ export async function readSite(args) {
         };
     }
     if (config.spec === undefined && !config.documents)
-        fail("no spec given. Pass --spec openapi.json or add one to docly.config.json.\n\n" + USAGE);
+        fail("no spec given. Pass --spec openapi.json or add one to docly.config.json or _docly.yml.\n\n" + USAGE);
     let cssFile = null;
     // `customCss: "theme.css"` names a file beside the config; anything else is the CSS itself.
     if (typeof config.customCss === "string" && /^[^{}\n;]+\.css$/i.test(config.customCss.trim())) {
