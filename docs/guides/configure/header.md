@@ -58,6 +58,8 @@ app.MapDocly("/docs", o => o.VersionLabel = "2.1");
 ```
 :::
 
+A version still being worked on, such as `1.2.0.9000` or `2.0-beta`, is amber.
+
 R packages show the version in their `DESCRIPTION`. Your own text replaces it, and `false` removes it.
 
 ## A line in the footer
