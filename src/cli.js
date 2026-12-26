@@ -6,6 +6,8 @@ import { explain, fail, parseArgs, USAGE } from "./args.js";
 import { explainPartial, guidesFolder, readAllGuides, readChangelog, readSite, specFile } from "./site.js";
 import { build } from "./build.js";
 import { dev } from "./dev.js";
+/** The standalone program has no package.json beside it, so its build writes the version in instead. */
+const version = () => process.env.DOCLY_VERSION ?? JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 /** The site for `docly dev`: files are read again whenever something changes. */
 async function devSite(args) {
     const site = await readSite(args);
@@ -50,6 +52,8 @@ async function devSite(args) {
 }
 async function main() {
     const args = parseArgs(process.argv.slice(2));
+    if (args.version)
+        return console.log(version());
     const [command] = args._;
     if (args.help || !command) {
         console.log(USAGE);

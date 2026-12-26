@@ -1,5 +1,10 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.2
+
+- New in npm: `docly --version` shows which version you have
+- Fixed: in a knitted vignette, a plot with a caption or alternative text was missing
+
 ## 0.6.1 (26 December 2026)
 
 - New in npm: `allowedHosts`, for docs on a server with `spec` as a path. It stops a request with a false `Host` header from sending your server to another one. [How to set it](/configure/hosting#allow-only-your-own-hosts)

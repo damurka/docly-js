@@ -60,7 +60,8 @@ function htmlToMarkdown(text) {
         .replace(/<img\b[^>]*>/gi, (tag) => (attr(tag, "src") ? `![${attr(tag, "alt")}](<${attr(tag, "src")}>)` : ""))
         .replace(/<a\b[^>]*>([^<]*)<\/a>/gi, (tag, label) => (label.trim() && attr(tag, "href") ? `[${label.trim()}](<${attr(tag, "href")}>)` : label))
         .replace(/<br\s*\/?>/gi, "  \n")
-        .replace(/<\/?(?:a|p|div|span|center|details|summary|picture|source|section|figure|figcaption|sup|sub|small)\b[^>]*>/gi, ""))).join("");
+        // Not "<figure/plot-1.png>", the address of a plot that knitr saved.
+        .replace(/<\/?(?:a|p|div|span|center|details|summary|picture|source|section|figure|figcaption|sup|sub|small)(?:\s[^>]*)?\/?>/gi, ""))).join("");
 }
 /** A vignette's source as Markdown: hidden chunks go, the others become plain code blocks. */
 export function vignetteToMarkdown(source) {

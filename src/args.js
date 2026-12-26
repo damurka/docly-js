@@ -19,6 +19,7 @@ Options:
   --strict              Stop with an error if a link leads nowhere (build)
   --port <number>       Port to use (dev, default: 3000)
   -h, --help            Show this help
+  -v, --version         Show the version
 
 Other options (themePreset, tryItPosition, documents, oauth, headerLinks…) go in the config file;
 it takes the same options as the docly() handler.`;
@@ -30,6 +31,8 @@ export function parseArgs(argv) {
         const a = argv[i];
         if (a === "-h" || a === "--help")
             args.help = true;
+        else if (a === "-v" || a === "--version")
+            args.version = true;
         else if (a.startsWith("--")) {
             const at = a.indexOf("=");
             const k = a.slice(2, at < 0 ? undefined : at);

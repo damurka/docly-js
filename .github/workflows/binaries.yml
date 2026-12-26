@@ -1,0 +1,49 @@
+name: Standalone programs
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: npm install --prefix "${{ runner.temp }}/bun" bun@1.5.0
+
+      - run: node build/binary.mjs binaries
+        env:
+          # The npm package has this name on every system.
+          BUN: ${{ runner.temp }}/bun/node_modules/bun/bin/bun.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}
+          path: binaries/docly-*.zip*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: binaries
+          merge-multiple: true
+
+      - run: gh release create "$GITHUB_REF_NAME" binaries/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Standalone programs, for computers without Node.js. [What changed](https://docly.damurka.com/changelog/)"
+        env:
+          GH_TOKEN: ${{ github.token }}
