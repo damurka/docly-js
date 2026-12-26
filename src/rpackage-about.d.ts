@@ -19,5 +19,6 @@ export declare function packageLinks(info: Info): PackageLinks;
 export declare function aboutPages(info: Info, read: Read, warn: (message: string) => void, today?: string): Promise<{
     pages: AboutPage[];
     links: PackageLinks;
+    footer: string;
 }>;
 export {};

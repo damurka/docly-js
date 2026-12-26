@@ -36,14 +36,15 @@ async function loadConfig(file) {
     const mod = await import(`${pathToFileURL(path).href}?t=${statSync(path).mtimeMs}`);
     return { config: mod.default ?? mod, dir: dirname(path) };
 }
-/** The links to a package's code and issues, for a site that doesn't name its own. */
-function linksOf({ links }) {
+/** The links to a package's code and issues, and its footer, for a site that has none of its own. */
+function linksOf({ links, footer }) {
     const { repository, bugs } = links;
     const host = repository && /\/\/(github|gitlab|codeberg)\./i.exec(repository)?.[1].toLowerCase();
     const text = host === "github" ? "GitHub" : host === "gitlab" ? "GitLab" : "Codeberg";
     return {
         ...(repository ? { headerLinks: [{ text, url: repository, ...(host === "github" ? { icon: "github" } : {}) }] } : {}),
         ...(bugs ? { helpLinks: [{ text: "Report a problem", url: bugs }] } : {}),
+        ...(footer ? { footerText: footer } : {}),
     };
 }
 /** A spec's file. "/openapi.json" is in the site's folder, as on a server, or else a full path on this computer. */

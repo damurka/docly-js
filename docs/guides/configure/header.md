@@ -45,6 +45,27 @@ app.MapDocly("/docs", o => o
 | Help link | In the Help menu, and at the bottom of each page |
 | Sign in and sign up | In the header, until [personalisation](personalisation.md) returns a reader |
 
+## A line in the footer
+
+Use it for a copyright notice, your terms or a license:
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  footerText: "© 2026 Acme · [Terms](about/terms.md)",
+});
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.FooterText = "© 2026 Acme · [Terms](about/terms.md)");
+```
+:::
+
+It's Markdown, and it's on every page. To link to a guide, write its path in your guides folder.
+
+R packages get a line with their authors, license and citation. Your own text replaces it, and `false` removes it.
+
 ## On small screens
 
 Up to 1,020 pixels wide, the header has a menu button with the page's name.

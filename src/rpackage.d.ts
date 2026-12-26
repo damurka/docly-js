@@ -13,6 +13,8 @@ export interface RPackageSite {
     }>;
     /** The package's source code, issues and CRAN page. */
     links: PackageLinks;
+    /** Its authors, licence and citation as one line of Markdown, for the bottom of each page. */
+    footer: string;
     warnings: string[];
 }
 /** How to read a package. `reference` and `articles` are the groups in Docly's settings; without them, _pkgdown.yml's are used. */

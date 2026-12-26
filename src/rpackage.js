@@ -405,6 +405,6 @@ export async function readRPackage(dir, options = {}) {
     const changelog = news === null ? null : outsideCode(await page(DoclyCore.T.frontMatter(news).body, "NEWS.md", "index.md"), (t) => t
         .replace(/^(#{1,5})(?=\s)/gm, "#$1")
         .replace(/(\]\(<?)\.\/([\w./-]+?)(?:(\/|^)index)?\.md(?=[>#)])/g, (_, head, to) => `${head}${pages}/${to}`));
-    return { name, title: info.Title ?? "", version: info.Version ?? "", guides, changelog, links: about.links, files: [...files].map(([to, from]) => ({ from, to })), warnings };
+    return { name, title: info.Title ?? "", version: info.Version ?? "", guides, changelog, links: about.links, footer: about.footer, files: [...files].map(([to, from]) => ({ from, to })), warnings };
 }
 const BASE_PACKAGES = new Set(["base", "compiler", "datasets", "graphics", "grDevices", "grid", "methods", "parallel", "splines", "stats", "stats4", "tcltk", "tools", "utils"]);

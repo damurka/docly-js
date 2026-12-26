@@ -71,6 +71,8 @@ export interface DoclyOptions {
     customCss?: string;
     headerLinks?: DoclyHeaderLink[];
     helpLinks?: DoclyLink[];
+    /** A line at the bottom of each page, as Markdown; `{ locale: text }` for one per language. */
+    footerText?: string | Record<string, string> | false;
     signInUrl?: string;
     signUpUrl?: string;
     locales?: Array<string | {
@@ -163,6 +165,7 @@ export interface ResolvedOptions {
         text: string | Record<string, string>;
         url: string;
     }>;
+    footerText: string | Record<string, string> | null;
     signInUrl: string | null;
     signUpUrl: string | null;
     locales: DoclyLocale[];

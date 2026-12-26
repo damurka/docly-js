@@ -91,6 +91,7 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 |---|---|---|---|
 | `headerLinks` | list of `{ text, url, icon, primary }` | — | [Links in the header](header.md) |
 | `helpLinks` | list of `{ text, url }` | — | Links in the Help menu |
+| `footerText` | `string`, or one for each language | — | [A line at the bottom of each page](header.md#a-line-in-the-footer) |
 | `signInUrl` | `string` | — | The "Sign in" link |
 | `signUpUrl` | `string` | — | The "Create account" link |
 | `personalize` | URL or function | — | Fills in a [reader's own details](personalisation.md) |

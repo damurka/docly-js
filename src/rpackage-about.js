@@ -127,6 +127,20 @@ function ownCitation(info, all, url, today) {
         ].filter(([, v]) => v),
     };
 }
+/** One line for every page: who wrote the package, under which licence, and how to cite it. */
+function footer(info, all, pages) {
+    const to = (label, page) => (pages.some((p) => p.path === page) ? `[${label}](${page})` : label);
+    const writers = all.filter((p) => p.roles.includes("aut"));
+    const names = (writers.length ? writers : all.filter((p) => p.roles.includes("cre") || !p.roles.length)).map((p) => text(fullName(p)));
+    const more = names.length > 4 ? names.length - 3 : 0;
+    const shown = more ? [...names.slice(0, 3), `${more} others`] : names;
+    const by = shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}` : shown[0];
+    const name = licenseName(info.License ?? "");
+    const own = pages.some((p) => p.path === "about/license.md");
+    // Its own page rather than R's copy of the licence, which that page links to.
+    const licensed = !name ? own && to("License", "about/license.md") : `${own ? to(name.replace(/\[([^\]]*)\]\(<[^>]*>\)/g, "$1"), "about/license.md") : name} license`;
+    return [by && `By ${to(by, "about/authors.md")}`, licensed, pages.some((p) => p.path === "about/citation.md") && to("Cite this package", "about/citation.md")].filter(Boolean).join(" · ");
+}
 /** The pages, and the links to the package's other places. */
 export async function aboutPages(info, read, warn, today = new Date().toISOString().slice(0, 10)) {
     const links = packageLinks(info);
@@ -185,8 +199,9 @@ export async function aboutPages(info, read, warn, today = new Date().toISOStrin
     const places = [
         links.repository && link("Source code", links.repository), links.bugs && link("Report a problem", links.bugs), links.cran && link("On CRAN", links.cran),
     ].filter(Boolean);
+    const line = footer(info, all, pages);
     if (!facts.length && !places.length && !pages.length)
-        return { pages, links };
+        return { pages, links, footer: line };
     pages.unshift({
         path: "about/index.md", title: "About", label: "Overview",
         body: [
@@ -196,5 +211,5 @@ export async function aboutPages(info, read, warn, today = new Date().toISOStrin
             pages.length ? `## Pages\n\n${pages.map((p) => `- [${p.label ?? p.title}](./${p.path.slice("about/".length)})`).join("\n")}` : "",
         ].filter(Boolean).join("\n\n"),
     });
-    return { pages, links };
+    return { pages, links, footer: line };
 }
