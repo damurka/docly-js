@@ -78,15 +78,17 @@ The [package's own site](https://docly-r.damurka.com) has a guide for each of th
 | `URL` and `BugReports` in `DESCRIPTION` | Links to GitHub and to report a problem |
 | `_docly.yml` | The look, links, groups and order |
 
-## Results and plots in vignettes
+## Results and plots
 
-`build_site()` runs the code in your vignettes, so readers see its results and plots. Your package's folder stays as it is.
+`build_site()` runs the code in your vignettes and the examples of your help pages, so readers see the results, plots and tables. Your package's folder stays as it is.
 
 For a faster build that shows only the code:
 
 ```r
-docly::build_site(knit = FALSE)
+docly::build_site(knit = FALSE, examples = FALSE)
 ```
+
+Code in `\dontrun{}` never runs.
 
 ## Authors, citation and license
 
@@ -184,7 +186,7 @@ npx @damurka/docly build --r-package path/to/mypackage
 
 It uses the package's `_docly.yml`.
 
-It doesn't run R, so a vignette shows only its code, unless a knitted `.md` file is beside it.
+It doesn't run R, so vignettes and examples show only their code. A knitted `.md` file beside a vignette or an `.Rd` file is used when there is one.
 
 ## Publish
 

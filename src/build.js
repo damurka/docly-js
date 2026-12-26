@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } 
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { _isHidden, assets, clientConfig, DoclyCore, renderOAuthRedirect, templates } from "./index.js";
 import { fail } from "./args.js";
+import { missing } from "./closest.js";
 import { printBooks } from "./pdf.js";
 import { LinkChecker, withSlashes } from "./links.js";
 import { explainPartial, guidesFolder, readAllGuides, readChangelog, readSite, specFile } from "./site.js";
@@ -85,7 +86,7 @@ export async function build(args) {
                     console.warn(`docly: ${doc.spec} isn't a local file; "${doc.name}" pages will render in the browser.`);
                 }
                 else {
-                    fail(`spec file not found: ${doc.spec}`);
+                    missing("spec file", doc.spec, local);
                 }
             }
             else {

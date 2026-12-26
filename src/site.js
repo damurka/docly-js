@@ -4,6 +4,7 @@ import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path
 import { pathToFileURL } from "node:url";
 import { DoclyCore, readGuides, readRPackage, resolveOptions } from "./index.js";
 import { fail, USAGE } from "./args.js";
+import { missing } from "./closest.js";
 const CONFIG_FILES = ["_docly.yml", "_docly.yaml", "docly.config.json", "docly.config.mjs", "docly.config.js"];
 const isYaml = (file) => /\.ya?ml$/i.test(file);
 // What someone who comes from pkgdown may have in the file, and Docly's names for it.
@@ -11,7 +12,7 @@ const PKGDOWN_SETTINGS = { url: "siteUrl", template: "themePreset", navbar: "hea
 async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
-        fail(`config file not found: ${file}`);
+        missing("config file", file, path);
     if (extname(path) === ".json") {
         try {
             return { config: JSON.parse(readFileSync(path, "utf8")), dir: dirname(path) };
@@ -111,7 +112,7 @@ export async function readSite(args) {
     if (typeof config.customCss === "string" && /^[^{}\n;]+\.css$/i.test(config.customCss.trim())) {
         const file = resolve(dir, config.customCss.trim());
         if (!existsSync(file))
-            fail(`customCss file not found: ${config.customCss}`);
+            missing("customCss file", config.customCss, file);
         cssFile = file;
         config = { ...config, customCss: readFileSync(file, "utf8") };
     }
@@ -135,7 +136,7 @@ export function guidesFolder({ opts, dir }) {
 export async function readAllGuides(site) {
     const folder = guidesFolder(site);
     if (folder && !existsSync(folder))
-        fail(`guides folder not found: ${folder}`);
+        missing("guides folder", String(site.opts.guides), folder);
     const own = Array.isArray(site.opts.guides) ? site.opts.guides : folder ? await readGuides(folder) : null;
     if (!site.rPackage)
         return own;

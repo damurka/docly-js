@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { clientConfig, DoclyCore } from "./index.js";
 import { explain, fail, parseArgs, USAGE } from "./args.js";
+import { closest, missing } from "./closest.js";
 import { explainPartial, guidesFolder, readAllGuides, readChangelog, readSite, specFile } from "./site.js";
 import { build } from "./build.js";
 import { dev } from "./dev.js";
@@ -21,7 +22,7 @@ async function devSite(args) {
             return { name: doc.name, spec };
         const file = specFile(dir, spec);
         if (!existsSync(file))
-            fail(`spec file not found: ${spec}`);
+            missing("spec file", spec, file);
         files.push(file);
         try {
             return { name: doc.name, spec: DoclyCore.parseSpec(readFileSync(file, "utf8")) };
@@ -62,8 +63,10 @@ async function main() {
     }
     if (command === "build")
         return build(args);
-    if (command !== "dev")
-        fail(`unknown command "${command}".\n\n${USAGE}`);
+    if (command !== "dev") {
+        const near = closest(command, ["build", "dev"]);
+        fail(`unknown command "${command}".${near ? ` Did you mean "docly ${near}"?` : `\n\n${USAGE}`}`);
+    }
     const port = Number(args.port ?? 3000);
     if (!Number.isInteger(port) || port < 1 || port > 65535)
         fail(`--port needs a number from 1 to 65535, not "${args.port}".`);

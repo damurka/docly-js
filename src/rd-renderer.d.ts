@@ -6,6 +6,8 @@ export interface RdRenderOptions {
     link?: RdLinker;
     /** The URL for a file in man/figures; null shows its alt text. */
     figure?: (file: string) => string | null;
+    /** The examples as Markdown, with what they gave; without it, their code is shown. */
+    examples?: string;
 }
 export declare class Renderer {
     private readonly o;

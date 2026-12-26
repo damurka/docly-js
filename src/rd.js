@@ -45,7 +45,7 @@ export function renderRd(topic, options = {}) {
     each("references", (a) => add("References", r.blocks(a, 3)));
     each("author", (a) => add("Author", r.blocks(a, 3)));
     each("seealso", (a) => add("See also", r.blocks(a, 3)));
-    each("examples", (a) => add("Examples", fenced(examples(a), "r")));
+    each("examples", (a) => add("Examples", options.examples || fenced(examples(a), "r")));
     return out.join("\n\n") + "\n";
 }
 // \value and \format may mix paragraphs with bare \item{name}{description} pairs.

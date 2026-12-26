@@ -1,12 +1,13 @@
 /* An R package's folder as a documentation site: the README is the home page, vignettes are articles, man/*.Rd the
  * function reference (grouped by _docly.yml, or _pkgdown.yml) and NEWS.md the changelog.
  *
- * R never runs, so vignettes show their code without its output, unless a knitted .md sits next to the .Rmd. */
+ * R never runs, so vignettes show their code without its output, unless a knitted .md sits next to the .Rmd or .Rd. */
 import { DoclyCore } from "../dist/core.js";
 import { parseRd, renderRd } from "./rd.js";
 import { aboutPages } from "./rpackage-about.js";
 import { pick, sections } from "./rpackage-groups.js";
-import { markOutput } from "./rpackage-output.js";
+import { markOutput, outsideCode } from "./rpackage-output.js";
+import { htmlTables } from "./rpackage-table.js";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
 // JSON strings are valid YAML, so any title is safe in front matter.
@@ -27,31 +28,6 @@ export function parseDescription(text) {
     for (const k of Object.keys(out))
         out[k] = collapse(out[k]);
     return out;
-}
-// Runs fn on a Markdown document's text, leaving fenced code alone.
-function outsideCode(md, fn) {
-    const out = [];
-    let text = [];
-    let fence = "";
-    const flush = () => { if (text.length)
-        out.push(fn(text.join("\n"))); text = []; };
-    for (const line of md.split("\n")) {
-        const m = /^\s*(`{3,}|~{3,})/.exec(line);
-        if (fence) {
-            out.push(line);
-            if (m && m[1].startsWith(fence) && !line.trim().slice(m[1].length).trim())
-                fence = "";
-        }
-        else if (m) {
-            flush();
-            fence = m[1];
-            out.push(line);
-        }
-        else
-            text.push(line);
-    }
-    flush();
-    return out.join("\n");
 }
 // The HTML that READMEs and vignettes commonly hold, as Markdown (guides show raw HTML as text). Inline code is kept.
 function htmlToMarkdown(text) {
@@ -177,7 +153,7 @@ export async function readRPackage(dir, options = {}) {
     for (const f of (await list("man")).filter((x) => /^man\/(?:unix\/)?[^/]+\.rd$/i.test(x))) {
         const topic = parseRd((await read(f)) ?? "");
         if (topic.name)
-            topics.push(topic);
+            topics.push({ ...topic, file: f });
         else
             warn(`${f} has no \\name, so it was left out.`);
     }
@@ -323,7 +299,7 @@ export async function readRPackage(dir, options = {}) {
             const to = /(^|\/)reference\//.test(rel) ? byAlias.get(m[1]) : byArticle.get(rel.replace(/^.*?articles\//, "").replace(/\.\w+$/, "")) ?? byArticle.get(m[1]);
             return to ? relative(at, to) + suffix : null;
         };
-        return outsideCode(markOutput(source), (text) => {
+        return outsideCode(markOutput(outsideCode(source, htmlTables)), (text) => {
             const codes = [];
             return htmlToMarkdown(text)
                 .replace(/(!\[[^\]]*\]\(\s*<?)([^)\s>]+)/g, (all, head, src) => (images.get(src) ? head + images.get(src) : all))
@@ -384,7 +360,10 @@ export async function readRPackage(dir, options = {}) {
                 const used = new Map();
                 for (const [k, rel] of figures)
                     used.set(k, `${base}/${rel.split("/").map(encodeURIComponent).join("/")}`);
+                // Like a vignette, a help page can have its examples and what they gave in an .md beside it.
+                const run = await read(t.file.replace(/\.\w+$/, ".md"));
                 const body = renderRd(t, {
+                    examples: run === null ? undefined : (await page(run, t.file, t.path)).trim(),
                     link: linker(t.path),
                     figure: (f) => { const url = used.get(f); if (url)
                         files.set(figures.get(f), path.join(root, figures.get(f))); return url ?? null; },

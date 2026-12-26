@@ -57,8 +57,6 @@ import { docly } from "@damurka/docly/express";
 app.use("/docs", docly({ spec: "/openapi.json", title: "Acme API" }));
 ```
 
-For ASP.NET Core, use [`Docly.AspNetCore`](https://github.com/damurka/docly-dotnet).
-
 ## Learn more
 
 - [Get started](https://docly.damurka.com/get-started)
@@ -69,6 +67,14 @@ For ASP.NET Core, use [`Docly.AspNetCore`](https://github.com/damurka/docly-dotn
 - [Write guides](https://docly.damurka.com/writing)
 - [All options](https://docly.damurka.com/configure/options)
 - [Changelog](https://docly.damurka.com/changelog)
+
+## All Docly packages
+
+| Package | For | Code and issues |
+|---|---|---|
+| [`@damurka/docly`](https://www.npmjs.com/package/@damurka/docly) | The command line, Node.js and static sites | [docly-js](https://github.com/damurka/docly-js) |
+| [`Docly.AspNetCore`](https://www.nuget.org/packages/Docly.AspNetCore) | ASP.NET Core | [docly-dotnet](https://github.com/damurka/docly-dotnet) |
+| [Docly for R](https://docly-r.damurka.com) | R packages | [docly-r](https://github.com/damurka/docly-r) |
 
 ## Who makes it
 

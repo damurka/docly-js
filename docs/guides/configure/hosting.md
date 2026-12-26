@@ -109,7 +109,7 @@ These are ready without any setup:
 
 :::facts
 - :icon[file] **Complete pages** Each has a title, description and canonical link.
-- :icon[alert] **Real 404s** For addresses that don't exist.
+- :icon[alert] **Real 404s** For addresses that don't exist, with links to the pages the reader may have meant.
 - :icon[search] **`robots.txt`** When the docs are at the root of the site.
 :::
 

@@ -8,7 +8,13 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - New: a code block marked `output` shows what a command prints, joined to the code above it. An `:::output` block does the same for pictures and tables. In R vignettes and READMEs, text, plots and tables get this look by themselves. [Try it](/writing/markdown#what-a-command-prints)
 - New for R packages: an About section with the authors, citation, license, contributing guide and code of conduct, and links to the source code and to report a problem. [See what goes where](/get-started/r-packages#authors-citation-and-license)
 - New: `footerText` puts a line of your own at the bottom of each page. R packages get one with their authors, license and citation. [How to use it](/configure/header#a-line-in-the-footer)
+- New for R packages: help pages show what their examples give, and HTML tables such as those of `kable(format = "html")` and gt look like the rest of the site. [See results and plots](/get-started/r-packages#results-and-plots)
+- A YAML file that repeats itself millions of times with aliases is refused, so it can't use up a server's memory
 - New in npm: `docly --version` shows which version you have
+- Better "Page not found": it suggests the pages you may have meant, and links to the home page, search and the main sections
+- Clearer errors in the browser: when the API document, a request or Ask AI fails, the page says what to check, and most have a "Try again" button
+- Clearer errors in npm's command line: a wrong file name, option or command shows the one you may have meant
+- Fixed: "Try it", the server list and the response codes did nothing when the API document couldn't load. They now say so, and try again on the next click
 - Fixed: in a knitted vignette, a plot with a caption or alternative text was missing
 
 ## 0.6.1 (26 December 2026)

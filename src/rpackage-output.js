@@ -22,12 +22,38 @@ function resultEnd(lines, start) {
         i++;
     return i;
 }
+/** Runs fn on a Markdown document's text, leaving fenced code alone. */
+export function outsideCode(md, fn) {
+    const out = [];
+    let text = [];
+    let fence = "";
+    const flush = () => { if (text.length)
+        out.push(fn(text.join("\n"))); text = []; };
+    for (const line of md.split("\n")) {
+        const m = /^\s*(`{3,}|~{3,})/.exec(line);
+        if (fence) {
+            out.push(line);
+            if (m && m[1].startsWith(fence) && !line.trim().slice(m[1].length).trim())
+                fence = "";
+        }
+        else if (m) {
+            flush();
+            fence = m[1];
+            out.push(line);
+        }
+        else
+            text.push(line);
+    }
+    flush();
+    return out.join("\n");
+}
 /** Marks R's answers as output, when they come straight after its code. Text loses the "##" or "#>" that knitr puts
  * before each line; plots and tables go in an ":::output" block. */
 export function markOutput(md) {
     const lines = md.split("\n");
     const out = [];
     let afterCode = false;
+    let textEnd = -1; // the last line of the text output above
     for (let i = 0; i < lines.length; i++) {
         const open = /^(\s*)(`{3,}|~{3,})\s*([^`]*)$/.exec(lines[i]);
         if (!open) {
@@ -51,7 +77,17 @@ export function markOutput(md) {
         const mark = ["##", "#>"].find((m) => full.length && full.every((l) => l.trimStart().startsWith(m)));
         const isOutput = !lang.trim() && full.length > 0 && (!!mark || afterCode);
         const plain = isOutput && mark ? code.map((l) => l.replace(new RegExp(`^(\\s*)${mark} ?`), "$1")) : code;
-        out.push(isOutput ? `${indent}${fence}output` : lines[i], ...plain, ...lines.slice(end, end + 1));
+        // knitr puts each message in a block of its own: they go on in the one above.
+        let last = out.length - 1;
+        while (isOutput && last > 0 && !out[last].trim())
+            last--;
+        const goesOn = isOutput && last === textEnd && out[last] === indent + fence && end < lines.length;
+        if (goesOn)
+            out.length = last;
+        else
+            out.push(isOutput ? `${indent}${fence}output` : lines[i]);
+        out.push(...plain, ...lines.slice(end, end + 1));
+        textEnd = isOutput ? out.length - 1 : -1;
         afterCode = isOutput || /^\{?r\b/i.test(lang.trim());
         i = end;
     }

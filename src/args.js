@@ -1,4 +1,5 @@
 /** The command line: its options, the help text, and mistakes in it. */
+import { closest } from "./closest.js";
 export const USAGE = `Usage: docly <command> [options]
 
 Commands:
@@ -40,8 +41,10 @@ export function parseArgs(argv) {
                 args[k] = true;
                 continue;
             }
-            if (!OPTIONS.includes(k))
-                fail(`unknown option --${k}. "docly --help" lists them; other options go in the config file.`);
+            if (!OPTIONS.includes(k)) {
+                const near = closest(k, [...OPTIONS, ...FLAGS, "help", "version"]);
+                fail(`unknown option --${k}. ${near ? `Did you mean --${near}? ` : ""}"docly --help" lists them; other options go in the config file.`);
+            }
             const next = argv[i + 1];
             if (at < 0 && (next === undefined || next.startsWith("--")))
                 fail(`--${k} needs a value.`);

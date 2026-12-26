@@ -47,6 +47,7 @@
     "node": ">=18"
   },
   "homepage": "https://docly.damurka.com",
+  "bugs": "https://github.com/damurka/docly-js/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/damurka/docly-js.git"

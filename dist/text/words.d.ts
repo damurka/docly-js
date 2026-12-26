@@ -161,8 +161,14 @@ export declare const EN: {
     objectDescription: string;
     schemasDescription: string;
     changelogDescription: string;
+    notFoundHome: string;
+    didYouMean: string;
+    notFoundBrowse: string;
+    tryAgain: string;
+    cantReach: string;
+    apiNotLoaded: string;
+    noResultsHint: string;
     pageNotFound: string;
-    notFoundGuides: string;
     notFoundBody: string;
     schema: string;
     guide: string;
