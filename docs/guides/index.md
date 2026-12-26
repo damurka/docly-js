@@ -18,7 +18,7 @@ Docly is a free tool that turns an OpenAPI document, Markdown or an R package in
 
 ## What is Docly?
 
-A package you install, from npm or NuGet. It reads your files, then builds the pages, menus and search.
+A package you install, from npm or NuGet, or in R. It reads your files, then builds the pages, menus and search.
 
 :::facts
 - :icon[refresh] **Why use it** Your docs come from the files you already keep, so there's no second copy to go out of date.
@@ -54,8 +54,11 @@ app.MapDocly("/docs", o => o.WithTitle("Acme API"));
 app.Run();
 ```
 @tab R package
-```bash
-npx @damurka/docly build --r-package path/to/package
+```r
+pak::pak("damurka/docly-r")
+docly::install_docly()
+
+docly::build_site()
 ```
 :::
 
@@ -138,7 +141,7 @@ paths:
 :::cards
 - [APIs](api/index.md): Operations, objects and webhooks, with code samples in eight languages, from an OpenAPI document.
 - [Guides](writing/index.md): Markdown with tabs, steps, diagrams, maths and code walkthroughs.
-- [R packages](get-started/r-packages.md): Help pages, vignettes and NEWS, without running R.
+- [R packages](get-started/r-packages.md): Help pages, vignettes with their plots, and NEWS, built from R.
 :::
 
 ## Good to read, for people and AI

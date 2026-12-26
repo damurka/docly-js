@@ -18,6 +18,8 @@ Docly is free. It's [made by David Kariuki](about.md#who-makes-it), and licensed
 | Remove its license, copyright or other notices | No |
 
 :::note This is a summary
+The R package itself has the MIT licence. The Docly program it uses has the Elastic License.
+
 The full license is what applies: [npm package](https://github.com/damurka/docly-js/blob/main/LICENSE) or [.NET package](https://github.com/damurka/docly-dotnet/blob/main/LICENSE).
 :::
 
@@ -26,8 +28,9 @@ The full license is what applies: [npm package](https://github.com/damurka/docly
 Report a problem or suggest a change on GitHub:
 
 :::cards
-- :icon[npm] [npm package](https://github.com/damurka/docly-js/issues): The command line and R packages too.
+- :icon[npm] [npm package](https://github.com/damurka/docly-js/issues): The command line too.
 - :icon[nuget] [.NET package](https://github.com/damurka/docly-dotnet/issues): Docly.AspNetCore.
+- :icon[chart] [R package](https://github.com/damurka/docly-r/issues): docly for R.
 :::
 
 Include your version of Docly, what you did, and what you expected to see.

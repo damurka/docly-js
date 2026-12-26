@@ -54,8 +54,9 @@ Docly has no account, and doesn't send your files or your readers' details to it
 
 | Package | For | Code and issues |
 |---|---|---|
-| [`@damurka/docly`](https://www.npmjs.com/package/@damurka/docly) on npm | The command line, Node.js and R packages | [docly-js](https://github.com/damurka/docly-js) |
+| [`@damurka/docly`](https://www.npmjs.com/package/@damurka/docly) on npm | The command line and Node.js | [docly-js](https://github.com/damurka/docly-js) |
 | [`Docly.AspNetCore`](https://www.nuget.org/packages/Docly.AspNetCore) on NuGet | ASP.NET Core | [docly-dotnet](https://github.com/damurka/docly-dotnet) |
+| [`docly`](https://docly-r.damurka.com) for R, on GitHub | R packages | [docly-r](https://github.com/damurka/docly-r) |
 
 :::buttons
 - [Get started](index.md)

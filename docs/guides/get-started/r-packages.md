@@ -1,21 +1,50 @@
 ---
 title: R packages
-description: Turn an R package's help pages, vignettes and NEWS into a site.
+description: Turn an R package's help pages, vignettes and NEWS into a site, from R.
 icon: chart
 order: 7
 ---
 
-Point Docly at your package's source folder. You need Node.js, but not R.
+Build your package's website from R, with the [docly package](https://docly-r.damurka.com). You don't need Node.js.
 
-```bash
-npx @damurka/docly build --r-package path/to/mypackage
+:::steps
+### Install it
+
+```r
+# install.packages("pak")
+pak::pak("damurka/docly-r")
+
+# The program that makes the sites. You do this once.
+docly::install_docly()
 ```
 
-The site is now in the `dist` folder.
+### Build your site
+
+In your package's folder:
+
+```r
+docly::build_site()
+```
+
+The site opens in your browser, and its files are in the `dist` folder.
+:::
 
 :::tip Using roxygen2?
 Run `devtools::document()` first, because Docly reads the `.Rd` files.
 :::
+
+## The functions
+
+If you know pkgdown, you know most of them.
+
+| To do this | Use |
+|---|---|
+| Build the whole site | [`build_site()`](https://docly-r.damurka.com/reference/build-a-site/build-site/) |
+| See it change while you write | [`preview_site()`](https://docly-r.damurka.com/reference/while-you-write/preview-site/) |
+| Find broken links and other problems | [`check_site()`](https://docly-r.damurka.com/reference/while-you-write/check-site/) |
+| Start a file for the theme and other settings | [`init_site()`](https://docly-r.damurka.com/reference/while-you-write/init-site/) |
+
+The [package's own site](https://docly-r.damurka.com) has a guide for each of these. It's also an example of what you get.
 
 ## Your help files become pages
 
@@ -46,6 +75,16 @@ Run `devtools::document()` first, because Docly reads the `.Rd` files.
 | `vignettes/` (`.Rmd`, `.qmd` or `.md`) | Articles |
 | `NEWS.md` | Changelog |
 | `_pkgdown.yml` | Groups and order |
+
+## Results and plots in vignettes
+
+`build_site()` runs the code in your vignettes, so readers see its results and plots. Your package's folder stays as it is.
+
+For a faster build that shows only the code:
+
+```r
+docly::build_site(knit = FALSE)
+```
 
 ## Links
 
@@ -87,7 +126,9 @@ articles:
 The build prints a note about any other helper.
 :::
 
-## Use a config file
+## Change how it looks
+
+Run `docly::init_site()`, then edit the file it makes:
 
 ```json title="docly/docly.config.json"
 {
@@ -98,38 +139,27 @@ The build prints a note about any other helper.
 }
 ```
 
-```bash
-npx @damurka/docly build --config docly/docly.config.json
-```
-
-See [every option](../configure/options.md).
-
-If the file is inside your package, add these lines to `.Rbuildignore`:
-
-```text title=".Rbuildignore"
-^docly$
-^dist$
-```
-
-## Show results and plots in vignettes
-
-Docly doesn't run R, so a vignette shows only its code. To include the results, knit it to `.md` first:
-
-```r
-withr::with_dir("vignettes", knitr::knit("getting-started.Rmd"))
-```
-
-Docly then uses `getting-started.md` and copies its plots.
+See [every option](../configure/options.md) and the [themes](../configure/themes.md).
 
 ## Add your own pages
 
-Pass a folder of [Markdown guides](../writing/index.md) with `--guides`.
+Put [Markdown guides](../writing/index.md) in a folder, and name it in the config file, for example `"guides": "guides"`.
 
-To replace a generated page, use the same path. For example, `reference/index.md` replaces the first page of the reference.
+To replace a generated page, use the same path. For example, `index.md` replaces the home page, and `reference/index.md` the first page of the reference.
 
-## Publish on GitHub Pages
+## Without R
 
-Follow the [GitHub Pages steps](github-pages.md) with this build command:
+The command line from npm reads a package too. Use it where R isn't installed:
+
+```bash
+npx @damurka/docly build --r-package path/to/mypackage
+```
+
+It doesn't run R, so a vignette shows only its code, unless a knitted `.md` file is beside it.
+
+## Publish
+
+Follow [Publish your site](https://docly-r.damurka.com/articles/publish/) for a GitHub Pages workflow that runs R. For one without R, use the [GitHub Pages steps](github-pages.md) with this build command:
 
 ```yaml
 - run: npx --yes @damurka/docly build --r-package . --base /mypackage --out _site
@@ -137,5 +167,5 @@ Follow the [GitHub Pages steps](github-pages.md) with this build command:
 
 ## Not included
 
-- Results from vignettes you haven't knitted
+- Results of the examples in help pages
 - Help text that is computed with `\Sexpr`
