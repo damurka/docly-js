@@ -106,6 +106,38 @@ mean(heights)
 :::
 :::
 
+## What a command prints
+
+Mark it as `output`. Straight after the code, the two become one block:
+
+:::example
+```r
+mean(c(4, 6, 8))
+```
+
+```output
+[1] 6
+```
+:::
+
+It has no line numbers and no copy button, so readers copy only the code.
+
+For a picture or a table, use an `:::output` block:
+
+:::example
+```r
+table(mtcars$cyl)
+```
+
+:::output
+| 4 | 6 | 8 |
+|---|---|---|
+| 11 | 7 | 14 |
+:::
+:::
+
+In R packages, Docly does this for you, for text, plots and tables.
+
 ## File names on code
 
 Put the name after the language, as `title`:

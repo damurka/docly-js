@@ -129,6 +129,7 @@
   "zoomOut": "Zoom out",
   "zoomReset": "Fit",
   "code": "Code",
+  "output": "Output",
   "untranslated": "This page hasn't been translated into {language} yet, so it's shown in {fallback}.",
   "changesFrom": "Changes from {from} to {to}.",
   "newEndpoints": "New endpoints",

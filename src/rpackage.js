@@ -5,6 +5,7 @@
 import { DoclyCore } from "../dist/core.js";
 import { parseRd, renderRd } from "./rd.js";
 import { pick, sections } from "./rpackage-groups.js";
+import { markOutput } from "./rpackage-output.js";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
 // JSON strings are valid YAML, so any title is safe in front matter.
@@ -315,7 +316,7 @@ export async function readRPackage(dir, options = {}) {
             const to = /(^|\/)reference\//.test(rel) ? byAlias.get(m[1]) : byArticle.get(rel.replace(/^.*?articles\//, "").replace(/\.\w+$/, "")) ?? byArticle.get(m[1]);
             return to ? relative(at, to) + suffix : null;
         };
-        return outsideCode(source, (text) => {
+        return outsideCode(markOutput(source), (text) => {
             const codes = [];
             return htmlToMarkdown(text)
                 .replace(/(!\[[^\]]*\]\(\s*<?)([^)\s>]+)/g, (all, head, src) => (images.get(src) ? head + images.get(src) : all))

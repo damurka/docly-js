@@ -134,6 +134,7 @@ export declare const EN: {
     zoomOut: string;
     zoomReset: string;
     code: string;
+    output: string;
     untranslated: string;
     changesFrom: string;
     newEndpoints: string;
