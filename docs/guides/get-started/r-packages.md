@@ -70,6 +70,7 @@ The [package's own site](https://docly-r.damurka.com) has a guide for each of th
 | In your package | On the site |
 |---|---|
 | `DESCRIPTION` | Title and version |
+| `man/figures/logo.svg` or `.png` | Logo and browser tab icon |
 | `README.md` | Home page |
 | `man/*.Rd` | Function reference |
 | `vignettes/` (`.Rmd`, `.qmd` or `.md`) | Articles |

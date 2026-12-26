@@ -45,6 +45,21 @@ app.MapDocly("/docs", o => o
 | Help link | In the Help menu, and at the bottom of each page |
 | Sign in and sign up | In the header, until [personalisation](personalisation.md) returns a reader |
 
+## A version beside the name
+
+:::tabs
+@tab JavaScript
+```js
+docly({ title: "Acme", versionLabel: "2.1" });
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.VersionLabel = "2.1");
+```
+:::
+
+R packages show the version in their `DESCRIPTION`. Your own text replaces it, and `false` removes it.
+
 ## A line in the footer
 
 Use it for a copyright notice, your terms or a license:

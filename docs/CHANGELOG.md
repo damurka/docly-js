@@ -1,5 +1,13 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.3
+
+- New: `versionLabel` puts text, such as a version, beside your site's name. R packages get theirs from `DESCRIPTION`. [How to use it](/configure/header#a-version-beside-the-name)
+- New for R packages: the logo in `man/figures` is in the header, and is the browser tab's icon
+- Fixed: in vignettes, formulas in `\\(…\\)` and `\\[…\\]` were shown as text
+- Fixed: in vignettes with `#` for their sections, the first heading was missing, and the others weren't in "On this page"
+- Fixed: on home pages, the first of several paragraphs under a heading looked different from the others
+
 ## 0.6.2 (26 December 2026)
 
 - New in npm: `_docly.yml`, one settings file for an R package: its look, its links, and the groups of its functions and articles. It works for other sites too. [How to use it](/get-started/r-packages#change-how-it-looks)

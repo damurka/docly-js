@@ -4,6 +4,8 @@ export interface RPackageSite {
     name: string;
     title: string;
     version: string;
+    /** The address of its logo, such as man/figures/logo.svg. */
+    logo: string | null;
     guides: GuideFile[];
     changelog: string | null;
     /** Images the pages use: copy `from` (a path on disk) to `to` (relative to the site's base path). */

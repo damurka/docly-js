@@ -37,12 +37,14 @@ async function loadConfig(file) {
     const mod = await import(`${pathToFileURL(path).href}?t=${statSync(path).mtimeMs}`);
     return { config: mod.default ?? mod, dir: dirname(path) };
 }
-/** The links to a package's code and issues, and its footer, for a site that has none of its own. */
-function linksOf({ links, footer }) {
+/** A package's version, logo, links to its code and issues, and footer, for a site that has none of its own. */
+function linksOf({ links, footer, version, logo }) {
     const { repository, bugs } = links;
     const host = repository && /\/\/(github|gitlab|codeberg)\./i.exec(repository)?.[1].toLowerCase();
     const text = host === "github" ? "GitHub" : host === "gitlab" ? "GitLab" : "Codeberg";
     return {
+        ...(version ? { versionLabel: version } : {}),
+        ...(logo ? { logoUrl: logo } : {}),
         ...(repository ? { headerLinks: [{ text, url: repository, ...(host === "github" ? { icon: "github" } : {}) }] } : {}),
         ...(bugs ? { helpLinks: [{ text: "Report a problem", url: bugs }] } : {}),
         ...(footer ? { footerText: footer } : {}),

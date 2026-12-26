@@ -61,6 +61,8 @@ export interface DoclyOptions {
     themePreset?: ThemePreset;
     theme?: "light" | "dark" | "system";
     accentColor?: string;
+    /** Text beside the site's name, such as your package's version. */
+    versionLabel?: string | false;
     logoUrl?: string;
     /** The browser tab's icon. Without it, `logoUrl` is used. */
     faviconUrl?: string;
@@ -149,6 +151,7 @@ export interface ResolvedOptions {
     theme: string;
     tryItPosition: string;
     accentColor: string | null;
+    versionLabel: string | null;
     logoUrl: string | null;
     faviconUrl: string | null;
     languages: string[];

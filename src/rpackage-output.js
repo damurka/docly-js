@@ -47,6 +47,21 @@ export function outsideCode(md, fn) {
     flush();
     return out.join("\n");
 }
+/** R Markdown's `\\(a\\)` and `\\[a\\]` as `$a$` and `$$a$$`. A `\\[` inside a line is an ordinary bracket. */
+export function texMaths(text) {
+    return text
+        .replace(/^([ \t]*)\\\[((?:(?!\n[ \t]*\n|\$)[\s\S])+?)(?<!\\)\\\][ \t]*/gm, (_, indent, body) => `${indent}$$\n${indent}${body.trim()}\n${indent}$$\n`)
+        .replace(/(?<!\\)\\\(((?:(?!\n[ \t]*\n|\$)[\s\S])+?)(?<!\\)\\\)/g, (all, body) => (body.trim() ? `$${body.trim().replace(/\s*\n\s*/g, " ")}$` : all));
+}
+/** A vignette's text under its title: with `#` for its sections, each heading goes one level down. */
+export function underTitle(md, title) {
+    const first = md.trimStart();
+    const heading = /^#[ \t]+(.+?)[ \t#]*(?:\n|$)/.exec(first);
+    const body = heading && heading[1] === title ? first.slice(heading[0].length) : md;
+    let sections = false;
+    outsideCode(body, (text) => { sections ||= /^#[ \t]+\S/m.test(text); return text; });
+    return sections ? outsideCode(body, (text) => text.replace(/^(#{1,5})(?=[ \t])/gm, "#$1")) : body;
+}
 /** Marks R's answers as output, when they come straight after its code. Text loses the "##" or "#>" that knitr puts
  * before each line; plots and tables go in an ":::output" block. */
 export function markOutput(md) {

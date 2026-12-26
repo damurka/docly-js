@@ -52,6 +52,7 @@ Press `/` to search for an option by name.
 | `PageLinks` | | `true` | Links to the previous and next guide |
 | `HeaderLinks` | `AddHeaderLink` | none | See [Header and links](header.md) |
 | `HelpLinks` | `AddHelpLink` | none | Links in the Help menu |
+| `VersionLabel` | | none | [Text beside the site's name](header.md#a-version-beside-the-name), such as a version |
 | `FooterText` | | none | [A line at the bottom of each page](header.md#a-line-in-the-footer) |
 | `SignInUrl`, `SignUpUrl` | `WithSignIn` | none | Account links |
 

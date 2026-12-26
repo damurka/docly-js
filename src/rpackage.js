@@ -6,7 +6,7 @@ import { DoclyCore } from "../dist/core.js";
 import { parseRd, renderRd } from "./rd.js";
 import { aboutPages } from "./rpackage-about.js";
 import { pick, sections } from "./rpackage-groups.js";
-import { markOutput, outsideCode } from "./rpackage-output.js";
+import { markOutput, outsideCode, texMaths, underTitle } from "./rpackage-output.js";
 import { htmlTables } from "./rpackage-table.js";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
@@ -82,7 +82,8 @@ export function vignetteToMarkdown(source) {
         // Quarto and Pandoc blocks: callouts have a Docly equivalent, other fenced divs only group content.
         .replace(/^:{3,}\s*\{[^}]*\.callout-(note|tip|warning|important|caution)[^}]*\}\s*$/gm, (_, k) => `:::${k === "important" ? "warning" : k === "caution" ? "danger" : k}`)
         .replace(/^:{4,}\s*$/gm, ":::")
-        .replace(/`r\s+([^`]+)`/g, "`$1`"));
+        .replace(/`r\s+([^`]+)`/g, "`$1`")
+        .split(/(`+[^`]*`+)/).map((part, k) => (k % 2 ? part : texMaths(part))).join(""));
     return { body, chunks };
 }
 /** Reads a package's source folder (the one with DESCRIPTION). */
@@ -196,7 +197,8 @@ export async function readRPackage(dir, options = {}) {
             unrun++;
         const key = f.replace(/^vignettes\//, "").replace(/\.\w+$/, "");
         const plain = (v) => (typeof v === "string" ? collapse(v.replace(/`r\s+[^`]*`/g, "")) : "");
-        articles.push({ file: f, key, path: "", body, title: plain(data.title) || key.split("/").pop(), description: plain(data.description) });
+        const heading = plain(data.title);
+        articles.push({ file: f, key, path: "", body: heading ? underTitle(body, heading) : body, title: heading || key.split("/").pop(), description: plain(data.description) });
     }
     if (unrun)
         warn(`${unrun} vignette${unrun === 1 ? " has" : "s have"} code whose output isn't shown, because Docly doesn't run R. Knit to a .md next to the source to include it.`);
@@ -384,6 +386,10 @@ export async function readRPackage(dir, options = {}) {
     const changelog = news === null ? null : outsideCode(await page(DoclyCore.T.frontMatter(news).body, "NEWS.md", "index.md"), (t) => t
         .replace(/^(#{1,5})(?=\s)/gm, "#$1")
         .replace(/(\]\(<?)\.\/([\w./-]+?)(?:(\/|^)index)?\.md(?=[>#)])/g, (_, head, to) => `${head}${pages}/${to}`));
-    return { name, title: info.Title ?? "", version: info.Version ?? "", guides, changelog, links: about.links, footer: about.footer, files: [...files].map(([to, from]) => ({ from, to })), warnings };
+    // Where pkgdown looks for a logo.
+    let logo = null;
+    for (const f of ["logo.svg", "man/figures/logo.svg", "logo.png", "man/figures/logo.png"])
+        logo ??= await image(f);
+    return { name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, files: [...files].map(([to, from]) => ({ from, to })), warnings };
 }
 const BASE_PACKAGES = new Set(["base", "compiler", "datasets", "graphics", "grDevices", "grid", "methods", "parallel", "splines", "stats", "stats4", "tcltk", "tools", "utils"]);
