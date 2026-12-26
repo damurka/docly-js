@@ -30,7 +30,7 @@ Report a problem or suggest a change on GitHub:
 :::cards
 - :icon[npm] [npm package](https://github.com/damurka/docly-js/issues): The command line too.
 - :icon[nuget] [.NET package](https://github.com/damurka/docly-dotnet/issues): Docly.AspNetCore.
-- :icon[chart] [R package](https://github.com/damurka/docly-r/issues): docly for R.
+- :icon[chart] [R package](https://github.com/damurka/docly-r/issues): Docly for R.
 :::
 
 Include your version of Docly, what you did, and what you expected to see.
