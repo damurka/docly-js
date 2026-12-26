@@ -18,6 +18,8 @@ export interface RPackageSite {
     /** Its authors, licence and citation as one line of Markdown, for the bottom of each page. */
     footer: string;
     warnings: string[];
+    /** A page of your own, with `fn()` in its text linked to its help page. */
+    linked(page: GuideFile): GuideFile;
 }
 /** How to read a package. `reference` and `articles` are the groups in Docly's settings; without them, _pkgdown.yml's are used. */
 export interface RPackageOptions {

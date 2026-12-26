@@ -114,12 +114,14 @@ The footer of each page also names the authors and the license, and links to the
 
 Docly makes these for you:
 
-- `` `my_function()` `` in your text links to its help page.
+- `` `my_function()` `` in your text links to its help page, on pages of your own too.
 - Help links to other packages go to rdrr.io.
 - Links to your old pkgdown site go to the matching new page.
 - GitHub at the top, and "Report a problem" in the Help menu, from `DESCRIPTION`. `headerLinks` and `helpLinks` in `_docly.yml` replace them.
 
 ## Change how it looks
+
+The [showcase](https://docly-r.damurka.com/showcase/) has four R packages with a look of their own, and the CSS for each.
 
 Run `docly::init_site()`. It makes `_docly.yml` in your package, for all of your site's settings:
 

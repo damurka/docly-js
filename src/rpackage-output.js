@@ -108,3 +108,15 @@ export function markOutput(md) {
     }
     return out.join("\n");
 }
+/** Links `fn()` and `pkg::fn()` in text to their help pages. `link` gives a topic's address, or null. */
+export function linkCalls(text, name, link) {
+    // Existing links stay whole while the text around them is linked.
+    const links = [];
+    return text
+        .replace(/!?\[(?:[^\[\]]|\[[^\]]*\](?:\([^)]*\))?)*\]\([^)]*\)/g, (all) => `\u0001${links.push(all) - 1}\u0001`)
+        .replace(/(?<!`)`(?:([\w.]+)::)?([A-Za-z.][\w.]*)\(\)`(?!`)/g, (all, pkg, fn) => {
+        const to = !pkg || pkg === name ? link(fn, null) : null;
+        return to ? `[${all}](${to})` : all;
+    })
+        .replace(/\u0001(\d+)\u0001/g, (_, n) => links[+n]);
+}

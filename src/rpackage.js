@@ -6,7 +6,7 @@ import { DoclyCore } from "../dist/core.js";
 import { parseRd, renderRd } from "./rd.js";
 import { aboutPages } from "./rpackage-about.js";
 import { pick, sections } from "./rpackage-groups.js";
-import { markOutput, outsideCode, texMaths, underTitle } from "./rpackage-output.js";
+import { linkCalls, markOutput, outsideCode, texMaths, underTitle } from "./rpackage-output.js";
 import { htmlTables } from "./rpackage-table.js";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
@@ -302,18 +302,10 @@ export async function readRPackage(dir, options = {}) {
             return to ? relative(at, to) + suffix : null;
         };
         return outsideCode(markOutput(outsideCode(source, htmlTables)), (text) => {
-            const codes = [];
-            return htmlToMarkdown(text)
+            return linkCalls(htmlToMarkdown(text)
                 .replace(/(!\[[^\]]*\]\(\s*<?)([^)\s>]+)/g, (all, head, src) => (images.get(src) ? head + images.get(src) : all))
                 .replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?[^)]*\)/g, (all, alt, src) => (images.has(src) ? alt : all))
-                .replace(/(\]\(\s*<?)([^)\s>]+)(?=[>)\s])/g, (all, head, url) => { const to = local(url); return to ? head + to : all; })
-                // Existing links stay whole while `fn()` in the text around them is linked.
-                .replace(/!?\[(?:[^\[\]]|\[[^\]]*\](?:\([^)]*\))?)*\]\([^)]*\)/g, (all) => `\u0001${codes.push(all) - 1}\u0001`)
-                .replace(/(?<!`)`(?:([\w.]+)::)?([A-Za-z.][\w.]*)\(\)`(?!`)/g, (all, pkg, fn) => {
-                const to = !pkg || pkg === name ? link(fn, null) : null;
-                return to ? `[${all}](${to})` : all;
-            })
-                .replace(/\u0001(\d+)\u0001/g, (_, n) => codes[+n]);
+                .replace(/(\]\(\s*<?)([^)\s>]+)(?=[>)\s])/g, (all, head, url) => { const to = local(url); return to ? head + to : all; }), name, link);
         });
     };
     /* ---- The pages ---- */
@@ -390,6 +382,10 @@ export async function readRPackage(dir, options = {}) {
     let logo = null;
     for (const f of ["logo.svg", "man/figures/logo.svg", "logo.png", "man/figures/logo.png"])
         logo ??= await image(f);
-    return { name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, files: [...files].map(([to, from]) => ({ from, to })), warnings };
+    const linked = (own) => {
+        const head = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/.exec(own.source)?.[0] ?? "";
+        return { ...own, source: head + outsideCode(own.source.slice(head.length), (text) => linkCalls(text, name, linker(own.path))) };
+    };
+    return { linked, name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, files: [...files].map(([to, from]) => ({ from, to })), warnings };
 }
 const BASE_PACKAGES = new Set(["base", "compiler", "datasets", "graphics", "grDevices", "grid", "methods", "parallel", "splines", "stats", "stats4", "tcltk", "tools", "utils"]);

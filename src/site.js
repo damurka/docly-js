@@ -142,9 +142,10 @@ export async function readAllGuides(site) {
     const own = Array.isArray(site.opts.guides) ? site.opts.guides : folder ? await readGuides(folder) : null;
     if (!site.rPackage)
         return own;
+    const { linked } = site.rPackage;
     return [
         ...site.rPackage.guides.filter((g) => !own?.some((o) => o.path === g.path)).map((g) => ({ ...g, generated: true })),
-        ...(own ?? []),
+        ...(own ?? []).map(linked),
     ];
 }
 export const readChangelog = ({ opts, dir, rPackage }) => !opts.changelog

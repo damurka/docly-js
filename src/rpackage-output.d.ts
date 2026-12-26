@@ -7,3 +7,5 @@ export declare function underTitle(md: string, title: string): string;
 /** Marks R's answers as output, when they come straight after its code. Text loses the "##" or "#>" that knitr puts
  * before each line; plots and tables go in an ":::output" block. */
 export declare function markOutput(md: string): string;
+/** Links `fn()` and `pkg::fn()` in text to their help pages. `link` gives a topic's address, or null. */
+export declare function linkCalls(text: string, name: string, link: (topic: string, pkg: string | null) => string | null): string;
