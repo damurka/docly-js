@@ -74,6 +74,8 @@ The [package's own site](https://docly-r.damurka.com) has a guide for each of th
 | `man/*.Rd` | Function reference |
 | `vignettes/` (`.Rmd`, `.qmd` or `.md`) | Articles |
 | `NEWS.md` | Changelog |
+| `DESCRIPTION`, `inst/CITATION`, `LICENSE` | [About: authors, citation and license](#authors-citation-and-license) |
+| `URL` and `BugReports` in `DESCRIPTION` | Links to GitHub and to report a problem |
 | `_docly.yml` | The look, links, groups and order |
 
 ## Results and plots in vignettes
@@ -86,6 +88,23 @@ For a faster build that shows only the code:
 docly::build_site(knit = FALSE)
 ```
 
+## Authors, citation and license
+
+Docly makes an **About** section from files you already have:
+
+| Page | Made from |
+|---|---|
+| Overview | `DESCRIPTION`: version, license, maintainer and links |
+| Authors | `Authors@R` in `DESCRIPTION`, and `inst/AUTHORS` |
+| Citation | `inst/CITATION`, or else `DESCRIPTION` |
+| License | `LICENSE.md` or `LICENSE` |
+| Contributing | `CONTRIBUTING.md` |
+| Code of conduct | `CODE_OF_CONDUCT.md` |
+| Getting help | `SUPPORT.md` |
+| Security | `SECURITY.md` |
+
+The last four can also be in the `.github` folder. A page you have no file for is left out, and email addresses aren't shown.
+
 ## Links
 
 Docly makes these for you:
@@ -93,6 +112,7 @@ Docly makes these for you:
 - `` `my_function()` `` in your text links to its help page.
 - Help links to other packages go to rdrr.io.
 - Links to your old pkgdown site go to the matching new page.
+- GitHub at the top, and "Report a problem" in the Help menu, from `DESCRIPTION`. `headerLinks` and `helpLinks` in `_docly.yml` replace them.
 
 ## Change how it looks
 

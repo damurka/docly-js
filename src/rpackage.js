@@ -4,6 +4,7 @@
  * R never runs, so vignettes show their code without its output, unless a knitted .md sits next to the .Rmd. */
 import { DoclyCore } from "../dist/core.js";
 import { parseRd, renderRd } from "./rd.js";
+import { aboutPages } from "./rpackage-about.js";
 import { pick, sections } from "./rpackage-groups.js";
 import { markOutput } from "./rpackage-output.js";
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
@@ -243,6 +244,7 @@ export async function readRPackage(dir, options = {}) {
     for (const g of articleGroups)
         for (const a of g.list)
             a.path = unique(grouped && slug(g.title) ? `articles/${slug(g.title)}` : "articles", stem(a));
+    const about = await aboutPages(info, read, warn);
     /* ---- Links between them ---- */
     const byAlias = new Map();
     for (const g of groups)
@@ -313,6 +315,11 @@ export async function readRPackage(dir, options = {}) {
                 return relative(at, /reference\//.test(rel) ? "reference/index.md" : "articles/index.md") + suffix;
             if (!m)
                 return null;
+            // LICENSE.md and .github/CONTRIBUTING.md, and pkgdown's authors.html
+            const own = /^(\.{0,2}\/)*(\.github\/)?[^/]+$/.test(rel) && about.pages.find((p) => (p.file ?? "").toLowerCase().endsWith(`${m[1]}.md`.toLowerCase())
+                || p.path === `about/${m[1].toLowerCase() === "authors" && hash === "citation" ? "citation" : m[1].toLowerCase().replace(/-text$/, "").replaceAll("_", "-")}.md`);
+            if (own)
+                return relative(at, own.path);
             const to = /(^|\/)reference\//.test(rel) ? byAlias.get(m[1]) : byArticle.get(rel.replace(/^.*?articles\//, "").replace(/\.\w+$/, "")) ?? byArticle.get(m[1]);
             return to ? relative(at, to) + suffix : null;
         };
@@ -386,6 +393,11 @@ export async function readRPackage(dir, options = {}) {
             }
         }
     }
+    for (const [i, p] of about.pages.entries())
+        guides.push({
+            path: p.path,
+            source: front({ title: p.title, description: p.description ?? null, sidebar_label: p.label ?? null, order: i ? i : 3 }) + (p.file ? await page(p.body, p.file, p.path) : p.body) + "\n",
+        });
     // NEWS.md has a top-level heading per version; under the page's own title they are second-level.
     const news = await read("NEWS.md");
     // The changelog isn't a guide, so its links to pages are paths rather than files.
@@ -393,6 +405,6 @@ export async function readRPackage(dir, options = {}) {
     const changelog = news === null ? null : outsideCode(await page(DoclyCore.T.frontMatter(news).body, "NEWS.md", "index.md"), (t) => t
         .replace(/^(#{1,5})(?=\s)/gm, "#$1")
         .replace(/(\]\(<?)\.\/([\w./-]+?)(?:(\/|^)index)?\.md(?=[>#)])/g, (_, head, to) => `${head}${pages}/${to}`));
-    return { name, title: info.Title ?? "", version: info.Version ?? "", guides, changelog, files: [...files].map(([to, from]) => ({ from, to })), warnings };
+    return { name, title: info.Title ?? "", version: info.Version ?? "", guides, changelog, links: about.links, files: [...files].map(([to, from]) => ({ from, to })), warnings };
 }
 const BASE_PACKAGES = new Set(["base", "compiler", "datasets", "graphics", "grDevices", "grid", "methods", "parallel", "splines", "stats", "stats4", "tcltk", "tools", "utils"]);

@@ -1,3 +1,4 @@
+import type { PackageLinks } from "./rpackage-about.js";
 import type { GuideFile } from "./types.js";
 export interface RPackageSite {
     name: string;
@@ -10,6 +11,8 @@ export interface RPackageSite {
         from: string;
         to: string;
     }>;
+    /** The package's source code, issues and CRAN page. */
+    links: PackageLinks;
     warnings: string[];
 }
 /** How to read a package. `reference` and `articles` are the groups in Docly's settings; without them, _pkgdown.yml's are used. */

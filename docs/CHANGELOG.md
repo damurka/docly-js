@@ -6,6 +6,7 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - `_pkgdown.yml` is still read when `_docly.yml` has no groups
 - New: a wrong name in either file is pointed out when you build
 - New: a code block marked `output` shows what a command prints, joined to the code above it. An `:::output` block does the same for pictures and tables. In R vignettes and READMEs, text, plots and tables get this look by themselves. [Try it](/writing/markdown#what-a-command-prints)
+- New for R packages: an About section with the authors, citation, license, contributing guide and code of conduct, and links to the source code and to report a problem. [See what goes where](/get-started/r-packages#authors-citation-and-license)
 - New in npm: `docly --version` shows which version you have
 - Fixed: in a knitted vignette, a plot with a caption or alternative text was missing
 
