@@ -1,5 +1,6 @@
 import { DoclyCore } from "../dist/core.js";
 import { readGuides } from "./guides.js";
+import { isAllowedHost, isLocalHost } from "./hosts.js";
 /** An address on another site, or on this one in full. */
 export const isFullAddress = (spec) => typeof spec === "string" && /^https?:\/\//i.test(spec);
 /** Keeps values for a time, and no more than so many: each reader can have their own copy of a document. */
@@ -46,6 +47,7 @@ function credentials(req) {
 export class DocumentLoader {
     site;
     cache;
+    warned = false;
     constructor(site) {
         this.site = site;
         this.cache = new Cache(() => site.cacheSeconds);
@@ -86,6 +88,8 @@ export class DocumentLoader {
     fetchSpec(name, spec, req) {
         const full = isFullAddress(spec);
         const url = new URL(full ? spec : req.origin + (spec.startsWith("/") ? spec : "/" + spec));
+        if (!full)
+            this.checkHost(url);
         const reader = this.isOwn(url, req) ? credentials(req) : null;
         // The address is part of the key: the request's Host decides it, and anyone can send any Host.
         return this.cache.get(`spec:${JSON.stringify([name, url.href, reader])}`, async () => {
@@ -95,6 +99,20 @@ export class DocumentLoader {
                 throw new Error(`${res.status} ${res.statusText} from ${url.origin}${url.pathname}`);
             return DoclyCore.parseSpec(await res.text());
         });
+    }
+    /** A request can name any host, and the document would come from there. */
+    checkHost(url) {
+        const { allowedHosts, siteUrl } = this.site;
+        if (allowedHosts) {
+            if (isAllowedHost(url, allowedHosts) || (siteUrl && new URL(siteUrl).host === url.host))
+                return;
+            throw new Error(`the request was for ${url.host}, which isn't in allowedHosts`);
+        }
+        if (this.warned || isLocalHost(url))
+            return;
+        this.warned = true;
+        console.warn(`docly: a request can name any host, and Docly gets ${url.pathname} from there. Set allowedHosts to your own, ` +
+            `such as ["${url.host}"]. https://docly.damurka.com/configure/hosting/#allow-only-your-own-hosts`);
     }
     /**
      * Fetches a path of the site that was asked for. A request can name any host, so a redirect is followed on that host

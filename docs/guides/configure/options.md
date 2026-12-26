@@ -47,6 +47,7 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 |---|---|---|---|
 | `basePath` | `string` | `"/docs"` | Where the docs are served |
 | `siteUrl` | `string` | the request's | The [public address](hosting.md#set-the-public-address) |
+| `allowedHosts` | `string[]` | any | The [hosts a request may name](hosting.md#allow-only-your-own-hosts), when `spec` is a path |
 | `redirects` | `object` | — | [Old addresses](hosting.md#keep-old-addresses-working) and where they lead now |
 | `guidesRoute` | `string` | `"guides"` | Where the guides are, below the docs. `""` puts them at the root |
 | `apiReferenceUrl` | `string` | — | Where the API menu leads on a site of guides only |

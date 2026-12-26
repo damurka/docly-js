@@ -105,6 +105,12 @@ export interface DoclyOptions {
     };
     personalize?: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>);
     siteUrl?: string;
+    /**
+     * The hosts a request may name when `spec` is a path: Docly gets the document from no other. Give a port unless it's
+     * the usual one: `["docs.acme.dev", "*.preview.acme.dev", "localhost:3000"]`. `"*"` is any host. `siteUrl`'s is
+     * always allowed.
+     */
+    allowedHosts?: string[];
     /** Old addresses and where they lead now, below the docs: `{ "/setup": "/get-started/install" }`. */
     redirects?: Record<string, string>;
     /** Where guides are edited, with `{path}` for the file's path: `https://github.com/acme/docs/edit/main/guides/{path}`. */
@@ -187,6 +193,7 @@ export interface ResolvedOptions {
     } | null;
     personalize: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>) | null;
     siteUrl: string | null;
+    allowedHosts: string[] | null;
     redirects: Record<string, string> | null;
     editUrl: string | null;
     lastUpdated: boolean;

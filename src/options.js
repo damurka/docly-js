@@ -1,4 +1,5 @@
 import { DoclyCore } from "../dist/core.js";
+import { hostRule } from "./hosts.js";
 import { DocumentLoader, isFullAddress } from "./loader.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
@@ -46,6 +47,8 @@ export function resolveOptions(options = {}) {
     for (const [from, to] of Object.entries(o.redirects ?? {}))
         if (typeof to !== "string" || !to)
             throw new Error(`docly: redirects["${from}"] needs an address.`);
+    if (o.allowedHosts != null && !Array.isArray(o.allowedHosts))
+        throw new Error("docly: allowedHosts must be a list of hosts.");
     const locales = resolveLocales(o.locales, documents);
     const links = (list, name) => (list ?? []).map((l) => {
         if (!l || !l.text || !l.url)
@@ -101,6 +104,7 @@ export function resolveOptions(options = {}) {
         changelog: o.changelog ?? null,
         personalize: o.personalize ?? null,
         siteUrl: o.siteUrl ? String(o.siteUrl).replace(/\/+$/, "") : null,
+        allowedHosts: o.allowedHosts?.map(hostRule) ?? null,
         redirects: o.redirects ?? null,
         editUrl: o.editUrl ?? null,
         lastUpdated: !!o.lastUpdated,

@@ -1,5 +1,10 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.1 (26 December 2026)
+
+- New in npm: `allowedHosts`, for docs on a server with `spec` as a path. It stops a request with a false `Host` header from sending your server to another one. [How to set it](/configure/hosting#allow-only-your-own-hosts)
+- Without it, everything works as before, with a warning in the server's log
+
 ## 0.6.0 (26 December 2026)
 
 **Security fixes.** Update soon if your docs are on a server: most of these are about servers. For sites made with `docly build`, see the one about hidden files.

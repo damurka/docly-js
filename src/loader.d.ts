@@ -5,6 +5,7 @@ export declare const isFullAddress: (spec: unknown) => spec is string;
 export declare class DocumentLoader implements Loaders {
     private site;
     private cache;
+    private warned;
     constructor(site: ResolvedOptions);
     loadSpec(doc: ResolvedDocument, req: HandleRequest): Promise<object>;
     loadGuides(): Promise<GuideFile[] | null>;
@@ -15,6 +16,8 @@ export declare class DocumentLoader implements Loaders {
      */
     private callSpec;
     private fetchSpec;
+    /** A request can name any host, and the document would come from there. */
+    private checkHost;
     /**
      * Fetches a path of the site that was asked for. A request can name any host, so a redirect is followed on that host
      * only: another one could lead to a server that just this one can reach.

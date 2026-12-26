@@ -122,14 +122,44 @@ These are ready without any setup:
 | A full address on another site | That address, once for everyone | Never sent |
 | An object or a function | Your own code | Yours to read, in a function |
 
-:::tip Using a path?
-A request can name any host, and Docly asks that host for the document. So do one of these:
+A redirect from a path is followed on the same host only.
 
-- Let your web server or proxy accept only your own host names. In ASP.NET Core, set `AllowedHosts`.
-- In JavaScript, set `spec` to the full address, such as `https://docs.acme.dev/openapi.json`.
+### Allow only your own hosts
 
-A redirect to another host isn't followed.
+Do this if `spec` is a path and your docs are on a server. A request can name any host, and Docly asks that host for the document. A stranger could use this to reach a private server through yours.
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  spec: "/openapi.json",
+  allowedHosts: ["docs.acme.dev", "localhost:3000"],
+});
+```
+@tab ASP.NET Core
+This setting is part of ASP.NET Core:
+
+```json title="appsettings.json"
+{ "AllowedHosts": "docs.acme.dev;localhost" }
+```
+You don't need it for Docly if your document comes from `MapOpenApi()` in the same app.
 :::
+
+In JavaScript:
+
+| Write | To allow |
+|---|---|
+| `docs.acme.dev` | That host, on the usual port |
+| `localhost:3000` | That host and port |
+| `*.preview.acme.dev` | Every name below `preview.acme.dev` |
+| `*` | Any host. Only if your proxy checks them already |
+
+- **Other hosts** get a page that says the document couldn't load. Your server's log names the host.
+- **Behind a proxy**, use the host your app sees. That can be the proxy's name for it, such as `app:3000`.
+- **The host of `siteUrl`** is always allowed, once you set `allowedHosts`.
+- **Without `allowedHosts`**, any host works, and the log has a warning.
+
+You don't need this if `spec` is a full address, an object or a function.
 
 ## Outside services
 
