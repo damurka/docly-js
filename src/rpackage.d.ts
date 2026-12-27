@@ -23,6 +23,8 @@ export interface RPackageSite {
     redirects: Record<string, string>;
     /** The page of each function, to link the names in R code (the `codeLinks` option). */
     codeLinks: Record<string, string>;
+    /** The file each page is written in, relative to the package. Lists and overviews have none. */
+    writtenIn: Record<string, string>;
     warnings: string[];
     /** A page of your own, with `fn()` in its text linked to its help page. */
     linked(page: GuideFile): GuideFile;

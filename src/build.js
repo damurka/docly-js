@@ -15,13 +15,20 @@ function elsewhere(opts) {
     const known = given.map((url) => new RegExp(`^${url.replace(/[?#].*$/, "").replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace("{locale}", "[^/]+")}$`));
     return (path) => (!!api && (path === api || path.startsWith(api + "/"))) || known.some((k) => k.test(path));
 }
-/** When each guide last changed, by its path: the date of its last commit. */
+const said = new Set();
+/** A package and its guides folder have the same history, and so the same warning. */
+function warnOnce(text) {
+    if (!said.has(text))
+        console.warn(text);
+    said.add(text);
+}
+/** When each file in a folder last changed, by its path: the date of its last commit. */
 function gitDates(folder) {
     const git = (...a) => execFileSync("git", ["-c", "core.quotepath=off", "-C", folder, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
     const dates = new Map();
     try {
         if (git("rev-parse", "--is-shallow-repository").trim() === "true") {
-            console.warn("docly: lastUpdated needs the whole Git history, and this copy has only part of it. In GitHub Actions, set fetch-depth: 0 for actions/checkout.");
+            warnOnce("docly: lastUpdated needs the whole Git history, and this copy has only part of it. In GitHub Actions, set fetch-depth: 0 for actions/checkout.");
             return dates;
         }
         let date = "";
@@ -32,9 +39,23 @@ function gitDates(folder) {
                 dates.set(line, date);
     }
     catch {
-        console.warn(`docly: lastUpdated needs Git, and ${folder} isn't in a Git repository.`);
+        warnOnce(`docly: lastUpdated needs Git, and ${folder} isn't in a Git repository.`);
     }
     return dates;
+}
+/** The guides with the day each last changed. A date in a guide's settings wins, and is read later. */
+function withDates(guides, site) {
+    const { rDir, rPackage } = site;
+    const folder = guidesFolder(site);
+    const own = folder ? gitDates(folder) : new Map();
+    // Docly for R works on a copy, which has no history, so it says where the package itself is.
+    const inPackage = rDir ? gitDates(process.env.DOCLY_SOURCE_PACKAGE || rDir) : own;
+    return guides.map((g) => {
+        if (g.updated)
+            return g;
+        const updated = g.generated ? inPackage.get(rPackage?.writtenIn[g.path] ?? "") : own.get(g.path);
+        return updated ? { ...g, updated } : g;
+    });
 }
 export async function build(args) {
     const site = await readSite(args);
@@ -107,11 +128,8 @@ export async function build(args) {
         loaded.push({ name: doc.name, spec, specUrl });
     }
     let guides = await readAllGuides(site);
-    const folder = guidesFolder(site);
-    if (opts.lastUpdated && guides && folder) {
-        const dates = gitDates(folder);
-        guides = guides.map((g) => (g.updated || g.generated ? g : { ...g, updated: dates.get(g.path) }));
-    }
+    if (opts.lastUpdated && guides)
+        guides = withDates(guides, site);
     const changelog = readChangelog(site);
     const specs = loaded.length > 1 && loaded.every((d) => d.spec)
         ? loaded.map((d) => ({ name: d.name, spec: d.spec }))

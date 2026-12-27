@@ -202,6 +202,20 @@ author: Ann Lee
 date: 2026-12-18
 ```
 
+## When each page changed
+
+Show "Last updated" at the end of each page, and tell search engines the same in `sitemap.xml`:
+
+```yaml title="_docly.yml"
+lastUpdated: true
+```
+
+The date is that of the last commit to the page's file: the `.Rd` file, the vignette or `README.md`. Lists, such as the first page of the reference, have none.
+
+:::note In GitHub Actions
+Set `fetch-depth: 0` for `actions/checkout`, so that the whole history is there.
+:::
+
 ## Change how it looks
 
 The [showcase](https://docly-r.damurka.com/showcase/) has four R packages with a look of their own, and the CSS for each.

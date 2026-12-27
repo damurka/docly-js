@@ -408,9 +408,16 @@ export async function readRPackage(dir, options = {}) {
     let logo = null;
     for (const f of ["logo.svg", "man/figures/logo.svg", "logo.png", "man/figures/logo.png"])
         logo ??= await image(f);
+    // A help page is as old as its .Rd file: the code it documents can change without it.
+    const writtenIn = Object.fromEntries([
+        ["index.md", readmeFile?.[0]],
+        ...articles.map((a) => [a.path, a.file]),
+        ...groups.flatMap((g) => g.topics.map((t) => [t.path, t.file])),
+        ...about.pages.map((p) => [p.path, p.file]),
+    ].filter(([at, file]) => at && file));
     const linked = (own) => {
         const head = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/.exec(own.source)?.[0] ?? "";
         return { ...own, source: head + outsideCode(own.source.slice(head.length), (text) => linkCalls(text, name, linker(own.path))) };
     };
-    return { linked, name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, redirects, codeLinks, files: [...files].map(([to, from]) => ({ from, to })), warnings };
+    return { linked, writtenIn, name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, redirects, codeLinks, files: [...files].map(([to, from]) => ({ from, to })), warnings };
 }

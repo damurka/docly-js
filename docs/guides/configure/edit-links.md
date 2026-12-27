@@ -52,3 +52,5 @@ updated: 2026-12-18
 :::
 
 A date in the settings always wins. It also goes in `sitemap.xml`, on a site in one language.
+
+Making a site for an R package? [Its pages get dates too](../get-started/r-packages.md#when-each-page-changed).

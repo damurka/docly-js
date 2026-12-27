@@ -1,5 +1,9 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.8 (27 December 2026)
+
+- New for R packages: [`lastUpdated`](/get-started/r-packages#when-each-page-changed) also dates the help pages, the vignettes and the README, in the pages and in `sitemap.xml`
+
 ## 0.6.7 (27 December 2026)
 
 - New for R packages: each help page and vignette links to its source file. [Turn it off](/get-started/r-packages#turn-off-the-source-links) with `sourceLinks: false`
