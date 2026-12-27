@@ -222,7 +222,8 @@ export async function readRPackage(dir, options = {}) {
     for (const g of articleGroups)
         for (const a of g.list)
             a.path = unique(grouped && slug(g.title) ? `articles/${slug(g.title)}` : "articles", stem(a));
-    const about = await aboutPages(info, read, warn);
+    // Only CRAN's own copy of DESCRIPTION says that it is there. Docly for R looks, and sets this.
+    const about = await aboutPages(process.env.DOCLY_ON_CRAN === "true" ? { ...info, Repository: "CRAN" } : info, read, warn);
     /* ---- Links between them ---- */
     const byAlias = new Map();
     for (const g of groups)

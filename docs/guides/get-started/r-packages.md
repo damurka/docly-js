@@ -110,7 +110,7 @@ Docly makes an **About** section from files you already have:
 
 The last four can also be in the `.github` folder. A page you have no file for is left out, and email addresses aren't shown.
 
-The footer of each page also names the authors and the license, and links to the citation. To change that line, set `footerText` in `_docly.yml`. To remove it, use `footerText: false`.
+The footer of each page also names the authors and the license, and links to the citation and the code of conduct. To change that line, set `footerText` in `_docly.yml`. To remove it, use `footerText: false`.
 
 ## Links
 

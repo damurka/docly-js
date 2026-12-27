@@ -1,5 +1,10 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.4
+
+- New for R packages: "View on CRAN" on the About page, when the package is there. Docly for R looks it up
+- New for R packages: the line at the bottom of each page links to the code of conduct
+
 ## 0.6.3 (27 December 2026)
 
 - New: `versionLabel` puts text, such as a version, beside your site's name. R packages get theirs from `DESCRIPTION`, and development versions are amber. [How to use it](/configure/header#a-version-beside-the-name)

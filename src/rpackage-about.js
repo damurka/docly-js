@@ -127,7 +127,7 @@ function ownCitation(info, all, url, today) {
         ].filter(([, v]) => v),
     };
 }
-/** One line for every page: who wrote the package, under which licence, and how to cite it. */
+/** One line for every page: who wrote the package, under which licence, how to cite it, and its code of conduct. */
 function footer(info, all, pages) {
     const to = (label, page) => (pages.some((p) => p.path === page) ? `[${label}](${page})` : label);
     const writers = all.filter((p) => p.roles.includes("aut"));
@@ -139,7 +139,8 @@ function footer(info, all, pages) {
     const own = pages.some((p) => p.path === "about/license.md");
     // Its own page rather than R's copy of the licence, which that page links to.
     const licensed = !name ? own && to("License", "about/license.md") : `${own ? to(name.replace(/\[([^\]]*)\]\(<[^>]*>\)/g, "$1"), "about/license.md") : name} license`;
-    return [by && `By ${to(by, "about/authors.md")}`, licensed, pages.some((p) => p.path === "about/citation.md") && to("Cite this package", "about/citation.md")].filter(Boolean).join(" · ");
+    const page = (label, path) => pages.some((p) => p.path === path) && to(label, path);
+    return [by && `By ${to(by, "about/authors.md")}`, licensed, page("Cite this package", "about/citation.md"), page("Code of conduct", "about/code-of-conduct.md")].filter(Boolean).join(" · ");
 }
 /** The pages, and the links to the package's other places. */
 export async function aboutPages(info, read, warn, today = new Date().toISOString().slice(0, 10)) {
@@ -197,7 +198,7 @@ export async function aboutPages(info, read, warn, today = new Date().toISOStrin
         ["Version", text(info.Version ?? "")], ["License", licenseName(info.License ?? "")], ["Needs", needs ? `R ${needs} or later` : ""], ["Maintainer", maintainer ? text(fullName(maintainer)) : ""],
     ].filter(([, v]) => v);
     const places = [
-        links.repository && link("Source code", links.repository), links.bugs && link("Report a problem", links.bugs), links.cran && link("On CRAN", links.cran),
+        links.repository && link("Source code", links.repository), links.bugs && link("Report a problem", links.bugs), links.cran && link("View on CRAN", links.cran),
     ].filter(Boolean);
     const line = footer(info, all, pages);
     if (!facts.length && !places.length && !pages.length)
