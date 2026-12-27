@@ -1,6 +1,6 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## 0.6.5
+## 0.6.5 (27 December 2026)
 
 - New for R packages: a CRAN icon beside the GitHub one, when the package is on CRAN
 - New icon: `cran`
