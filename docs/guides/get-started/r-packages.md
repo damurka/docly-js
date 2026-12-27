@@ -11,8 +11,10 @@ Build your package's website from R, with the [docly package](https://docly-r.da
 ### Install it
 
 ```r
-# install.packages("pak")
-pak::pak("damurka/docly-r")
+install.packages("docly", repos = c(
+  "https://damurka.r-universe.dev",
+  "https://cloud.r-project.org"
+))
 
 # The program that makes the sites. You do this once.
 docly::install_docly()

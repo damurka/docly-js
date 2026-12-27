@@ -55,7 +55,10 @@ app.Run();
 ```
 @tab R package
 ```r
-pak::pak("damurka/docly-r")
+install.packages("docly", repos = c(
+  "https://damurka.r-universe.dev",
+  "https://cloud.r-project.org"
+))
 docly::install_docly()
 
 docly::build_site()

@@ -20,7 +20,10 @@ dotnet list package
 ```
 @tab R
 ```r
-pak::pak("damurka/docly-r")
+install.packages("docly", repos = c(
+  "https://damurka.r-universe.dev",
+  "https://cloud.r-project.org"
+))
 docly::install_docly(force = TRUE)
 docly::docly_version()
 ```
