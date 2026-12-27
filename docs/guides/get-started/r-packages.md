@@ -201,5 +201,5 @@ Follow [Publish your site](https://docly-r.damurka.com/articles/publish/) for a 
 
 ## Not included
 
-- Results of the examples in help pages
+- Interactive tables and maps. They become still pictures
 - Help text that is computed with `\Sexpr`

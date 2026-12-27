@@ -46,6 +46,7 @@ In these pages, samples called `docly.config.json` go in your config file. New t
 :::cards
 - [Themes](themes.md): Colours, logo and your own CSS.
 - [Header and links](header.md): Buttons, menus and sign-in links.
+- [What readers can do](readers.md): Shortcuts, and what you can turn off.
 :::
 
 ## Learn from your readers

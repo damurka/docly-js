@@ -2,7 +2,7 @@
 title: License and support
 description: The terms for using Docly, and where to get help.
 icon: shield
-order: 9
+order: 10
 ---
 
 Docly is free. It's [made by David Kariuki](about.md#who-makes-it), and licensed under the Elastic License 2.0.

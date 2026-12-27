@@ -77,4 +77,6 @@ Run `npx docly dev` with the same options. The page [reloads each time you save]
 - [Write guides](../writing/index.md): Add Markdown pages.
 - [Document an API](../api/index.md): See what Docly builds from OpenAPI.
 - [Configure Docly](../configure/index.md): Change colours, links and languages.
+- [Page templates](../writing/templates.md): Pages to copy and fill in.
+- [Update Docly](updating.md): Get the newest version.
 :::

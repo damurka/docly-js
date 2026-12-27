@@ -2,7 +2,7 @@
 title: Troubleshooting
 description: What to check when something doesn't look right.
 icon: help
-order: 8
+order: 9
 ---
 
 Find what you see, then try the fix.
@@ -10,6 +10,8 @@ Find what you see, then try the fix.
 :::tip Start with the build
 `docly build` prints a note for most mistakes, such as a missing file or a link that leads nowhere. Add `--strict` to stop when a link is wrong.
 :::
+
+A setting or block from this site does nothing? You may have an older version. [Update Docly](updating.md).
 
 ## The command doesn't run
 
@@ -31,6 +33,12 @@ npx serve dist
 
 ```bash
 npx docly build --config docs/docly.config.json --base /my-repo
+```
+
+**You use Git Bash on Windows.** It changes `/my-repo` into `C:/Program Files/Git/my-repo`. Leave out the first `/`, or use PowerShell:
+
+```bash
+npx docly build --config docs/docly.config.json --base my-repo
 ```
 
 ## The API reference is empty

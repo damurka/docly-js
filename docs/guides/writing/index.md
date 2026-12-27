@@ -136,6 +136,7 @@ Use the [glossary](components.md#glossary) instead.
 ## Next
 
 :::cards
+- [Page templates](templates.md): Pages to copy and fill in.
 - [Markdown features](markdown.md): Callouts, steps, tabs, cards and diagrams.
 - [More page features](components.md): Glossary, walkthroughs and banners.
 - [Icons](icons.md): Every icon you can use.
