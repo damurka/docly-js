@@ -1,5 +1,9 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.5
+
+- Fixed for R packages: the license page of a CC BY package showed parts of the text as code. It now has headings and lists
+
 ## 0.6.4 (27 December 2026)
 
 - New for R packages: "View on CRAN" on the About page, when the package is there. Docly for R looks it up

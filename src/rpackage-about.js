@@ -1,6 +1,7 @@
 // What a package says about itself, as the "About" pages: its authors, how to cite it, its licence, and the guides to
 // contributing and getting help that many keep beside the README.
 import { RCode, readPeople } from "./rpackage-code.js";
+import { isPlainLicense, licenseToMarkdown } from "./rpackage-license.js";
 const ROLES = {
     aut: "Author", com: "Compiler", cph: "Copyright holder", cre: "Maintainer", ctb: "Contributor", ctr: "Contractor",
     dtc: "Data contributor", fnd: "Funder", rev: "Reviewer", ths: "Thesis advisor", trl: "Translator",
@@ -58,6 +59,8 @@ async function license(info, read) {
     const lead = licenseName(info.License ?? "");
     const intro = lead ? `${text(info.Package)} is under the ${lead} license.\n\n` : "";
     const full = await firstOf(read, ["LICENSE.md", "LICENCE.md"]);
+    if (full && isPlainLicense(full[1]))
+        return { ...page, body: intro + licenseToMarkdown(full[1], text), file: full[0] };
     if (full)
         return { ...page, body: `${intro}${splitHeading(full[1]).rest}`, file: full[0] };
     const plain = await firstOf(read, ["LICENSE", "LICENCE"]);
@@ -67,7 +70,7 @@ async function license(info, read) {
     const [year, holder] = [/^YEAR:\s*(.+)$/m, /^COPYRIGHT HOLDER:\s*(.+)$/m].map((p) => p.exec(plain[1])?.[1].trim());
     if (year && holder && /\bMIT\b/.test(info.License ?? ""))
         return { ...page, body: intro + MIT(year, holder) };
-    return { ...page, body: intro + fenced(plain[1]) };
+    return { ...page, body: intro + (isPlainLicense(plain[1]) ? licenseToMarkdown(plain[1], text) : fenced(plain[1])) };
 }
 function authors(all, extra) {
     if (!all.length && !extra)
