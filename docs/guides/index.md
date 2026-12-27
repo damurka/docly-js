@@ -167,5 +167,5 @@ paths:
 :::
 
 :::tip
-This site is built with Docly. [See every block you can use](writing/markdown.md).
+This site is built with Docly. [See every block you can use](writing/markdown.md), or [other sites made with it](get-started/showcase.md).
 :::
