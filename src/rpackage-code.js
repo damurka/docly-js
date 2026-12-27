@@ -333,3 +333,22 @@ export class RCode {
         return null;
     }
 }
+/** What the \Sexpr code of a help page gives: from R when it ran, as "%% docly: <code>" and the Rd it gave, else worked
+ * out when it's simple enough. */
+export function evaluator(info, results, onUnknown) {
+    const same = (code) => code.replace(/[\s\\]+/g, "");
+    const given = new Map(results.split(/^%% docly: /m).slice(1)
+        .map((part) => { const end = part.indexOf("\n"); return [same(part.slice(0, end)), part.slice(end + 1).replace(/\n$/, "")]; }));
+    return (code, options) => {
+        const known = given.get(same(code));
+        if (known !== undefined)
+            return { text: known, isRd: true };
+        if (/results\s*=\s*"?hide/.test(options))
+            return { text: "", isRd: false };
+        const items = new RCode(info, new Date().toISOString().slice(0, 10)).run(code)?.items ?? [];
+        if (items.length && items.every((i) => typeof i === "string"))
+            return { text: items.join("\n"), isRd: /results\s*=\s*"?rd/.test(options) };
+        onUnknown();
+        return null;
+    };
+}

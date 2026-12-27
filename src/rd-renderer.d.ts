@@ -1,7 +1,8 @@
 /** Parts of a parsed R help page as Markdown. */
 import type { Macro, RdNode } from "./rd-parser.js";
-/** Turns a link to a topic into a URL; null leaves it as text. `pkg` is null for a link inside the package. */
-export type RdLinker = (topic: string, pkg: string | null) => string | null;
+/** Turns a link to a topic into a URL; null leaves it as text. `pkg` is null for a link inside the package, and `isFile`
+ * says that the topic is the name of its page's file. */
+export type RdLinker = (topic: string, pkg: string | null, isFile?: boolean) => string | null;
 export interface RdRenderOptions {
     link?: RdLinker;
     /** The URL for a file in man/figures; null shows its alt text. */

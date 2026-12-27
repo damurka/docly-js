@@ -1,13 +1,20 @@
 /* An R package's folder as a documentation site: the README is the home page, vignettes are articles, man/*.Rd the
  * function reference (grouped by _docly.yml, or _pkgdown.yml) and NEWS.md the changelog.
  *
- * R never runs, so vignettes show their code without its output, unless a knitted .md sits next to the .Rmd or .Rd. */
+ * R never runs, so vignettes show their code without its output, unless a knitted .md sits next to the .Rmd or .Rd.
+ * What the \Sexpr code of a help page gives is read from a .sexpr file beside it, and simple code is worked out here. */
 import { DoclyCore } from "../dist/core.js";
-import { parseRd, renderRd } from "./rd.js";
+import { NOT_RUN, parseRd, renderRd } from "./rd.js";
 import { aboutPages } from "./rpackage-about.js";
+import { cite, readBibtex } from "./rpackage-cite.js";
+import { evaluator } from "./rpackage-code.js";
 import { pick, sections } from "./rpackage-groups.js";
-import { linkCalls, markOutput, outsideCode, texMaths, underTitle } from "./rpackage-output.js";
+import { helpPage, linkMentions, packageHelp, releaseDates, sourceLinker } from "./rpackage-links.js";
+import { linkCalls, markOutput, outsideCode, underTitle } from "./rpackage-output.js";
 import { htmlTables } from "./rpackage-table.js";
+import { tabsets } from "./rpackage-tabs.js";
+import { htmlToMarkdown, vignetteToMarkdown } from "./rpackage-vignette.js";
+export { vignetteToMarkdown };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
 // JSON strings are valid YAML, so any title is safe in front matter.
@@ -28,63 +35,6 @@ export function parseDescription(text) {
     for (const k of Object.keys(out))
         out[k] = collapse(out[k]);
     return out;
-}
-// The HTML that READMEs and vignettes commonly hold, as Markdown (guides show raw HTML as text). Inline code is kept.
-function htmlToMarkdown(text) {
-    const attr = (tag, name) => {
-        const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
-        return m ? m[1] ?? m[2] : "";
-    };
-    return text.replace(/<!--[\s\S]*?-->/g, "").split(/(`+[^`]*`+)/).map((part, k) => (k % 2 ? part : part
-        .replace(/<img\b[^>]*>/gi, (tag) => (attr(tag, "src") ? `![${attr(tag, "alt")}](<${attr(tag, "src")}>)` : ""))
-        .replace(/<a\b[^>]*>([^<]*)<\/a>/gi, (tag, label) => (label.trim() && attr(tag, "href") ? `[${label.trim()}](<${attr(tag, "href")}>)` : label))
-        .replace(/<br\s*\/?>/gi, "  \n")
-        // Not "<figure/plot-1.png>", the address of a plot that knitr saved.
-        .replace(/<\/?(?:a|p|div|span|center|details|summary|picture|source|section|figure|figcaption|sup|sub|small)(?:\s[^>]*)?\/?>/gi, ""))).join("");
-}
-/** A vignette's source as Markdown: hidden chunks go, the others become plain code blocks. */
-export function vignetteToMarkdown(source) {
-    const off = (v) => /^(false|f)$/i.test(v.trim());
-    let hideAll = false;
-    let chunks = 0;
-    const out = [];
-    const lines = source.replace(/\r\n?/g, "\n").split("\n");
-    for (let i = 0; i < lines.length; i++) {
-        const m = /^(\s*)(`{3,}|~{3,})\s*\{\s*([\w+-]+)\s*(.*?)\}\s*$/.exec(lines[i]);
-        if (!m) {
-            out.push(lines[i]);
-            continue;
-        }
-        const code = [];
-        i++;
-        while (i < lines.length && lines[i].trim() !== m[2])
-            code.push(lines[i++]);
-        const options = {};
-        for (const o of m[4].matchAll(/([\w.-]+)\s*=\s*([^,]+)/g))
-            options[o[1]] = o[2];
-        while (code.length && /^\s*#\|/.test(code[0])) {
-            const o = /^\s*#\|\s*([\w.-]+)\s*:\s*(.*)$/.exec(code.shift());
-            if (o)
-                options[o[1]] = o[2];
-        }
-        const lang = m[3].toLowerCase();
-        if (lang === "r" && /opts_chunk\$set\([^)]*\becho\s*=\s*F/.test(code.join("\n")))
-            hideAll = true;
-        if (off(options.include ?? "") || (options.echo === undefined ? hideAll && lang === "r" : off(options.echo)))
-            continue;
-        if (!code.some((l) => l.trim()))
-            continue;
-        if (lang === "r" && !off(options.eval ?? ""))
-            chunks++;
-        out.push(`${m[1]}${m[2]}${lang}`, ...code, m[1] + m[2]);
-    }
-    const body = outsideCode(out.join("\n"), (text) => text
-        // Quarto and Pandoc blocks: callouts have a Docly equivalent, other fenced divs only group content.
-        .replace(/^:{3,}\s*\{[^}]*\.callout-(note|tip|warning|important|caution)[^}]*\}\s*$/gm, (_, k) => `:::${k === "important" ? "warning" : k === "caution" ? "danger" : k}`)
-        .replace(/^:{4,}\s*$/gm, ":::")
-        .replace(/`r\s+([^`]+)`/g, "`$1`")
-        .split(/(`+[^`]*`+)/).map((part, k) => (k % 2 ? part : texMaths(part))).join(""));
-    return { body, chunks };
 }
 /** Reads a package's source folder (the one with DESCRIPTION). */
 export async function readRPackage(dir, options = {}) {
@@ -152,9 +102,16 @@ export async function readRPackage(dir, options = {}) {
     };
     const topics = [];
     for (const f of (await list("man")).filter((x) => /^man\/(?:unix\/)?[^/]+\.rd$/i.test(x))) {
-        const topic = parseRd((await read(f)) ?? "");
+        const text = (await read(f)) ?? "";
+        const topic = parseRd(text, evaluator(info, (await read(f.replace(/\.\w+$/, ".sexpr"))) ?? "", () => warn(`${f} has R code (\\Sexpr) that Docly couldn't work out, so what it gives isn't shown.`)));
+        // roxygen2 names the files that the page is written in.
+        const from = /^% Please edit documentation in (.+(?:\n%  +.+)*)/m.exec(text)?.[1].split(/[\n%,\s]+/).filter(Boolean) ?? [];
+        let source = f;
+        for (const file of from.reverse())
+            if ((await read(file)) !== null)
+                source = file;
         if (topic.name)
-            topics.push({ ...topic, file: f });
+            topics.push({ ...topic, file: f, source });
         else
             warn(`${f} has no \\name, so it was left out.`);
     }
@@ -191,14 +148,30 @@ export async function readRPackage(dir, options = {}) {
     for (const f of sources) {
         const knitted = /\.md$/i.test(f) ? null : await read(f.replace(/\.\w+$/, ".md"));
         const { data } = DoclyCore.T.frontMatter((await read(f)) ?? "");
-        const text = DoclyCore.T.frontMatter(knitted ?? (await read(f)) ?? "").body;
-        const { body, chunks } = vignetteToMarkdown(text);
+        const whole = DoclyCore.T.frontMatter(knitted ?? (await read(f)) ?? "");
+        const { body: converted, chunks } = vignetteToMarkdown(whole.body);
+        let body = tabsets(converted);
+        const books = [data.bibliography ?? []].flat().filter((b) => typeof b === "string");
+        const library = new Map();
+        for (const book of books) {
+            const text = /\.bib$/i.test(book) ? await read(path.posix.join(path.posix.dirname(f), book)) : null;
+            if (text === null)
+                warn(`${f}: the bibliography ${book} ${/\.bib$/i.test(book) ? "wasn't found" : "isn't a .bib file"}, so its citations stay as they are.`);
+            else
+                for (const [k, c] of readBibtex(text))
+                    library.set(k, c);
+        }
+        if (library.size)
+            body = cite(body, library, (k) => warn(`${f} cites @${k}, which isn't in its bibliography.`));
         if (chunks)
             unrun++;
         const key = f.replace(/^vignettes\//, "").replace(/\.\w+$/, "");
         const plain = (v) => (typeof v === "string" ? collapse(v.replace(/`r\s+[^`]*`/g, "")) : "");
         const heading = plain(data.title);
-        articles.push({ file: f, key, path: "", body: heading ? underTitle(body, heading) : body, title: heading || key.split("/").pop(), description: plain(data.description) });
+        // An author is a name, or has one: { name: "Ann Lee", affiliation: "…" }. A date may be R code, which knitr has run.
+        const names = [whole.data.author ?? data.author ?? []].flat().map((a) => plain(typeof a === "object" && a ? a.name : a)).filter(Boolean);
+        const date = plain(String(whole.data.date ?? data.date ?? ""));
+        articles.push({ file: f, key, path: "", body: heading ? underTitle(body, heading) : body, title: heading || key.split("/").pop(), description: plain(data.description), author: names.join(", "), date });
     }
     if (unrun)
         warn(`${unrun} vignette${unrun === 1 ? " has" : "s have"} code whose output isn't shown, because Docly doesn't run R. Knit to a .md next to the source to include it.`);
@@ -242,9 +215,9 @@ export async function readRPackage(dir, options = {}) {
         const r = path.posix.relative(path.posix.dirname(from), to);
         return r.startsWith(".") ? r : `./${r}`;
     };
-    const linker = (from) => (topic, pkg) => {
+    const linker = (from) => (topic, pkg, isFile) => {
         if (pkg && pkg !== name)
-            return `https://rdrr.io/${BASE_PACKAGES.has(pkg) ? `r/${pkg}` : `cran/${pkg}/man`}/${encodeURIComponent(topic)}.html`;
+            return helpPage(pkg, topic, isFile);
         const to = byAlias.get(topic) ?? byAlias.get(topic.replace(/\(\)$/, ""));
         return to && to !== from ? relative(from, to) : null;
     };
@@ -267,6 +240,19 @@ export async function readRPackage(dir, options = {}) {
     const figures = new Map();
     for (const f of (await list("man/figures")).filter((x) => /\.(png|jpe?g|gif|svg|webp)$/i.test(x)))
         figures.set(f.slice("man/figures/".length), f);
+    // Where the package's files are. Docly for R works on a copy, so it says which folder of the repository that was.
+    let folder = process.env.DOCLY_SOURCE_FOLDER ?? "";
+    if (!folder)
+        for (let at = root;; at = path.dirname(at)) {
+            if (await fs.stat(path.join(at, ".git")).then(() => true, () => false)) {
+                folder = path.relative(at, root).replaceAll(path.sep, "/");
+                break;
+            }
+            if (at === path.dirname(at))
+                break;
+        }
+    const sourceAt = sourceLinker(about.links, options.sourceLinks, folder);
+    const made = (file) => { const url = sourceAt(file); return { source: url && file, source_url: url }; };
     // The package's own website: links to its pages point at this site instead.
     const sites = [config.url, ...(info.URL ?? "").split(/[\s,]+/)].filter((u) => typeof u === "string" && /^https?:/.test(u) && !/github\.com|gitlab\.com|cran\.r-project/i.test(u))
         .map((u) => u.replace(/\/+$/, ""));
@@ -333,7 +319,7 @@ export async function readRPackage(dir, options = {}) {
                     source: front({ title: g.title, group: g.title, sidebar_label: "Overview", order: ++order }) + [g.desc, g.list.map((a) => `- [${a.title.replace(/[[\]]/g, "\\$&")}](./${a.path.split("/").pop()})`).join("\n")].filter(Boolean).join("\n\n") + "\n",
                 });
             for (const a of g.list)
-                guides.push({ path: a.path, source: front({ title: a.title, description: a.description, order: ++order }) + (await page(a.body, a.file, a.path)).trim() + "\n" });
+                guides.push({ path: a.path, source: front({ title: a.title, description: a.description, order: ++order, author: a.author, date: a.date, ...made(a.file) }) + (await page(a.body, a.file, a.path)).trim() + "\n" });
         }
     }
     if (groups.length) {
@@ -356,14 +342,14 @@ export async function readRPackage(dir, options = {}) {
                 for (const [k, rel] of figures)
                     used.set(k, `${base}/${rel.split("/").map(encodeURIComponent).join("/")}`);
                 // Like a vignette, a help page can have its examples and what they gave in an .md beside it.
-                const run = await read(t.file.replace(/\.\w+$/, ".md"));
+                const run = (await read(t.file.replace(/\.\w+$/, ".md")))?.replace(/^<!-- docly: not run -->\n+(`{3,})[ \t]*r\b.*$/gm, `$1${NOT_RUN}`) ?? null;
                 const body = renderRd(t, {
                     examples: run === null ? undefined : (await page(run, t.file, t.path)).trim(),
                     link: linker(t.path),
                     figure: (f) => { const url = used.get(f); if (url)
                         files.set(figures.get(f), path.join(root, figures.get(f))); return url ?? null; },
                 });
-                guides.push({ path: t.path, source: front({ title: t.title, sidebar_label: label(t), order: ++order }) + body });
+                guides.push({ path: t.path, source: front({ title: t.title, sidebar_label: label(t), order: ++order, ...made(t.source) }) + body });
             }
         }
     }
@@ -376,9 +362,48 @@ export async function readRPackage(dir, options = {}) {
     const news = await read("NEWS.md");
     // The changelog isn't a guide, so its links to pages are paths rather than files.
     const pages = [base, guidesRoute].filter(Boolean).join("/");
-    const changelog = news === null ? null : outsideCode(await page(DoclyCore.T.frontMatter(news).body, "NEWS.md", "index.md"), (t) => t
+    const released = process.env.DOCLY_CRAN_RELEASES ?? "";
+    const changelog = news === null ? null : outsideCode(await page(DoclyCore.T.frontMatter(news).body, "NEWS.md", "index.md"), (t) => releaseDates(linkMentions(t, about.links), released)
         .replace(/^(#{1,5})(?=\s)/gm, "#$1")
         .replace(/(\]\(<?)\.\/([\w./-]+?)(?:(\/|^)index)?\.md(?=[>#)])/g, (_, head, to) => `${head}${pages}/${to}`));
+    /* ---- For the rest of the site: where functions are documented, and the addresses pkgdown gave the pages ---- */
+    const route = (p) => [guidesRoute, p.replace(/(^|\/)index\.md$|\.md$/, "")].filter(Boolean).join("/");
+    const codeLinks = { ...packageHelp(name), ...Object.fromEntries([...byAlias].filter(([n]) => /^[\w.]+$/.test(n)).map(([n, p]) => [n, route(p)])) };
+    const redirects = {};
+    const moved = (from, to) => { if (/^[\w./-]+$/.test(from))
+        redirects[`/${from}.html`] ??= `/${route(to)}`; };
+    for (const g of groups)
+        for (const t of g.topics)
+            moved(`reference/${t.file.split("/").pop().replace(/\.\w+$/, "")}`, t.path);
+    for (const [n, p] of byAlias)
+        moved(`reference/${n}`, p);
+    // Pages that pkgdown makes and this site leaves out, such as the one about the package.
+    if (groups.length)
+        for (const t of topics)
+            for (const n of [t.file.replace(/^.*\/|\.\w+$/g, ""), ...named(t)])
+                moved(`reference/${n}`, "reference/index.md");
+    for (const a of articles)
+        if (a.path)
+            moved(`articles/${a.key}`, a.path);
+    for (const [n, p] of byArticle)
+        moved(`articles/${n}`, p); // before it was in a folder
+    if (guidesRoute && groups.length)
+        moved("reference/index", "reference/index.md");
+    if (guidesRoute && byArticle.size)
+        moved("articles/index", "articles/index.md");
+    if (news !== null)
+        redirects["/news/index.html"] = "/changelog";
+    for (const p of about.pages) {
+        const file = p.file?.split("/").pop().replace(/\.\w+$/, "");
+        if (p.path === "about/authors.md")
+            moved("authors", p.path);
+        else if (p.path === "about/license.md") {
+            moved("LICENSE", p.path);
+            moved("LICENSE-text", p.path);
+        }
+        else if (file)
+            moved(file, p.path);
+    }
     // Where pkgdown looks for a logo.
     let logo = null;
     for (const f of ["logo.svg", "man/figures/logo.svg", "logo.png", "man/figures/logo.png"])
@@ -387,6 +412,5 @@ export async function readRPackage(dir, options = {}) {
         const head = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/.exec(own.source)?.[0] ?? "";
         return { ...own, source: head + outsideCode(own.source.slice(head.length), (text) => linkCalls(text, name, linker(own.path))) };
     };
-    return { linked, name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, files: [...files].map(([to, from]) => ({ from, to })), warnings };
+    return { linked, name, title: info.Title ?? "", version: info.Version ?? "", logo, guides, changelog, links: about.links, footer: about.footer, redirects, codeLinks, files: [...files].map(([to, from]) => ({ from, to })), warnings };
 }
-const BASE_PACKAGES = new Set(["base", "compiler", "datasets", "graphics", "grDevices", "grid", "methods", "parallel", "splines", "stats", "stats4", "tcltk", "tools", "utils"]);

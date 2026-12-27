@@ -59,6 +59,13 @@ export function specFile(dir, spec) {
     const inFolder = resolve(dir, spec.replace(/^\//, ""));
     return !existsSync(inFolder) && existsSync(spec) && isAbsolute(spec) ? spec : inFolder;
 }
+function sourceLinks(value) {
+    if (value === undefined || value === null || typeof value === "boolean")
+        return value ?? undefined;
+    if (typeof value === "string" && /^https?:\/\//i.test(value))
+        return value;
+    return fail('sourceLinks is true, false, or the address of the package\'s files, such as "https://github.com/acme/tools/blob/main/r/".');
+}
 /** The options of the command line and the config file together. */
 export async function readSite(args) {
     let config = {};
@@ -95,6 +102,7 @@ export async function readSite(args) {
                 reference: config.reference ?? undefined,
                 articles: config.articles ?? undefined,
                 settingsFile: configFile && basename(configFile),
+                sourceLinks: sourceLinks(config.sourceLinks),
             });
         }
         catch (e) {
@@ -108,6 +116,9 @@ export async function readSite(args) {
             title: rPackage.name, guidesRoute: "",
             ...linksOf(rPackage),
             ...config,
+            // Your own redirects come after, so they win.
+            redirects: { ...rPackage.redirects, ...config.redirects },
+            codeLinks: rPackage.codeLinks,
             spec: config.spec ?? (config.documents ? undefined : false),
         };
     }

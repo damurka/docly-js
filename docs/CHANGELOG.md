@@ -1,5 +1,18 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.7 (27 December 2026)
+
+- New for R packages: each help page and vignette links to its source file. [Turn it off](/get-started/r-packages#turn-off-the-source-links) with `sourceLinks: false`
+- New for R packages: functions in R code link to their help pages, and `dplyr::filter()` in your text to its help on CRAN
+- New for R packages: the addresses of an old pkgdown site lead to the new pages, so you don't need to list them in `redirects`. Your own still win
+- New for R packages: in the changelog, `#12` and `@name` are links, and each version shows the day it came out on CRAN. Docly for R looks up the days
+- New for R packages: [tabs](/get-started/r-packages#tabs-in-vignettes) with `{.tabset}`, and [citations](/get-started/r-packages#citations-in-vignettes) with `bibliography`
+- New for R packages: R code in the text of help pages (`\Sexpr`) shows what it gives. Docly for R runs it
+- New for R packages: examples in `\dontrun{}` have the title "Not run"
+- New: `author` and `date` in a guide's settings are shown under its title. Vignettes have them too. [All page settings](/writing)
+- Changed: the versions in a changelog are listed on the left, instead of on the right
+- Changed for R packages: help links to other packages go to CRAN instead of rdrr.io, so they work for new packages too
+
 ## 0.6.6 (27 December 2026)
 
 - Fixed for R packages: a license written in Markdown was shown as code when its file is named `LICENSE`, without `.md`

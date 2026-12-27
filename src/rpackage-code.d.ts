@@ -1,3 +1,4 @@
+import type { RdEvaluator } from "./rd.js";
 export interface Person {
     given: string[];
     family: string;
@@ -44,4 +45,7 @@ export declare class RCode {
     private person;
     private citation;
 }
+/** What the \Sexpr code of a help page gives: from R when it ran, as "%% docly: <code>" and the Rd it gave, else worked
+ * out when it's simple enough. */
+export declare function evaluator(info: Record<string, string>, results: string, onUnknown: () => void): RdEvaluator;
 export {};

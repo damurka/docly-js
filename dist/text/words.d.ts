@@ -174,6 +174,7 @@ export declare const EN: {
     thisPage: string;
     footnoteBack: string;
     editPage: string;
+    sourceFile: string;
     lastUpdated: string;
     date: string;
     months: string;

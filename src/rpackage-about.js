@@ -97,8 +97,8 @@ function authors(all, extra) {
 const shortName = (p) => (p.family ? `${p.family} ${p.given.flatMap((g) => g.split(/[\s.]+/)).filter(Boolean).map((g) => g[0]).join("")}`.trim() : fullName(p));
 const LATEX = { '"': "\u0308", "'": "\u0301", "`": "\u0300", "^": "\u0302", "~": "\u0303", c: "\u0327", v: "\u030c", "=": "\u0304", ".": "\u0307" };
 /** BibTeX's text without its marks: "M{\"a}chler" is "Mächler". */
-const plain = (s) => s.replace(/\\(["'`^~=.]|[cv](?=[\s{]))\s*\{?\\?([A-Za-z])\}?/g, (_, mark, c) => (c + LATEX[mark]).normalize("NFC")).replace(/\\([&%$#_])/g, "$1").replace(/[{}]/g, "").replace(/--+/g, "–");
-function reference(c) {
+export const plain = (s) => s.replace(/\\(["'`^~=.]|[cv](?=[\s{]))\s*\{?\\?([A-Za-z])\}?/g, (_, mark, c) => (c + LATEX[mark]).normalize("NFC")).replace(/\\([&%$#_])/g, "$1").replace(/[{}]/g, "").replace(/--+/g, "–");
+export function reference(c) {
     if (c.text)
         return text(c.text).replace(/(https?:\/\/[^\s,<>]+?)(?=[.,;)]*(?:\s|$))/g, (u) => `[${u}](<${u.replace(/\\/g, "")}>)`);
     const f = Object.fromEntries(c.fields.map(([k, v]) => [k.toLowerCase(), plain(v)]));

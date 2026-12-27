@@ -117,6 +117,8 @@ export interface DoclyOptions {
     allowedHosts?: string[];
     /** Old addresses and where they lead now, below the docs: `{ "/setup": "/get-started/install" }`. */
     redirects?: Record<string, string>;
+    /** The page of each function that R code may name, as `readRPackage` gives it: `{ "add": "reference/add" }`. */
+    codeLinks?: Record<string, string>;
     /** Where guides are edited, with `{path}` for the file's path: `https://github.com/acme/docs/edit/main/guides/{path}`. */
     editUrl?: string;
     /** Shows when each guide last changed, from Git. Static sites only; elsewhere, use `updated` in the guide. */
@@ -201,6 +203,7 @@ export interface ResolvedOptions {
     siteUrl: string | null;
     allowedHosts: string[] | null;
     redirects: Record<string, string> | null;
+    codeLinks: Record<string, string> | null;
     editUrl: string | null;
     lastUpdated: boolean;
     socialImage: string | null;

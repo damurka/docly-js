@@ -38,6 +38,7 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 | Option | Type | Default | What it does |
 |---|---|---|---|
 | `editUrl` | `string` | — | ["Edit this page"](edit-links.md) on each guide. Use `{path}` for the file's path |
+| `sourceLinks` | `boolean` or `string` | `true` | For R packages: [links to the source files](../get-started/r-packages.md#turn-off-the-source-links). An address can have `{path}` in it |
 | `lastUpdated` | `boolean` | `false` | [When each guide changed](edit-links.md#last-updated), from Git. For static sites |
 | `socialImage` | `string` | — | The [picture shown when a page is shared](hosting.md#show-a-picture-when-a-page-is-shared) |
 

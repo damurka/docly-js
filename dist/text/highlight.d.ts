@@ -1,2 +1,3 @@
 export declare const hlLang: (lang: any) => any;
-export declare function highlight(code: any, lang: any): string;
+export type CodeLink = (name: string, pkg: string | null) => string | null;
+export declare function highlight(code: any, lang: any, link?: CodeLink | null): string;

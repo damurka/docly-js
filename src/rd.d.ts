@@ -12,6 +12,13 @@ export interface RdTopic {
     isFunction: boolean;
     nodes: RdNode[];
 }
-export declare function parseRd(source: string): RdTopic;
+/** What a page's R code (`\Sexpr`) gives: text, or parts of a help page. Null when it can't be known. */
+export type RdEvaluator = (code: string, options: string) => {
+    text: string;
+    isRd: boolean;
+} | null;
+export declare function parseRd(source: string, evaluate?: RdEvaluator): RdTopic;
 /** The page's Markdown, without its title. */
 export declare function renderRd(topic: RdTopic, options?: RdRenderOptions): string;
+/** The start of a block of code that R leaves alone, from \dontrun. */
+export declare const NOT_RUN = "r title=\"Not run\"";

@@ -71,6 +71,9 @@ order: 2
 | `description` | A sentence under the title. It's also on cards, in search engines and in `llms.txt` |
 | `icon` | An [icon](icons.md) for the sidebar and cards |
 | `order` | The page's place in the sidebar |
+| `author` | Who wrote it, under the title. For several people, use a list |
+| `date` | When it was written, under the title, such as `2026-12-18` |
+| `source`, `source_url` | The name and the address of the file it's about, under the title |
 | `sidebar_label` | A shorter name for the sidebar |
 | `updated` | The date it [last changed](../configure/edit-links.md#last-updated) |
 | `edit` | `false` hides ["Edit this page"](../configure/edit-links.md#edit-this-page) |

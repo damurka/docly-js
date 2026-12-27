@@ -91,7 +91,55 @@ For a faster build that shows only the code:
 docly::build_site(knit = FALSE, examples = FALSE)
 ```
 
-Code in `\dontrun{}` never runs.
+Code in `\dontrun{}` never runs. It has the title "Not run":
+
+```r title="Not run"
+publish_report("sales.csv")
+```
+
+## Tabs in vignettes
+
+Add `{.tabset}` to a heading. The headings below it become tabs:
+
+:::result
+```markdown title="vignettes/start.Rmd"
+## Install {.tabset}
+
+### From CRAN
+
+`install.packages("mypackage")`
+
+### From GitHub
+
+`pak::pak("me/mypackage")`
+```
+@result
+**Install**
+
+::::tabs
+@tab From CRAN
+`install.packages("mypackage")`
+@tab From GitHub
+`pak::pak("me/mypackage")`
+::::
+:::
+
+Quarto's `::: {.panel-tabset}` works too.
+
+## Citations in vignettes
+
+Name your BibTeX file, then cite with `@` and the key of a work:
+
+```markdown title="vignettes/start.Rmd"
+---
+title: Start
+bibliography: refs.bib
+---
+
+Trees grow slowly [@lee2020, p. 3].
+```
+
+Readers see "Trees grow slowly (Lee and Berg 2020, p. 3)", with a link to the list of works at the end of the page. All citations have this one style, so a `csl` file isn't used.
 
 ## Authors, citation and license
 
@@ -116,13 +164,43 @@ The footer of each page also names the authors and the license, and links to the
 
 Docly makes these for you:
 
-- `` `my_function()` `` in your text links to its help page, on pages of your own too.
-- Help links to other packages go to rdrr.io.
-- Links to your old pkgdown site go to the matching new page.
+- `` `my_function()` `` in your text links to its help page, on pages of your own too. In R code, `my_function(x)` does as well.
+- `` `dplyr::filter()` `` and help links to other packages go to their help on CRAN.
+- **Source**, under the title of a help page or vignette, opens its file on GitHub, GitLab or Codeberg.
+- In the changelog, `#12` opens that issue, and `@name` that person's page on GitHub.
+- The addresses of your old pkgdown site lead to the matching new pages.
 - GitHub at the top, and "Report a problem" in the Help menu, from `DESCRIPTION`.
 - CRAN at the top, when your package is there. [Docly for R](https://docly-r.damurka.com) looks it up.
 
-`headerLinks` and `helpLinks` in `_docly.yml` replace them.
+`headerLinks` and `helpLinks` in `_docly.yml` replace the ones at the top and in the Help menu.
+
+### Turn off the source links
+
+Do this when your code is private, for example:
+
+```yaml title="_docly.yml"
+sourceLinks: false
+```
+
+Is your code somewhere else? Give the address, with `{path}` for the file's path:
+
+```yaml title="_docly.yml"
+sourceLinks: https://git.example.com/mypackage/{path}
+```
+
+### The day of each release
+
+[Docly for R](https://docly-r.damurka.com) also asks CRAN when each version came out, and puts the day under its heading in the changelog.
+
+## Author and date
+
+When a vignette names its author or date, they are under its title:
+
+```yaml title="vignettes/start.Rmd"
+title: Start
+author: Ann Lee
+date: 2026-12-18
+```
 
 ## Change how it looks
 
@@ -194,7 +272,7 @@ npx @damurka/docly build --r-package path/to/mypackage
 
 It uses the package's `_docly.yml`.
 
-It doesn't run R, so vignettes and examples show only their code. A knitted `.md` file beside a vignette or an `.Rd` file is used when there is one.
+It doesn't run R, so vignettes and examples show only their code, and most R code in help text (`\Sexpr`) is left out. A knitted `.md` file beside a vignette or an `.Rd` file is used when there is one.
 
 ## Publish
 
@@ -207,4 +285,4 @@ Follow [Publish your site](https://docly-r.damurka.com/articles/publish/) for a 
 ## Not included
 
 - Interactive tables and maps. They become still pictures
-- Help text that is computed with `\Sexpr`
+- A second site for the development version

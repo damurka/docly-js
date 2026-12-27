@@ -16,7 +16,7 @@ export class Renderer {
         if (n.option.startsWith("="))
             return link(n.option.slice(1), null);
         const [pkg, file] = n.option.split(":");
-        return link(file || topic, pkg);
+        return this.o.link?.(file || topic, pkg, !!file) ?? null;
     }
     // \code{…}, which may hold links: `x`, [`x`](url), `y`.
     code(nodes) {

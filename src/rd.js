@@ -2,8 +2,22 @@
 import { RdParser } from "./rd-parser.js";
 import { Renderer } from "./rd-renderer.js";
 import { collapse, fenced, isMacro, raw, unbrace } from "./rd-text.js";
-export function parseRd(source) {
-    const nodes = new RdParser(source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")).parse();
+const parseNodes = (source) => new RdParser(source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")).parse();
+// lifecycle::badge() stays: the page shows the badge itself.
+function evaluated(nodes, evaluate) {
+    return nodes.flatMap((n) => {
+        if (typeof n === "string")
+            return [n];
+        const code = n.macro === "Sexpr" ? raw(n.args[0] ?? []) : "";
+        if (n.macro === "Sexpr" && !/lifecycle::badge\(/.test(code)) {
+            const found = evaluate(code, n.option ?? "");
+            return !found ? [] : found.isRd ? parseNodes(found.text) : [found.text];
+        }
+        return [{ ...n, args: n.args.map((a) => evaluated(a, evaluate)) }];
+    });
+}
+export function parseRd(source, evaluate = () => null) {
+    const nodes = evaluated(parseNodes(source), evaluate);
     const all = (name) => nodes.filter((n) => isMacro(n, name)).map((n) => n.args[0] ?? []);
     const texts = (name) => all(name).map((a) => collapse(unbrace(raw(a)))).filter(Boolean);
     const name = texts("name")[0] ?? "";
@@ -45,7 +59,7 @@ export function renderRd(topic, options = {}) {
     each("references", (a) => add("References", r.blocks(a, 3)));
     each("author", (a) => add("Author", r.blocks(a, 3)));
     each("seealso", (a) => add("See also", r.blocks(a, 3)));
-    each("examples", (a) => add("Examples", options.examples || fenced(examples(a), "r")));
+    each("examples", (a) => add("Examples", options.examples || examples(a)));
     return out.join("\n\n") + "\n";
 }
 // \value and \format may mix paragraphs with bare \item{name}{description} pairs.
@@ -72,17 +86,31 @@ function mixed(r, nodes) {
     flushPairs();
     return out.join("\n\n");
 }
-// Examples as a reader would run them: \dontshow is hidden and the other wrappers' contents stay.
+/** The start of a block of code that R leaves alone, from \dontrun. */
+export const NOT_RUN = 'r title="Not run"';
+// Examples as a reader would run them: \dontshow is hidden, \dontrun is a block of its own that says so, and the other
+// wrappers' contents stay.
 function examples(nodes) {
-    return nodes.map((n) => {
+    const parts = [];
+    const add = (code, run = true) => {
+        const last = parts[parts.length - 1];
+        if (last && (last.run === run || !code.trim()))
+            last.code += code;
+        else
+            parts.push({ code, run });
+    };
+    const read = (list) => list.forEach((n) => {
         if (typeof n === "string")
-            return n;
-        if (n.macro === "dontshow" || n.macro === "testonly")
-            return "";
-        if (n.macro === "dontrun")
-            return unbrace(raw(n.args[0] ?? []));
-        if (n.macro === "donttest" || n.macro === "dontdiff")
-            return examples(n.args[0] ?? []);
-        return raw([n]);
-    }).join("").replace(/\n(?:[ \t]*\n){2,}/g, "\n\n");
+            add(n);
+        else if (n.macro === "dontshow" || n.macro === "testonly")
+            return;
+        else if (n.macro === "dontrun")
+            add(unbrace(raw(n.args[0] ?? [])), false);
+        else if (n.macro === "donttest" || n.macro === "dontdiff")
+            read(n.args[0] ?? []);
+        else
+            add(raw([n]));
+    });
+    read(nodes);
+    return parts.map((p) => fenced(p.code.replace(/\n(?:[ \t]*\n){2,}/g, "\n\n"), p.run ? "r" : NOT_RUN)).filter(Boolean).join("\n\n");
 }

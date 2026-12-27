@@ -3,7 +3,7 @@
  *
  * It follows "Parsing Rd files" (https://developer.r-project.org/parseRd.pdf): text is LaTeX-like, R-like
  * (\usage, \examples, \code) or verbatim (\verb, \preformatted), and each has its own rules for escapes and braces.
- * \Sexpr macros run R code, so they are left out.
+ * \Sexpr macros run R code: rd.ts puts what they give in their place.
  */
 import { SYMBOLS } from "./rd-text.js";
 // How each macro reads its arguments. Macros not listed take no argument; \item depends on where it is.

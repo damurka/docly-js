@@ -108,6 +108,7 @@ export function resolveOptions(options = {}) {
         siteUrl: o.siteUrl ? String(o.siteUrl).replace(/\/+$/, "") : null,
         allowedHosts: o.allowedHosts?.map(hostRule) ?? null,
         redirects: o.redirects ?? null,
+        codeLinks: o.codeLinks ?? null,
         editUrl: o.editUrl ?? null,
         lastUpdated: !!o.lastUpdated,
         socialImage: o.socialImage ?? null,

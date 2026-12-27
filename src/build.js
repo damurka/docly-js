@@ -140,7 +140,7 @@ export async function build(args) {
                 strings: opts.strings, origin: siteUrl, siteUrl, folders: true, template,
                 assets: { base: base + "/_assets", versions }, customCss: opts.customCss,
                 analytics: opts.analytics, headScripts: opts.headScripts,
-                redirects: opts.redirects, socialImage: opts.socialImage,
+                redirects: opts.redirects, codeLinks: opts.codeLinks, socialImage: opts.socialImage,
             };
             if (!doc.spec) {
                 write(at("index.html"), DoclyCore.renderDocument({ ...input, route: "" }).html);

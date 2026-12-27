@@ -186,7 +186,7 @@ export class DocsHandler {
         return {
             cfg: clientConfig(site, doc.name), spec, specs, guides, changelog,
             strings: site.strings, origin: req.origin, siteUrl: site.siteUrl || req.origin,
-            redirects: site.redirects, socialImage: site.socialImage,
+            redirects: site.redirects, codeLinks: site.codeLinks, socialImage: site.socialImage,
         };
     }
     /** Null when it can't be loaded; the server's log says why. */
