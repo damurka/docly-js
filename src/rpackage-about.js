@@ -66,6 +66,9 @@ async function license(info, read) {
     const plain = await firstOf(read, ["LICENSE", "LICENCE"]);
     if (!plain)
         return null;
+    // A licence of the package's own is often written in Markdown, though its file has no ".md".
+    if (/^#{1,6} \S/.test(plain[1]))
+        return { ...page, body: `${intro}${splitHeading(plain[1]).rest}`, file: plain[0] };
     // For CRAN, that file has only a year and a name; the rest is the licence everyone knows.
     const [year, holder] = [/^YEAR:\s*(.+)$/m, /^COPYRIGHT HOLDER:\s*(.+)$/m].map((p) => p.exec(plain[1])?.[1].trim());
     if (year && holder && /\bMIT\b/.test(info.License ?? ""))

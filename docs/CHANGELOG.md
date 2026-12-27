@@ -1,5 +1,9 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.6 (27 December 2026)
+
+- Fixed for R packages: a license written in Markdown was shown as code when its file is named `LICENSE`, without `.md`
+
 ## 0.6.5 (27 December 2026)
 
 - New for R packages: a CRAN icon beside the GitHub one, when the package is on CRAN
