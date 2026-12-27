@@ -2,6 +2,8 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
 ## 0.6.5
 
+- New for R packages: a CRAN icon beside the GitHub one, when the package is on CRAN
+- New icon: `cran`
 - Fixed for R packages: the license page of a CC BY package showed parts of the text as code. It now has headings and lists
 
 ## 0.6.4 (27 December 2026)

@@ -39,13 +39,17 @@ async function loadConfig(file) {
 }
 /** A package's version, logo, links to its code and issues, and footer, for a site that has none of its own. */
 function linksOf({ links, footer, version, logo }) {
-    const { repository, bugs } = links;
+    const { repository, bugs, cran } = links;
     const host = repository && /\/\/(github|gitlab|codeberg)\./i.exec(repository)?.[1].toLowerCase();
     const text = host === "github" ? "GitHub" : host === "gitlab" ? "GitLab" : "Codeberg";
+    const header = [
+        ...(repository ? [{ text, url: repository, ...(host === "github" ? { icon: "github" } : {}) }] : []),
+        ...(cran ? [{ text: "CRAN", url: cran, icon: "cran" }] : []),
+    ];
     return {
         ...(version ? { versionLabel: version } : {}),
         ...(logo ? { logoUrl: logo } : {}),
-        ...(repository ? { headerLinks: [{ text, url: repository, ...(host === "github" ? { icon: "github" } : {}) }] } : {}),
+        ...(header.length ? { headerLinks: header } : {}),
         ...(bugs ? { helpLinks: [{ text: "Report a problem", url: bugs }] } : {}),
         ...(footer ? { footerText: footer } : {}),
     };

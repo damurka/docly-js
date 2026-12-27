@@ -119,7 +119,10 @@ Docly makes these for you:
 - `` `my_function()` `` in your text links to its help page, on pages of your own too.
 - Help links to other packages go to rdrr.io.
 - Links to your old pkgdown site go to the matching new page.
-- GitHub at the top, and "Report a problem" in the Help menu, from `DESCRIPTION`. `headerLinks` and `helpLinks` in `_docly.yml` replace them.
+- GitHub at the top, and "Report a problem" in the Help menu, from `DESCRIPTION`.
+- CRAN at the top, when your package is there. [Docly for R](https://docly-r.damurka.com) looks it up.
+
+`headerLinks` and `helpLinks` in `_docly.yml` replace them.
 
 ## Change how it looks
 
