@@ -112,6 +112,49 @@ app.MapDocly("/", o =>
 });
 ```
 
+### Share the root with your app
+
+Docs at `/` answer every address that your app has no route for. If your app also has a fallback page, such as a single-page app, turn on `FallThrough`:
+
+```csharp
+app.UseStaticFiles();
+app.MapDocly("/", o =>
+{
+    o.WithGuides("docs");
+    o.GuidesOnly = true;
+    o.GuidesRoute = "";
+    o.FallThrough = true;
+});
+app.MapFallbackToFile("app.html");
+```
+
+| Address | Who answers |
+|---|---|
+| `/`, your guides and their old addresses | The docs |
+| Files in `PublicPath`, `llms.txt`, `sitemap.xml` | The docs |
+| A wrong address below a language, such as `/fr/nothing` | The docs, with a 404 page |
+| Files in `wwwroot` | Your app |
+| Everything else | Your app |
+
+If your docs have an API reference, `FallThrough` also needs [`PrefixDefaultLocale`](../writing/languages.md#give-every-language-a-prefix).
+
+### Run behind a proxy
+
+Your proxy may serve the app below a path, such as `/web`, and remove that path before the app sees it. Tell the app about it, before the other lines:
+
+```csharp title="Program.cs"
+app.Use((context, next) =>
+{
+    context.Request.PathBase = "/web";
+    return next();
+});
+app.UseRouting();
+```
+
+Docly then adds `/web` to its own links and to `SignInUrl`, `SignUpUrl`, `PersonalizeEndpoint`, `AskAiEndpoint` and `FeedbackEndpoint`. Write those without it: `/auth/login`.
+
+Is only your sign-in below `/web`, and not the docs? Then write its full path, `/web/auth/login`.
+
 ## Only in the npm package
 
 These need the npm command line, which also works on a .NET project's OpenAPI document:

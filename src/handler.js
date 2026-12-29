@@ -1,5 +1,6 @@
 import { DocsHandler } from "./docs-handler.js";
 import { resolvedOnce } from "./options.js";
+import { readAll } from "./proxy.js";
 export { prefersMarkdown, renderOAuthRedirect, report } from "./docs-handler.js";
 /** Answers a request for a site; null for an address that isn't the site's. */
 export const handle = (resolved, req) => new DocsHandler(resolved).handle(req);
@@ -13,6 +14,8 @@ export function createHandler(options = {}) {
             header: (n) => request.headers.get(n),
             origin: url.origin,
             request,
+            method: request.method,
+            body: () => readAll(request.body),
         });
         if (!r)
             return new Response("Not found", { status: 404 });

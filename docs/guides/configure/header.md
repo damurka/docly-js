@@ -93,5 +93,27 @@ Up to 1,020 pixels wide, the header has a menu button with the page's name.
 
 ## Links in several languages
 
-- **Text:** in JavaScript, give one for each language: `{ "en": "Download", "fr": "Télécharger" }`.
-- **Address:** write `{locale}` where the reader's language goes.
+Give the link a name in each language, and write `{locale}` where the reader's language goes in the address:
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  locales: ["en", "fr"],
+  headerLinks: [{ text: { en: "Download", fr: "Télécharger" }, url: "/{locale}/download" }],
+});
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o
+    .AddLocale("en")
+    .AddLocale("fr")
+    .AddHeaderLink("Download", "/{locale}/download", translations: new() { ["fr"] = "Télécharger" }));
+```
+@tab appsettings.json
+```json
+{ "Text": "Download", "Url": "/{locale}/download", "Translations": { "fr": "Télécharger" } }
+```
+:::
+
+In C#, the first text is for the site's first language, and for any language without a translation.

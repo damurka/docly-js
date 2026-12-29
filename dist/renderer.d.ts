@@ -46,6 +46,10 @@ export interface Renderer {
         java(r: any): string;
         php(r: any): string;
         ruby(r: any): string;
+        kotlin(r: any): string;
+        swift(r: any): string;
+        rust(r: any): string;
+        powershell(r: any): string;
     };
     codeFor: (o: any, lang: any, overrides: any) => {
         code: any;
@@ -117,6 +121,7 @@ export interface Renderer {
     searchIndex: () => any[];
     allRoutes: () => any[];
     redirects: () => Map<any, any>;
+    lostRedirects: () => [string, string][];
 }
 /** `location` is where a page that has moved is now (status 301). */
 export interface DocumentResult {
@@ -156,20 +161,30 @@ export declare const renderBook: (input: any) => {
 };
 /** Every route of a document, for static builds. */
 export declare const listRoutes: (input: any) => any[];
-/** What a build needs to know about a site: its problems, the file behind each guide, and the redirects. */
+/** What a build needs to know about a site: its problems, the file behind each guide, the redirects, and those that lead nowhere. */
 export declare const inspect: (input: any) => {
     problems: any;
     files: {
         [route: string]: any;
     };
     redirects: [any, any][];
+    lost: [string, string][];
+};
+/** Which addresses the docs' server may send readers' requests to: read from a document, then for the server and variables picked. */
+export declare const proxyRules: (input: any) => any;
+export declare const proxyAddresses: (rules: any, asked: any) => {
+    base: string | null;
+    tokens: string[];
 };
 /** The same with JSON text in and out, for hosts that pass strings (Jint). */
 export declare const json: {
     parsePath: (cfgJson: string, rest: string) => string;
     renderDocument: (inputJson: string) => string;
     renderText: (inputJson: string, format: string) => string;
+    inspect: (inputJson: string) => string;
     listRoutes: (inputJson: string) => string;
     parseSpec: (text: string) => string;
+    proxyRules: (inputJson: string) => string;
+    proxyAddresses: (rulesJson: string, askedJson: string) => string;
 };
 export { T };

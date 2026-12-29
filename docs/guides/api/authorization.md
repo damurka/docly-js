@@ -16,7 +16,7 @@ Readers get an **Authorize** button when your OpenAPI document has `securitySche
 | OAuth 2 or OpenID Connect | Signs in through a popup |
 
 :::note Where credentials are kept
-Only in the browser tab's memory. Reloading the page clears them.
+In the reader's browser tab. They're gone when the reader closes it. They never go to Docly, and [you can keep them longer](#make-testing-easier).
 :::
 
 ## Describe how readers sign in
@@ -90,7 +90,7 @@ https://<your-host>/docs/oauth2-redirect
 
 ### Allow the docs to get tokens
 
-The browser calls the token endpoint, so it must allow requests from the docs with CORS.
+The browser calls the token endpoint, so it must allow requests from the docs with CORS. If it can't, [send requests through your app](try-it.md#send-requests-through-your-app).
 
 ### Set the client ID and scopes
 
@@ -120,6 +120,53 @@ app.MapDocly("/docs", o =>
 :::warning Never add a client secret
 Everything in these options is sent to the browser.
 :::
+
+## Make testing easier
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  spec: "/openapi.json",
+  auth: {
+    preferred: "Bearer",
+    remember: true,
+    values: { Bearer: "test-key" },
+  },
+});
+```
+@tab ASP.NET Core
+```json title="appsettings.Development.json"
+{
+  "Docly": {
+    "Auth": {
+      "Preferred": "Bearer",
+      "Remember": true,
+      "Values": { "Bearer": "test-key" }
+    }
+  }
+}
+```
+To read it, [add `AddDocly()`](../configure/options-dotnet.md#keep-the-settings-in-a-json-file) in `Program.cs`.
+:::
+
+`Bearer` is the scheme's name in your OpenAPI document.
+
+| Setting | What it does |
+|---|---|
+| `preferred` | Which scheme samples and requests use, when an operation accepts several |
+| `remember` | Keeps what readers enter in their browser until they clear it |
+| `values` | Fills in a key for you, so you don't enter it after every restart |
+
+:::warning Test keys are for your own computer
+Every reader could see them, so Docly uses `values` in development only. Anywhere else it leaves them out, and the log says so.
+:::
+
+| Your docs run with | It's development when |
+|---|---|
+| `docly dev`, Next.js in `next dev` | Always |
+| Express, or any other Node.js server | `NODE_ENV` is `development` |
+| ASP.NET Core | The environment is `Development`, as it is with `dotnet run` |
 
 ## Good to know
 

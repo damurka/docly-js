@@ -62,6 +62,14 @@ export async function build(args) {
     const { config, dir, rPackage, opts } = site;
     const out = resolve(args.out ?? config.out ?? "dist");
     const base = opts.basePath;
+    // Both need a server, or would be there for everyone to see.
+    if (opts.tryItProxy)
+        console.warn("docly: tryItProxy needs a server, so this site's readers send requests straight to your API. It must allow them (CORS).");
+    opts.tryItProxy = false;
+    if (Object.keys(opts.auth?.values ?? {}).length)
+        console.warn("docly: auth.values are for `docly dev` only, so they aren't in the built site.");
+    if (opts.auth)
+        opts.auth.values = {};
     const checker = new LinkChecker(base, (path) => ["", "/index.html"].some((end) => statSync(join(out, path + end), { throwIfNoEntry: false })?.isFile()), elsewhere(opts));
     const written = new Set();
     const write = (rel, content) => {
@@ -227,7 +235,10 @@ export async function build(args) {
     }
     if (opts.prefixDefaultLocale && opts.locales.length) {
         const target = `${base}/${opts.locales[0].code}/`;
-        write("index.html", `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${target}"><a href="${target}">${target}</a>`);
+        // The language the reader picked in the menu, which keeps it in a cookie, comes before the first one.
+        const others = JSON.stringify(opts.locales.slice(1).map((l) => l.code));
+        const picked = `var m=/(?:^|; )docly-locale=([\\w-]+)/.exec(document.cookie);if(m&&${others}.indexOf(m[1])>=0)location.replace(${JSON.stringify(base + "/")}+m[1]+"/")`;
+        write("index.html", `<!doctype html><meta charset="utf-8"><script>${picked}</script><meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${target}"><a href="${target}">${target}</a>`);
     }
     for (const f of rPackage?.files ?? []) {
         mkdirSync(dirname(join(out, f.to)), { recursive: true });

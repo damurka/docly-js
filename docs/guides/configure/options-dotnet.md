@@ -16,6 +16,48 @@ app.MapDocly("/docs", o =>
 });
 ```
 
+## Keep the settings in a JSON file
+
+With many settings, put them in `appsettings.json` and keep `Program.cs` short:
+
+```json title="appsettings.json"
+{
+  "Docly": {
+    "Title": "Acme",
+    "ThemePreset": "ocean",
+    "GuidesPath": "docs",
+    "Locales": [{ "Code": "en" }, { "Code": "fr" }],
+    "HeaderLinks": [
+      { "Text": "Download", "Url": "/{locale}/download", "Primary": true, "Translations": { "fr": "Télécharger" } }
+    ],
+    "HelpLinks": [{ "Text": "Status", "Url": "https://status.acme.dev" }],
+    "Redirects": { "guides/setup": "guides/install" }
+  }
+}
+```
+
+```csharp title="Program.cs"
+builder.Services.AddDocly();
+
+var app = builder.Build();
+app.MapDocly("/docs");
+```
+
+- **Names:** use the names in the Property column below.
+- **Code wins:** what you set in `MapDocly` replaces what's in the file. Links you add in code join the ones in the file.
+- **Mistakes:** a name that doesn't exist, such as `Titel`, stops the app with an error.
+- **Functions:** set `SpecProvider` and `Personalize` in `MapDocly`.
+- **Changes:** restart the app to use a changed file.
+
+To use a file of its own, add it before `AddDocly`. The settings stay inside `"Docly"`:
+
+```csharp
+builder.Configuration.AddJsonFile("docly.json");
+builder.Services.AddDocly();
+```
+
+With several Docly sites in one app, each one gets these settings. Set what differs in its `MapDocly`.
+
 :::tip
 Press `/` to search for an option by name.
 :::
@@ -54,19 +96,21 @@ Press `/` to search for an option by name.
 | `HelpLinks` | `AddHelpLink` | none | Links in the Help menu |
 | `VersionLabel` | | none | [Text beside the site's name](header.md#a-version-beside-the-name), such as a version |
 | `FooterText` | | none | [A line at the bottom of each page](header.md#a-line-in-the-footer) |
-| `SignInUrl`, `SignUpUrl` | `WithSignIn` | none | Account links |
+| `SignInUrl`, `SignUpUrl` | `WithSignIn` | none | Account links. [Behind a proxy](../get-started/aspnet-core.md#run-behind-a-proxy) |
 
 ## API reference
 
 | Property | Method | Default | What it does |
 |---|---|---|---|
-| `Languages` | `WithLanguages` | all eight | [Code sample](../api/code-samples.md) languages |
+| `Languages` | `WithLanguages` | all twelve | [Code sample](../api/code-samples.md) languages |
 | `EnableTryIt` | | `true` | Show the [try-it console](../api/try-it.md) |
 | `TryItPosition` | `WithTryItPosition` | `"right"` | `right` or `bottom` |
+| `TryItProxy` | `WithTryItProxy` | `false` | [Send requests through your app](../api/try-it.md#send-requests-through-your-app), if your API blocks other sites |
 | `ServerUrl` | | the document's | Server used in samples and requests |
 | `Responses` | `WithReturnsSection` | `"list"` | `returns` adds a Returns section |
 | `ResponseObjects` | `WithResponseObjectsInline` | `"link"` | `inline` shows an object's attributes |
 | `SplitPages` | | automatic | One page for each resource |
+| `Auth` | | none | `Preferred`, `Remember` and `Values`. See [Make testing easier](../api/authorization.md#make-testing-easier) |
 | `OAuth` | `WithOAuth` | none | `ClientId`, `Scopes`, `UsePkce` and `AdditionalQueryParameters`. See [Authorization](../api/authorization.md) |
 
 ## Languages
@@ -97,7 +141,8 @@ Press `/` to search for an option by name.
 | `Redirects` | `AddRedirect` | none | [Old addresses](hosting.md#keep-old-addresses-working) and where they lead now |
 | `SocialImage` | `WithSocialImage` | none | The [picture shown when a page is shared](hosting.md#show-a-picture-when-a-page-is-shared) |
 | `SiteUrl` | `WithSiteUrl` | the request's | Public address for canonical links and the sitemap |
-| `ServerRendering` | | `true` | Render pages on the server |
+| `ServerRendering` | | `true` | Render the API reference on the server. Guides-only sites always are |
+| `FallThrough` | | `false` | Leave addresses that aren't the docs' [to your app](../get-started/aspnet-core.md#share-the-root-with-your-app) |
 | `CacheDuration` | | 1 minute | How long documents, guides and pages are reused |
 | `Analytics` | `WithAnalytics` | none | See [Analytics](analytics.md) |
 | `HeadScripts` | `WithHeadScripts` | none | HTML added to `<head>` |

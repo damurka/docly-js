@@ -55,7 +55,7 @@ If your server's log says a host "isn't in allowedHosts", [add it](../configure/
 
 ## "Request failed" in the try-it console
 
-Your API isn't running, or it doesn't allow requests from the docs. [Turn on CORS](../api/try-it.md#allow-requests-from-the-docs).
+Your API isn't running, or it doesn't allow requests from the docs. [Turn on CORS](../api/try-it.md#allow-requests-from-the-docs), or [send requests through your app](../api/try-it.md#send-requests-through-your-app).
 
 If the docs use `https`, the API must too. Browsers block the request otherwise.
 

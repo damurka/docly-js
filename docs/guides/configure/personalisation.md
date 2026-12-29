@@ -56,10 +56,12 @@ Anyone using the reader's browser can see them.
 
 | Field | Used for |
 |---|---|
-| `user` | The name in the header |
+| `user` | The name in the header: `name`, or `email` if there is no name |
 | `auth` | Keys, by the name of the security scheme in your OpenAPI document |
 | `values` | Example parameter values, by name |
 | `showInSamples` | `false` keeps placeholders in the code samples |
+
+All of them are optional, and other fields are ignored.
 
 ## On a static site
 
@@ -67,6 +69,19 @@ A static site has no server code, so give the address of your own endpoint:
 
 - **JavaScript or a config file:** set `personalize` to the address.
 - **.NET:** set `PersonalizeEndpoint`.
+
+It returns the same fields, as JSON:
+
+```json
+{
+  "user": { "name": "Amina" },
+  "auth": { "Bearer": "sk_test_123" },
+  "values": { "customer_id": "cus_123" }
+}
+```
+
+- **Not signed in:** return status 204 or 401. The page then keeps its "Sign in" link.
+- **Cookies** are only sent to an endpoint on the same site as the docs.
 
 ## Privacy
 

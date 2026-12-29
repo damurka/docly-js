@@ -61,6 +61,11 @@ app.MapDocly("/docs", o => o
 - Addresses start from your docs, so leave out `/docs`.
 - On a server, readers get a permanent redirect (301). On a static site, a small page sends them on.
 - If a page exists at the old address, it's shown instead.
+- If the new address has no page, the server's log says so. `docly build` lists it with the broken links.
+
+```text title="Your app's log"
+Docly: 1 of the redirects lead to a page that doesn't exist: guides/setup -> guides/instal
+```
 
 ## Show a picture when a page is shared
 

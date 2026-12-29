@@ -201,6 +201,7 @@ export declare const EN: {
     noFileChosen: string;
     requestFailed: string;
     corsHint: string;
+    proxyHint: string;
     responseBody: string;
     contentType: string;
     noFields: string;
@@ -250,6 +251,7 @@ export declare const EN: {
     noFlows: string;
     logOut: string;
     credentialsNote: string;
+    credentialsKept: string;
     enterClientId: string;
     popupBlocked: string;
     oidcFailed: string;

@@ -65,10 +65,12 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 
 | Option | Type | Default | What it does |
 |---|---|---|---|
-| `languages` | list of names | all eight | [Code sample](../api/code-samples.md) languages, in order |
+| `languages` | list of names | all twelve | [Code sample](../api/code-samples.md) languages, in order |
 | `serverUrl` | `string` | the document's | The server for samples and requests |
 | `enableTryIt` | `boolean` | `true` | Shows the [try-it console](../api/try-it.md) |
 | `tryItPosition` | `"right"` or `"bottom"` | `"right"` | Where the console opens |
+| `tryItProxy` | `boolean` | `false` | [Sends requests through your app](../api/try-it.md#send-requests-through-your-app), if your API blocks other sites |
+| `auth` | `{ preferred, remember, values }` | — | [Easier sign-in](../api/authorization.md#make-testing-easier) for readers |
 | `responses` | `"list"` or `"returns"` | `"list"` | `"returns"` shows the success answer in a Returns section |
 | `responseObjects` | `"link"` or `"inline"` | `"link"` | `"inline"` shows an object's attributes under the response |
 | `splitPages` | `boolean` or `"auto"` | `"auto"` | A page for each resource. `"auto"` does this above 150 operations |

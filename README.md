@@ -7,7 +7,7 @@ Docly is a free tool that turns an OpenAPI document, Markdown files or an R pack
 
 **[Documentation](https://docly.damurka.com)** · **[Example](https://docly.damurka.com/example)**
 
-- API reference with code samples in eight languages and a try-it console
+- API reference with code samples in twelve languages and a try-it console
 - Markdown guides with tabs, steps, diagrams and maths
 - Search, themes, translations and a changelog
 - Markdown and `llms.txt` for AI tools
@@ -38,6 +38,13 @@ npx docly build --spec openapi.yaml
 
 ```bash
 npx docly build --r-package path/to/mypackage
+```
+
+**One HTML file**
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@damurka/docly"></script>
+<script>Docly.create({ spec: "openapi.json" })</script>
 ```
 
 **Next.js**

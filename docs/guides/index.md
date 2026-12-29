@@ -142,7 +142,7 @@ paths:
 ## What you can document
 
 :::cards
-- [APIs](api/index.md): Operations, objects and webhooks, with code samples in eight languages, from an OpenAPI document.
+- [APIs](api/index.md): Operations, objects and webhooks, with code samples in twelve languages, from an OpenAPI document.
 - [Guides](writing/index.md): Markdown with tabs, steps, diagrams, maths and code walkthroughs.
 - [R packages](get-started/r-packages.md): Help pages, vignettes with their plots, and NEWS, built from R.
 :::

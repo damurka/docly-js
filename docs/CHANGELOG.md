@@ -1,5 +1,20 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.6.9 (29 December 2026)
+
+- New: your docs in [one HTML file](/get-started/one-file), with a script tag and nothing to install
+- New: `tryItProxy` [sends try-it requests through your app](/api/try-it#send-requests-through-your-app), for an API that blocks requests from other sites (CORS)
+- New: `auth` [makes testing easier](/api/authorization#make-testing-easier). Choose the sign-in to prefer, remember readers' keys, and fill in a test key while you develop
+- New: [code samples](/api/code-samples) in Kotlin, Swift, Rust and PowerShell. To keep the ones you had, list them in `languages`
+- Fixed: the Authorize window said that reloading the page clears your key. It's gone when you close the tab
+- Fixed: an address that doesn't exist could give an error 500 instead of the 404 page, if a section had only pages with `hidden: true`. In 0.6.8 this was on .NET only
+- Fixed: with [`prefixDefaultLocale`](/writing/languages#give-every-language-a-prefix), an address that doesn't exist, such as `/favicon.ico`, went to `/en/favicon.ico` before the 404. It is now a 404 at once. An old address goes straight to its new page
+- New: with `prefixDefaultLocale`, an address without a language, such as `/`, leads to [the one the reader picked](/writing/languages#give-every-language-a-prefix), instead of always the first
+- New for .NET: `FallThrough` lets docs at `/` [share it with your app](/get-started/aspnet-core#share-the-root-with-your-app)
+- New for .NET: `AddDocly` [reads your settings from `appsettings.json`](/configure/options-dotnet#keep-the-settings-in-a-json-file)
+- New for .NET: header and Help links can have [a name in each language](/configure/header#links-in-several-languages)
+- New: the server's log names the [redirects](/configure/hosting#keep-old-addresses-working) that lead to a page that doesn't exist
+
 ## 0.6.8 (27 December 2026)
 
 - New for R packages: [`lastUpdated`](/get-started/r-packages#when-each-page-changed) also dates the help pages, the vignettes and the README, in the pages and in `sitemap.xml`

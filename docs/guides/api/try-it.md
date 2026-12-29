@@ -67,6 +67,50 @@ app.UseCors();
 ```
 :::
 
+### Send requests through your app
+
+Can't change the API? Let your own app pass the requests on:
+
+:::tabs
+@tab Express
+```js
+app.use("/docs", docly({ spec: "/openapi.json", tryItProxy: true }));
+```
+@tab Next.js
+```js title="app/docs/[[...slug]]/route.js"
+const handler = docly({ spec: "/api/openapi", tryItProxy: true });
+
+export { handler as GET, handler as POST };
+```
+@tab ASP.NET Core
+```csharp
+app.MapDocly("/docs", o => o.WithTryItProxy());
+```
+:::
+
+```mermaid
+flowchart LR
+  A[Reader's browser] --> B[Your app]
+  B --> C[Your API]
+```
+
+Readers' keys go through your app only, never through another company.
+
+It's made so that strangers can't misuse it:
+
+- **It reaches only the `servers` in your OpenAPI document**, and the addresses where OAuth gets its tokens.
+- **Only pages of your docs can use it.** Other websites can't.
+- **It doesn't pass on cookies** or your readers' IP addresses.
+- **It reaches `localhost` in development only.**
+
+:::note On a public server, name your host
+If Docly gets your document from an address such as `/openapi.json`, also [allow only your own hosts](../configure/hosting.md#allow-only-your-own-hosts). In .NET, documents from `MapOpenApi()` don't need it, but Swashbuckle's do.
+:::
+
+- Requests and answers can be up to 10 MB, and take up to 30 seconds.
+- If your docs need a sign-in, the proxy does too.
+- A static site has no server, so there it's off.
+
 ## Choose the server
 
 - Requests go to the first of your document's `servers`.

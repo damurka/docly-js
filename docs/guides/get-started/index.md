@@ -29,6 +29,7 @@ npx serve dist
 
 :::cards
 - [Static site](static-site.md): Files you can host anywhere.
+- [One HTML file](one-file.md): A script tag. Nothing to install.
 - [ASP.NET Core](aspnet-core.md): The NuGet package.
 - [R packages](r-packages.md): Help pages and vignettes.
 - [Next.js](nextjs.md): An App Router route.

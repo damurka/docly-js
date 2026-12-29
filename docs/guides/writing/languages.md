@@ -204,11 +204,16 @@ The same setting changes any word, in English too:
 
 Search engines are told which pages are translations of each other. Set [`siteUrl`](../configure/hosting.md#set-the-public-address) so they get full addresses.
 
-Docly doesn't switch the language by itself. Readers start with the default and choose.
+Docly doesn't guess the language from the browser. Readers start with the default and choose.
 
 ### Give every language a prefix
 
-The default language has no prefix: `/get-started/install`. To use `/en/get-started/install`, set `prefixDefaultLocale` to `true`. Addresses without a prefix then lead to the default language.
+The default language has no prefix: `/get-started/install`. To use `/en/get-started/install`, set `prefixDefaultLocale` to `true`. An address without a prefix then leads to the same page in:
+
+1. the language the reader last picked in the menu
+2. or else, the default language
+
+Docly keeps the reader's choice in a cookie, `docly-locale`, for a year. It holds only the language's code, such as `fr`. A static site uses it on the first page only.
 
 ## Good to know
 

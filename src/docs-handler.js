@@ -3,6 +3,7 @@ import { assets, templates } from "../dist/assets.js";
 import { readPublicFile } from "./guides.js";
 import { isFullAddress } from "./loader.js";
 import { clientConfig } from "./options.js";
+import { proxy } from "./proxy.js";
 const TEXT = "text/plain; charset=utf-8";
 const HTML = "text/html; charset=utf-8";
 const JSON_TYPE = "application/json; charset=utf-8";
@@ -54,6 +55,7 @@ function moved(to, req, extension = "") {
 /** Answers the requests for a site, with a method for each kind of address. */
 export class DocsHandler {
     site;
+    redirectsChecked = false;
     constructor(site) {
         this.site = site;
     }
@@ -78,6 +80,9 @@ export class DocsHandler {
         const spec = /^\/_spec\/([^/]+)\.json$/.exec(path);
         if (spec)
             return this.spec(spec[1], req);
+        const api = /^\/_proxy\/([^/]+)$/.exec(path);
+        if (api)
+            return this.proxy(api[1], req);
         return (await this.publicFile(path)) ?? this.page(path, req);
     }
     /** Docly's own scripts and styles. */
@@ -112,6 +117,14 @@ export class DocsHandler {
             ? answer(200, JSON_TYPE, JSON.stringify(spec), { "cache-control": "no-cache" })
             : answer(503, TEXT, NO_DOCUMENT, { "cache-control": "no-store" });
     }
+    /** A reader's request to the API. */
+    async proxy(name, req) {
+        const doc = this.site.documents.find((d) => encodeURIComponent(d.name) === name || d.name === name);
+        if (!this.site.tryItProxy || !doc || req.method !== "POST")
+            return notFound();
+        const spec = await this.loadSpec(doc, req);
+        return spec ? proxy(this.site, doc, spec, req) : answer(503, TEXT, NO_DOCUMENT, { "cache-control": "no-store" });
+    }
     async publicFile(path) {
         if (!this.site.publicDir || !/\.[A-Za-z0-9]{1,8}$/.test(path))
             return null;
@@ -122,8 +135,17 @@ export class DocsHandler {
     async page(path, req) {
         const { site } = this;
         const at = DoclyCore.parsePath(clientConfig(site), path);
-        if (site.prefixDefaultLocale && site.locales.length && !at.locale)
-            return this.toLocale(path, req);
+        if (!site.prefixDefaultLocale || !site.locales.length || at.locale)
+            return this.render(path, at, req);
+        // An address without its language leads to the same page in the reader's own, if there is such a page.
+        const locale = this.pickedLocale(req);
+        const response = await this.render(path, { ...at, locale }, req);
+        const answer = response.status === 200 ? this.toLocale(locale, path, req) : response;
+        const { vary } = answer.headers;
+        return { ...answer, headers: { ...answer.headers, vary: vary ? `${vary}, cookie` : "cookie" } };
+    }
+    async render(path, at, req) {
+        const { site } = this;
         // The same address gives Markdown to a program that asks for it.
         const asked = at.format === "html" && prefersMarkdown(req.header("accept"));
         const format = asked ? "md" : at.format;
@@ -131,6 +153,8 @@ export class DocsHandler {
         const headers = format === "html" || asked ? { vary: "accept", link: `<${markdown}>; rel="alternate"; type="text/markdown"` } : {};
         const doc = site.documents.find((d) => d.name === at.document) || site.documents[0];
         const input = await this.pageInput(doc, req);
+        if (doc === site.documents[0])
+            await this.checkRedirects(input);
         input.route = at.route;
         input.locale = at.locale;
         if (format === "html")
@@ -159,12 +183,17 @@ export class DocsHandler {
             ...(page.status === 404 ? { vary: "accept" } : headers),
         });
     }
-    /** To the same page in the site's first language. */
-    toLocale(path, req) {
+    /** The language the reader picked in the menu, which keeps it in a cookie, or else the site's first. */
+    pickedLocale(req) {
+        const { locales } = this.site;
+        const picked = /(?:^|;\s*)docly-locale=([\w-]+)/.exec(req.header("cookie") || "")?.[1].toLowerCase();
+        return (locales.find((l) => l.code.toLowerCase() === picked) ?? locales[0]).code;
+    }
+    toLocale(locale, path, req) {
         const query = queryOf(req);
         return {
             status: 302,
-            headers: { location: `${this.site.basePath}/${this.site.locales[0].code}${path}${query ? "?" + query : ""}`, "cache-control": "no-cache" },
+            headers: { location: `${this.site.basePath}/${locale}${path}${query ? "?" + query : ""}`, "cache-control": "no-cache" },
             body: "",
         };
     }
@@ -188,6 +217,20 @@ export class DocsHandler {
             strings: site.strings, origin: req.origin, siteUrl: site.siteUrl || req.origin,
             redirects: site.redirects, codeLinks: site.codeLinks, socialImage: site.socialImage,
         };
+    }
+    /** Says once, in the server's log, which redirects lead to a page that doesn't exist. */
+    async checkRedirects(input) {
+        const { site } = this;
+        if (this.redirectsChecked || !site.redirects || !input.spec)
+            return;
+        this.redirectsChecked = true;
+        const lost = [];
+        for (const [from, to] of DoclyCore.inspect({ ...input, route: "" }).lost) {
+            if (!(await this.publicFile("/" + to)))
+                lost.push(`${from} -> ${to}`);
+        }
+        if (lost.length)
+            console.warn(`docly: ${lost.length} of the redirects lead to a page that doesn't exist: ${lost.slice(0, 30).join(", ")}${lost.length > 30 ? ", ..." : ""}`);
     }
     /** Null when it can't be loaded; the server's log says why. */
     async loadSpec(doc, req) {

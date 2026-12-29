@@ -26,13 +26,22 @@ export declare const DoclyCore: {
             [route: string]: any;
         };
         redirects: [any, any][];
+        lost: [string, string][];
+    };
+    proxyRules: (input: any) => any;
+    proxyAddresses: (rules: any, asked: any) => {
+        base: string | null;
+        tokens: string[];
     };
     json: {
         parsePath: (cfgJson: string, rest: string) => string;
         renderDocument: (inputJson: string) => string;
         renderText: (inputJson: string, format: string) => string;
+        inspect: (inputJson: string) => string;
         listRoutes: (inputJson: string) => string;
         parseSpec: (text: string) => string;
+        proxyRules: (inputJson: string) => string;
+        proxyAddresses: (rulesJson: string, askedJson: string) => string;
     };
     T: typeof _renderer.T;
 };

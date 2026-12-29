@@ -1,5 +1,5 @@
 export type ThemePreset = "default" | "purple" | "ocean" | "forest" | "solarized" | "sunset" | "mono";
-export type Language = "curl" | "csharp" | "javascript" | "python" | "go" | "java" | "php" | "ruby";
+export type Language = "curl" | "csharp" | "javascript" | "python" | "go" | "java" | "php" | "ruby" | "kotlin" | "swift" | "rust" | "powershell";
 export type SpecSource = string | object | ((request: unknown) => object | string | Promise<object | string>);
 export interface DoclyDocument {
     name: string;
@@ -27,6 +27,14 @@ export interface DoclyOAuthOptions {
     scopes?: string[];
     usePkce?: boolean;
     additionalQueryParameters?: Record<string, string>;
+}
+export interface DoclyAuthOptions {
+    /** The security scheme samples and the console use when an operation accepts several, by its name in your document. */
+    preferred?: string;
+    /** Keep what readers enter in their browser until they clear it. By default it is gone when they close the tab. */
+    remember?: boolean;
+    /** Values to start with, by scheme: `{ Bearer: "test-key" }`. For development only, as every reader could see them. */
+    values?: Record<string, string>;
 }
 export interface DoclyHeaderLink {
     text: string | Record<string, string>;
@@ -69,6 +77,8 @@ export interface DoclyOptions {
     languages?: Language[];
     enableTryIt?: boolean;
     tryItPosition?: "right" | "bottom";
+    /** Send try-it requests through this server, for an API that doesn't allow them from the docs (CORS). */
+    tryItProxy?: boolean;
     serverUrl?: string;
     customCss?: string;
     headerLinks?: DoclyHeaderLink[];
@@ -101,6 +111,7 @@ export interface DoclyOptions {
     contentSignal?: string;
     publicDir?: string;
     oauth?: DoclyOAuthOptions;
+    auth?: DoclyAuthOptions;
     guides?: string | {
         dir: string;
     } | GuideFile[];
@@ -152,6 +163,7 @@ export interface ResolvedOptions {
     themePreset: string;
     theme: string;
     tryItPosition: string;
+    tryItProxy: boolean;
     accentColor: string | null;
     versionLabel: string | null;
     logoUrl: string | null;
@@ -193,6 +205,11 @@ export interface ResolvedOptions {
     contentSignal: string | null;
     publicDir: string | null;
     oauth: ResolvedOAuth;
+    auth: {
+        preferred: string | null;
+        remember: boolean;
+        values: Record<string, string>;
+    } | null;
     guides: string | {
         dir: string;
     } | GuideFile[] | null;
@@ -230,6 +247,10 @@ export interface HandleRequest {
     header: (name: string) => string | null;
     origin: string;
     request: unknown;
+    /** GET when it isn't given. */
+    method?: string;
+    /** All of what was sent; null when that is too much. */
+    body?: () => Promise<Uint8Array | null>;
 }
 export interface HandleResponse {
     status: number;

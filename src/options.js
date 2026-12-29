@@ -3,6 +3,8 @@ import { hostRule } from "./hosts.js";
 import { DocumentLoader, isFullAddress } from "./loader.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
+/** Whether this is the writer's own computer. Next.js and `docly dev` say so themselves. */
+export const isDevelopment = () => typeof process !== "undefined" && process.env?.NODE_ENV === "development";
 const normalizeBase = (p) => {
     const trimmed = String(p ?? "").replace(/^\/+|\/+$/g, "");
     return trimmed ? "/" + trimmed : "";
@@ -49,6 +51,9 @@ export function resolveOptions(options = {}) {
             throw new Error(`docly: redirects["${from}"] needs an address.`);
     if (o.allowedHosts != null && !Array.isArray(o.allowedHosts))
         throw new Error("docly: allowedHosts must be a list of hosts.");
+    for (const [name, value] of Object.entries(o.auth?.values ?? {}))
+        if (typeof value !== "string")
+            throw new Error(`docly: auth.values["${name}"] must be text.`);
     const locales = resolveLocales(o.locales, documents);
     const links = (list, name) => (list ?? []).map((l) => {
         if (!l || !l.text || !l.url)
@@ -68,6 +73,7 @@ export function resolveOptions(options = {}) {
         faviconUrl: o.faviconUrl ?? null,
         languages: o.languages ?? LANGUAGES,
         enableTryIt: o.enableTryIt ?? true,
+        tryItProxy: !!o.tryItProxy && o.enableTryIt !== false,
         serverUrl: o.serverUrl ?? null,
         customCss: o.customCss ?? "",
         headerLinks: (o.headerLinks ?? []).map((l) => ({ text: l.text, url: l.url, primary: !!l.primary, ...(l.icon ? { icon: l.icon } : {}) })),
@@ -102,6 +108,7 @@ export function resolveOptions(options = {}) {
             usePkce: o.oauth?.usePkce ?? true,
             additionalQueryParameters: o.oauth?.additionalQueryParameters ?? {},
         },
+        auth: o.auth ? { preferred: o.auth.preferred ?? null, remember: !!o.auth.remember, values: o.auth.values ?? {} } : null,
         guides: o.guides ?? null,
         changelog: o.changelog ?? null,
         personalize: o.personalize ?? null,
@@ -119,7 +126,7 @@ export function resolveOptions(options = {}) {
     };
 }
 const LOCALE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
-const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "oauth2-redirect"];
+const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "_proxy", "oauth2-redirect"];
 function resolveLocales(list, documents) {
     const names = DoclyCore.I18n.NAMES;
     const out = (list ?? []).map((l) => {
@@ -184,6 +191,8 @@ export function clientConfig(resolved, documentName) {
             ? { endpoint: typeof resolved.personalize === "function" ? `${base}/_me` : resolved.personalize }
             : null,
         oauth: resolved.oauth,
+        ...(resolved.auth ? { auth: { ...resolved.auth, values: isDevelopment() ? resolved.auth.values : {} } } : {}),
+        ...(resolved.tryItProxy ? { proxy: `${base}/_proxy` } : {}),
         serverUrl: resolved.serverUrl,
         splitPages: resolved.splitPages === "auto" ? null : resolved.splitPages,
         docsRoot: base,
@@ -201,5 +210,7 @@ export function resolvedOnce(options) {
         loaders: undefined,
     });
     resolved.loaders = new DocumentLoader(resolved);
+    if (Object.keys(resolved.auth?.values ?? {}).length && !isDevelopment())
+        console.warn('docly: auth.values are for development, so readers don\'t get them here. To use them on your computer, set NODE_ENV to "development".');
     return resolved;
 }
