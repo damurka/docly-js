@@ -1,7 +1,8 @@
 /** The site's text for AI: the file with all of it, searching in it, and answering readers' questions from it (askAi). */
 import { DoclyCore } from "../dist/core.js";
 import { clientConfig } from "./options.js";
-const NO_STORE = { "cache-control": "no-store" };
+import { Limit, readerOf } from "./limits.js";
+import { NO_STORE, readJson, refused } from "./sent.js";
 /** The largest question, with the page and the conversation it is about. */
 const MOST = 1024 * 1024;
 /** Keeps what it makes for as long as the pages stay the same. Readers can each have their own API document, so there can be a few. */
@@ -37,23 +38,33 @@ export const searchIn = (corpus, question, options) => DoclyCore.searchCorpus(co
     title: page.title, url: page.url, language: page.lang, score,
     sections: sections.map((s) => ({ heading: s.heading, url: s.anchor ? `${page.url}#${s.anchor}` : page.url, text: s.text })),
 }));
-const refused = (status, error) => ({ status, headers: { "content-type": "application/json; charset=utf-8", ...NO_STORE }, body: JSON.stringify({ error }) });
-async function readQuestion(req) {
-    // A page of another site can't send this type without asking first, and gets no answer to that.
-    if ((req.header("content-type") ?? "").split(";")[0].trim().toLowerCase() !== "application/json")
-        return { refusal: refused(415, "The question has the wrong type") };
-    if (!["same-origin", null].includes(req.header("sec-fetch-site")))
-        return { refusal: refused(403, "Only pages of these docs can ask") };
-    const body = await req.body?.();
-    if (!body || body.length > MOST)
-        return { refusal: refused(413, "The question is too long") };
-    try {
-        const asked = JSON.parse(new TextDecoder().decode(body));
-        if (asked && typeof asked === "object")
-            return { asked };
+/** What to send a model for a question: the same as `askAi` gives its function. */
+export function prepareIn(corpus, asked, { title, rules, instructions, contextCharacters }) {
+    return DoclyCore.prepareAnswer(corpus, asked, { title, rules, instructions, budget: contextCharacters });
+}
+const HOUR = 3_600_000;
+/** How many questions there may still be: from one reader in an hour, and from everyone in a day. */
+export class Questions {
+    ai;
+    hour;
+    day;
+    constructor(ai) {
+        this.ai = ai;
+        this.hour = ai.perReaderPerHour ? new Limit(ai.perReaderPerHour, HOUR) : null;
+        this.day = ai.perDay ? new Limit(ai.perDay, 24 * HOUR) : null;
     }
-    catch { /* said below */ }
-    return { refusal: refused(400, "The question isn't complete") };
+    /** Null when there is room. */
+    refusal(req) {
+        const seconds = Math.max(this.hour?.wait(this.who(req)) ?? 0, this.day?.wait("") ?? 0);
+        return seconds ? refused(429, "There have been too many questions. Try again later.", { code: "limit", headers: { "retry-after": String(seconds) } }) : null;
+    }
+    count(req) {
+        this.hour?.count(this.who(req));
+        this.day?.count("");
+    }
+    who(req) {
+        return this.ai.reader ? String(this.ai.reader(req.request) ?? "") : readerOf(req.address?.());
+    }
 }
 const isResponse = (x) => typeof Response !== "undefined" && x instanceof Response;
 async function* pieces(answer) {
@@ -85,23 +96,36 @@ function stream(first, rest, failed) {
     });
 }
 /** Answers a reader's question: Docly finds the pages and writes the rules, and the site's `answer` asks its model. */
-export async function answerQuestion(site, ai, corpus, req, report) {
+export async function answerQuestion(site, ai, questions, corpus, req, report) {
     if (req.method !== "POST")
         return refused(405, "Send a question with POST");
-    const read = await readQuestion(req);
+    // First, as even finding the pages is work.
+    const enough = questions.refusal(req);
+    if (enough)
+        return enough;
+    const read = await readJson(req, MOST, "question", site.allowed);
     if ("refusal" in read)
         return read.refusal;
-    const { error, ...prepared } = DoclyCore.prepareAnswer(await corpus(), read.asked, { title: site.title, instructions: ai.instructions, budget: ai.contextCharacters });
-    if (error)
-        return refused(400, error);
     const failed = (e) => report("couldn't answer a question", e);
     try {
-        const question = { ...prepared, messages: prepared.messages, request: req.request, signal: req.signal };
+        const { error, ...prepared } = prepareIn(await corpus(), read.sent, { ...ai, title: site.title });
+        if (error)
+            return refused(400, error);
+        // Others may have asked in the meantime.
+        const late = questions.refusal(req);
+        if (late)
+            return late;
+        questions.count(req);
+        const question = { ...prepared, request: req.request, signal: req.signal };
         const answer = await ai.answer(question);
         if (isResponse(answer))
             return { status: answer.status, headers: { "content-type": answer.headers.get("content-type") ?? "text/plain; charset=utf-8", ...NO_STORE }, body: answer.body ?? "" };
         const rest = pieces(answer);
-        const first = await rest.next();
+        let first = await rest.next();
+        while (!first.done && !first.value)
+            first = await rest.next();
+        if (first.done)
+            throw new Error("the model gave no text");
         return { status: 200, headers: { "content-type": "text/plain; charset=utf-8", ...NO_STORE }, body: stream(first, rest, failed) };
     }
     catch (e) {

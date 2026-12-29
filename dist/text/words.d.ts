@@ -290,6 +290,7 @@ export declare const EN: {
     askPagePlaceholder: string;
     addNewChat: string;
     clearAllChats: string;
+    tooManyQuestions: string;
     shrink: string;
     customizeInWorkbench: string;
     customize: string;

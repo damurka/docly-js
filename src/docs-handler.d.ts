@@ -1,4 +1,4 @@
-import type { HandleRequest, HandleResponse, ResolvedOptionsWithLoaders, SearchResult } from "./types.js";
+import type { AskedQuestion, HandleRequest, HandleResponse, PreparedQuestion, ResolvedOptionsWithLoaders, SearchResult, SearchSettings } from "./types.js";
 export declare function prefersMarkdown(accept: string | null | undefined): boolean;
 export declare const renderOAuthRedirect: () => string;
 /** Says what went wrong in the server's log, at most once a minute. Readers never see it: it can name private hosts. */
@@ -8,6 +8,8 @@ export declare class DocsHandler {
     private site;
     private redirectsChecked;
     private corpora;
+    private questions;
+    private feedback;
     constructor(site: ResolvedOptionsWithLoaders);
     /** Null for an address that isn't the site's. */
     handle(req: HandleRequest): Promise<HandleResponse | null>;
@@ -18,6 +20,8 @@ export declare class DocsHandler {
         language?: string;
         budget?: number;
     }, req: HandleRequest | null): Promise<SearchResult[]>;
+    /** What to send a model for a question. */
+    prepare(asked: AskedQuestion, settings: SearchSettings, req: HandleRequest | null): Promise<PreparedQuestion>;
     private corpus;
     /** All of the site's text in one file. */
     private corpusFile;

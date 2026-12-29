@@ -1,4 +1,4 @@
-import type { DoclyOptions } from "./index.js";
+import type { CreateAskOptions, DoclyOptions } from "./index.js";
 interface IncomingMessage {
     url?: string;
     originalUrl?: string;
@@ -8,7 +8,10 @@ interface IncomingMessage {
     headers: Record<string, string | string[] | undefined>;
     socket?: {
         encrypted?: boolean;
+        remoteAddress?: string;
     };
+    /** Express's own, which follows its "trust proxy" setting. */
+    ip?: string;
 }
 interface ServerResponse {
     headersSent?: boolean;
@@ -19,4 +22,6 @@ interface ServerResponse {
 }
 type NextFunction = (err?: unknown) => void;
 export declare function docly(options?: DoclyOptions): (req: IncomingMessage, res: ServerResponse, next?: NextFunction) => Promise<void>;
+/** Answers readers' questions about docs that another app serves. `corpusUrl` is the full address of their `ai/corpus.json`. */
+export declare function doclyAsk(corpusUrl: string, options: CreateAskOptions): (req: IncomingMessage, res: ServerResponse, next?: NextFunction) => Promise<void>;
 export default docly;

@@ -1,3 +1,5 @@
+import type { AskAiOptions, DoclyFeedback } from "./ask-types.js";
+export type * from "./ask-types.js";
 export type ThemePreset = "default" | "purple" | "ocean" | "forest" | "solarized" | "sunset" | "mono";
 export type Language = "curl" | "csharp" | "javascript" | "python" | "go" | "java" | "php" | "ruby" | "kotlin" | "swift" | "rust" | "powershell";
 export type SpecSource = string | object | ((request: unknown) => object | string | Promise<object | string>);
@@ -59,37 +61,7 @@ export interface BookOptions {
     move?: Record<string, string>;
     introduction?: boolean;
 }
-export interface AskAiOptions {
-    /** Asks your model. Give the answer as text, as pieces of text while they come, or as a Response of your own. */
-    answer: (question: DoclyQuestion) => DoclyAnswer | Promise<DoclyAnswer>;
-    /** Your own rules for the assistant, after Docly's. */
-    instructions?: string;
-    /** The most characters of your docs to send with a question (default 24000, about 6000 tokens). */
-    contextCharacters?: number;
-}
 export type DoclyAnswer = string | AsyncIterable<string> | Iterable<string> | Response;
-export interface DoclyQuestion {
-    /** What the reader wrote. */
-    question: string;
-    /** The language of the page they are on. */
-    language: string;
-    /** What to tell the model first: how to answer, and the pages to answer from. */
-    system: string;
-    /** The last few messages, ending with the question. */
-    messages: Array<{
-        role: "user" | "assistant";
-        content: string;
-    }>;
-    /** The pages in `system`, the best first. */
-    sources: Array<{
-        title: string;
-        url: string;
-    }>;
-    /** The reader's request, as your framework has it. */
-    request: unknown;
-    /** Stops when the reader leaves or stops the answer. */
-    signal?: AbortSignal;
-}
 export interface SearchResult {
     title: string;
     url: string;
@@ -141,7 +113,10 @@ export interface DoclyOptions {
     askAiOwnModel?: boolean;
     openInAi?: boolean;
     book?: boolean | BookOptions;
+    /** Where "Was this page helpful?" sends its answers, when your own server receives them. */
     feedbackEndpoint?: string;
+    /** Receive those answers here, and add them to this file or give them to this function. Needs a server. */
+    feedback?: string | ((feedback: DoclyFeedback, request: any) => unknown);
     /** Where guides are, below the docs: "guides", or "" for the root. A site with only guides has them at the root. */
     guidesRoute?: string;
     prefixDefaultLocale?: boolean;
@@ -252,6 +227,7 @@ export interface ResolvedOptions {
     openInAi: boolean;
     book: BookOptions | null;
     feedbackEndpoint: string | null;
+    feedback: string | ((feedback: DoclyFeedback, request: any) => unknown) | null;
     guidesRoute: string;
     /** They were below /guides in earlier versions, so those addresses lead to the new ones. */
     guidesMoved: boolean;
@@ -319,6 +295,8 @@ export interface HandleRequest {
     method?: string;
     /** All of what was sent; null when that is too much. */
     body?: () => Promise<Uint8Array | null>;
+    /** The reader's address, where the framework knows it. */
+    address?: () => string | null | undefined;
     /** Stops when the reader leaves. */
     signal?: AbortSignal;
 }

@@ -285,6 +285,7 @@
   "askPagePlaceholder": "Ask a question about the page",
   "addNewChat": "Add new chat",
   "clearAllChats": "Clear all chats",
+  "tooManyQuestions": "You've reached the limit for questions. Try again later.",
   "shrink": "Shrink",
   "customizeInWorkbench": "Customize in Workbench",
   "customize": "Customize",

@@ -1,6 +1,8 @@
+import { AskHandler } from "./ask-remote.js";
 import { DocsHandler } from "./docs-handler.js";
 import { resolvedOnce } from "./options.js";
 import { readAll } from "./proxy.js";
+import { searchOf } from "./search.js";
 export { prefersMarkdown, renderOAuthRedirect, report } from "./docs-handler.js";
 /** Answers a request for a site; null for an address that isn't the site's. */
 export const handle = (resolved, req) => handlerOf(resolved).handle(req);
@@ -27,18 +29,31 @@ function fromRequest(request) {
 }
 /**
  * Searches the docs from your own code, such as an assistant's: the sections that best match a question. It takes the
- * same options as the docs. `request` is needed when your OpenAPI document depends on it.
+ * same options as the docs, or the full address of the `ai/corpus.json` of docs that another app serves. `request` is
+ * needed when your OpenAPI document depends on it. Its `prepare` gives what to send a model for a reader's question.
  */
-export function createSearch(options = {}) {
-    const docs = new DocsHandler(resolvedOnce(options));
-    return (question, { request, ...rest } = {}) => docs.search(question, rest, request ? fromRequest(request) : null);
-}
+export const createSearch = (source = {}, settings = {}) => searchOf(source, settings, fromRequest);
 export function createHandler(options = {}) {
+    if (options.askAi)
+        knowsReaders(options.askAi);
     const docs = new DocsHandler(resolvedOnce(options));
     return async function doclyHandler(request) {
         const r = await docs.handle(fromRequest(request));
-        if (!r)
-            return new Response("Not found", { status: 404 });
-        return new Response(r.status === 304 || r.status === 204 ? null : r.body, { status: r.status, headers: r.headers });
+        return r ? toResponse(r) : new Response("Not found", { status: 404 });
     };
 }
+/**
+ * Answers readers' questions about docs that another app serves. `corpusUrl` is the full address of their `ai/corpus.json`.
+ * Set `askAiEndpoint` there to the address where you serve this.
+ */
+export function createAsk(corpusUrl, options) {
+    knowsReaders(options);
+    const docs = new AskHandler(corpusUrl, options);
+    return async (request) => toResponse(await docs.handle(fromRequest(request)));
+}
+/** A Request doesn't say who sent it. Without that, one reader could use up everyone's questions. */
+function knowsReaders(ai) {
+    if (ai.perReaderPerHour && !ai.reader)
+        throw new Error('docly: askAi.perReaderPerHour needs askAi.reader here, which says who is asking. Behind a proxy that sets it: reader: (request) => request.headers.get("x-forwarded-for")');
+}
+const toResponse = (r) => new Response(r.status === 304 || r.status === 204 ? null : r.body, { status: r.status, headers: r.headers });

@@ -10,15 +10,15 @@ Add an **Ask AI** button to your docs. Readers type a question and get an answer
 ![A question about placing an order, answered beside the page](/images/ask-ai-light.webp#light)
 ![A question about placing an order, answered beside the page](/images/ask-ai-dark.webp#dark)
 
-Docly makes the button and the chat. The answers come from an AI model, such as Claude or GPT, that you or your readers pay for.
+Docly makes the button and the chat. The answers come from an AI model that you or your readers pay for. Any AI works: Docly hands the question to yours.
 
 ## Choose a way
 
 | | [The reader's own key](#use-the-readers-own-key) | [Docly on your server](#answer-from-your-server) | [Your own endpoint](#use-your-own-endpoint) |
 |---|---|---|---|
-| Good for | Developers who already have a key | Docs that run in your app | Static sites, or full control |
+| Good for | Developers who already have a key | Docs that run in your app, or [in another app](#when-your-docs-are-in-another-app) | Full control |
 | Who pays for answers | The reader | You | You |
-| Who finds the right pages | Docly | Docly | You |
+| What you write | One setting | One line, or a small function | All of it |
 | Set | `askAiOwnModel` | `askAi` | `askAiEndpoint` |
 
 New to this? Start with the reader's own key. It's one line. You can add it to one of the others, and readers then choose.
@@ -67,20 +67,74 @@ From their own account: [Anthropic](https://platform.claude.com) or [OpenAI](htt
 
 For docs that run in your app: Express, Next.js, another JavaScript server or ASP.NET Core.
 
-Docly finds the pages that match the question and writes the instructions. You write one small function that sends them to your model. The answer appears as it's written.
+Docly does the part about your docs, and your app does the part about AI:
+
+| Docly | Your app |
+|---|---|
+| Finds the pages that match the question | Asks its AI, in any way it likes |
+| Writes the instructions | |
+| Shows the answer as it's written | |
+
+Docly never sees your AI's address, key or format. So a gateway, a company service, a library or a model on your own server all work.
 
 ```mermaid
 sequenceDiagram
   participant R as Reader
   participant D as Docly, in your app
-  participant F as Your function
-  participant M as AI model
+  participant A as Your code
+  participant M as Your AI
   R->>D: Asks a question
   D->>D: Finds the best pages
-  D->>F: Instructions, pages and question
-  F->>M: The same
+  D->>A: Instructions, pages and question
+  A->>M: In your own way
   M-->>R: The answer, as it's written
 ```
+
+### Give the question to your own code
+
+Here `askYourAi` stands for what your app uses today:
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  guides: "guides",
+  askAi: {
+    answer: ({ system, messages }) => askYourAi(system, messages),
+  },
+});
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides").WithAskAi(
+    (question, stop) => yourAi.AskAsync(question.System, question.Messages, stop)));
+```
+:::
+
+Give the answer back as text, or in pieces as they come. For pieces, return an async iterator (`IAsyncEnumerable<string>` in C#). Readers then see it being written.
+
+### Or use the AI your .NET app already has
+
+Does your app register an `IChatClient`, from `Microsoft.Extensions.AI`? Then you write no function. Turn Ask AI on:
+
+:::tabs
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides").WithAskAi());
+```
+@tab appsettings.json
+Docly reads this file when `Program.cs` has `builder.Services.AddDocly();`.
+
+```json
+{ "Docly": { "AskAi": { "Enabled": true } } }
+```
+:::
+
+Docly never uses it unless you ask, as each answer costs you money.
+
+### If your app has no AI yet
+
+Most AI services have a library. This example uses Anthropic's. With another one, only the function changes:
 
 :::tabs
 @tab JavaScript
@@ -106,34 +160,18 @@ async function* answer({ system, messages, signal }) {
     if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
 }
 
-app.use("/docs", docly({ spec: "/openapi.json", guides: "guides", askAi: { answer } }));
+app.use("/docs", docly({ guides: "guides", askAi: { answer } }));
 ```
 @tab C#
-`IChatClient` comes from the `Microsoft.Extensions.AI` package. Most AI providers have a library for it.
+Add the `IChatClient` that your AI service's library gives you, and then turn Ask AI on as above:
 
 ```csharp title="Program.cs"
-using System.Runtime.CompilerServices;
-using Docly.AspNetCore;
-using Microsoft.Extensions.AI;
-
-app.MapDocly("/docs", o => o.WithGuides("guides").WithAskAi(Answer));
-
-static async IAsyncEnumerable<string> Answer(DoclyQuestion question, [EnumeratorCancellation] CancellationToken stop)
-{
-    var model = question.HttpContext.RequestServices.GetRequiredService<IChatClient>();
-    List<ChatMessage> messages = [new(ChatRole.System, question.System)];
-    foreach (var m in question.Messages) messages.Add(new(new ChatRole(m.Role), m.Content));
-
-    await foreach (var piece in model.GetStreamingResponseAsync(messages, cancellationToken: stop))
-        yield return piece.Text;
-}
+builder.Services.AddSingleton<IChatClient>(/* from your AI service's library */);
 ```
 :::
 
-Any model works. Your function can also return the whole answer at once, as text.
-
 :::warning Add a limit before you publish
-Every question costs you money. See [public docs](public-ask-ai.md#limit-docly-on-your-server).
+Every question costs you money. With a function of your own, there's no limit until you set one. See [Limit the questions](#limit-the-questions).
 :::
 
 ### What your function gets
@@ -161,7 +199,7 @@ askAi: {
 ```
 @tab C#
 ```csharp
-o.WithAskAi(Answer, ai =>
+o.WithAskAi(ai =>
 {
     ai.Instructions = "For billing questions, send readers to support@acme.dev.";
     ai.ContextCharacters = 24_000;
@@ -170,6 +208,76 @@ o.WithAskAi(Answer, ai =>
 :::
 
 `contextCharacters` is how much of your docs goes with each question. 24,000 characters is about 6,000 tokens. Less costs less, and more can answer harder questions.
+
+To write all of the rules yourself, use `rules`. They take the place of Docly's:
+
+:::tabs
+@tab JavaScript
+```js
+askAi: {
+  answer,
+  rules: `You are Acme's assistant. Answer only from the pages below, and don't guess.
+Start with one sentence that answers the question. Then give the steps.
+Answer in the language of the question.`,
+}
+```
+@tab C#
+```csharp
+o.WithAskAi(ai => ai.Rules = """
+    You are Acme's assistant. Answer only from the pages below, and don't guess.
+    Start with one sentence that answers the question. Then give the steps.
+    Answer in the language of the question.
+    """);
+```
+:::
+
+Docly still adds the pages. Say that the assistant must answer only from them, or it will use what it knows from elsewhere.
+
+### Limit the questions
+
+With an `IChatClient`, everyone together can ask 500 questions a day unless you change it. With your own function, there's no limit until you set one:
+
+:::tabs
+@tab Express
+```js
+app.set("trust proxy", 1);   // only behind one proxy, such as Caddy or nginx
+
+app.use("/docs", docly({ guides: "guides", askAi: { answer, perReaderPerHour: 10, perDay: 500 } }));
+```
+@tab Next.js
+```js
+askAi: {
+  answer,
+  perReaderPerHour: 10,
+  perDay: 500,
+  // Who is asking. This header is safe only when your host sets it, as Vercel does.
+  reader: (request) => request.headers.get("x-forwarded-for"),
+}
+```
+@tab C#
+```csharp
+o.WithAskAi(ai =>
+{
+    ai.PerReaderPerHour = 10;
+    ai.PerDay = 500;
+});
+```
+@tab appsettings.json
+```json
+{ "Docly": { "AskAi": { "PerReaderPerHour": 10, "PerDay": 500 } } }
+```
+:::
+
+| Setting | What it does |
+|---|---|
+| `perReaderPerHour` | Stops one person using it all |
+| `perDay` | Keeps your bill small. It's for everyone together |
+
+A reader who reaches a limit is asked, in their language, to try again later.
+
+- **Readers are told apart by their address.** People in one office can share one. For signed-in readers, let `reader` return their id instead.
+- **Behind a proxy,** your app must know readers' own addresses, or they all count as one. That's `trust proxy` in Express, and [`UseForwardedHeaders`](public-ask-ai.md) in ASP.NET Core.
+- **The counts are in your app's memory.** They start again when it restarts, and each server has its own.
 
 ### Tell the assistant more about a page
 
@@ -213,6 +321,120 @@ app.MapGet("/find", async (string q, DoclySearch search, HttpContext http) =>
 :::
 
 It looks for the words of the question, and gives the best parts of your pages. `budget` is the most characters to bring.
+
+### When your docs are in another app
+
+Your website can serve the docs while another app, such as your API, answers the questions.
+
+:::steps
+### Turn on the corpus where your docs are
+
+It's [one file with all of your pages](ai-tools.md#give-your-own-assistant-one-file), at `ai/corpus.json`. Static sites can have it too.
+
+:::tabs
+@tab JavaScript
+```js
+docly({ guides: "guides", corpus: true });
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides").WithCorpus());
+```
+:::
+
+### Answer in the other app
+
+It takes the same function as [docs in one app](#give-the-question-to-your-own-code):
+
+:::tabs
+@tab Express
+```js title="api/server.js"
+import { doclyAsk } from "@damurka/docly/express";
+
+app.use("/ai/ask", doclyAsk("https://acme.dev/docs/ai/corpus.json", {
+  answer: ({ system, messages }) => askYourAi(system, messages),
+  perDay: 500,
+}));
+```
+@tab Next.js
+```js title="app/ai/ask/route.js"
+import { createAsk } from "@damurka/docly";
+
+const ask = createAsk("https://acme.dev/docs/ai/corpus.json", {
+  answer: ({ system, messages }) => askYourAi(system, messages),
+  perDay: 500,
+});
+
+export { ask as POST, ask as OPTIONS };
+```
+@tab C#
+```csharp title="Api/Program.cs"
+// With the IChatClient your app has
+app.MapDoclyAsk("/ai/ask", "https://acme.dev/docs/ai/corpus.json");
+
+// Or with your own code
+app.MapDoclyAsk("/ai/ask", "https://acme.dev/docs/ai/corpus.json",
+    (question, stop) => yourAi.AskAsync(question.System, question.Messages, stop),
+    ai => ai.PerDay = 500);
+```
+:::
+
+### Tell your docs where to ask
+
+:::tabs
+@tab JavaScript
+```js
+docly({ guides: "guides", corpus: true, askAiEndpoint: "https://api.acme.dev/ai/ask" });
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides").WithCorpus().WithAskAi("https://api.acme.dev/ai/ask"));
+```
+:::
+:::
+
+- **Your docs may ask from their own address,** the one in the first line. If readers open them at another address, add it: `origins: ["https://acme.dev"]`, or `ai.Origins.Add("https://acme.dev")` in C#.
+- **It stays up to date.** Once a minute at most, it asks whether the file has changed.
+- **When the docs can't be reached,** it uses the last copy.
+
+#### Do it yourself
+
+For an app with its own rules for who may ask what, Docly can prepare the question and leave the rest to you:
+
+:::tabs
+@tab JavaScript
+```js
+import { createSearch } from "@damurka/docly";
+
+const search = createSearch("https://acme.dev/docs/ai/corpus.json");
+
+app.post("/ai/ask", express.json({ limit: "1mb" }), async (req, res) => {
+  const { error, system, messages } = await search.prepare(req.body);
+  if (error) return res.status(400).json({ error });
+  res.json({ answer: await askYourAi(system, messages) });
+});
+```
+@tab C#
+```csharp
+builder.Services.AddDoclySearch("https://acme.dev/docs/ai/corpus.json");
+
+app.MapPost("/ai/ask", async (AskRequest request, DoclySearch search, YourAi ai, CancellationToken stop) =>
+{
+    var ready = await search.PrepareAsync(new(request.Question)
+    {
+        PageUrl = request.Context?.Url,
+        PageMarkdown = request.Context?.Markdown,
+        Language = request.Locale,
+        History = request.History,
+    }, stop: stop);
+    if (ready.Error is not null) return Results.BadRequest(new { error = ready.Error });
+    return Results.Ok(new { answer = await ai.AskAsync(ready.System, ready.Messages, stop) });
+});
+
+record AskRequest(string Question, AskContext? Context, List<DoclyMessage>? History, string? Locale);
+record AskContext(string? Url, string? Markdown);
+```
+:::
 
 ## Use your own endpoint
 

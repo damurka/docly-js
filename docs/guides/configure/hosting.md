@@ -122,7 +122,36 @@ These are ready without any setup:
 - :icon[file] **Complete pages** Each has a title, description and canonical link.
 - :icon[alert] **Real 404s** For addresses that don't exist, with links to the pages the reader may have meant.
 - :icon[search] **`robots.txt`** When the docs are at the root of the site.
+- :icon[list] **Facts about each page** As JSON-LD, which search engines can use to show the pages above it.
 :::
+
+The facts come from what you already wrote. For this guide:
+
+```markdown title="refunds.md"
+---
+title: Refunds
+description: Give money back.
+author: Ada Mwangi
+date: 2026-01-02
+updated: 2026-03-04
+---
+```
+
+the page has, among others:
+
+```json
+{
+  "@type": "TechArticle",
+  "headline": "Refunds",
+  "description": "Give money back.",
+  "url": "https://docs.acme.dev/refunds",
+  "datePublished": "2026-01-02",
+  "dateModified": "2026-03-04",
+  "author": [{ "@type": "Person", "name": "Ada Mwangi" }]
+}
+```
+
+On a static site, [set `siteUrl`](../get-started/static-site.md) to get them: they need complete addresses.
 
 ## Which address Docly loads your document from
 

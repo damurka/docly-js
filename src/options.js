@@ -1,6 +1,7 @@
 import { DoclyCore } from "../dist/core.js";
 import { hostRule } from "./hosts.js";
 import { DocumentLoader, isFullAddress } from "./loader.js";
+import { checkAskAi } from "./limits.js";
 import { unknownSettings } from "./mistakes.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
@@ -58,10 +59,17 @@ export function resolveOptions(options = {}) {
         if (typeof value !== "string")
             throw new Error(`docly: auth.values["${name}"] must be text.`);
     if (o.askAi) {
-        if (typeof o.askAi.answer !== "function")
-            throw new Error("docly: askAi needs answer, a function that asks your model.");
         if (o.askAiEndpoint)
             throw new Error("docly: use askAi or askAiEndpoint, not both.");
+        checkAskAi(o.askAi);
+    }
+    if (o.feedback) {
+        if (!["string", "function"].includes(typeof o.feedback))
+            throw new Error("docly: feedback must be a file or a function.");
+        if (o.feedbackEndpoint)
+            throw new Error("docly: use feedback or feedbackEndpoint, not both.");
+        if (typeof o.feedback === "string" && isFullAddress(o.feedback))
+            throw new Error("docly: feedback is a file or a function. For an address, use feedbackEndpoint.");
     }
     const fields = o.corpus && typeof o.corpus === "object" ? o.corpus.fields ?? [] : [];
     if (!Array.isArray(fields) || fields.some((f) => typeof f !== "string"))
@@ -102,6 +110,7 @@ export function resolveOptions(options = {}) {
         openInAi: !!o.openInAi,
         book: o.book === true ? {} : o.book && typeof o.book === "object" ? o.book : null,
         feedbackEndpoint: o.feedbackEndpoint ?? null,
+        feedback: o.feedback || null,
         guidesRoute: o.guidesRoute === undefined || o.guidesRoute === null
             ? guidesOnly ? "" : "guides"
             : String(o.guidesRoute).replace(/^\/+|\/+$/g, ""),
@@ -143,7 +152,7 @@ export function resolveOptions(options = {}) {
     };
 }
 const LOCALE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
-const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "_ask", "_proxy", "oauth2-redirect"];
+const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "_ask", "_feedback", "_proxy", "oauth2-redirect"];
 function resolveLocales(list, documents) {
     const names = DoclyCore.I18n.NAMES;
     const out = (list ?? []).map((l) => {
@@ -191,7 +200,7 @@ export function clientConfig(resolved, documentName) {
             ? { endpoint: resolved.askAi ? `${base}/_ask` : resolved.askAiEndpoint || null, ownModel: resolved.askAiOwnModel }
             : null,
         openInAi: resolved.openInAi,
-        feedback: resolved.feedbackEndpoint ? { endpoint: resolved.feedbackEndpoint } : null,
+        feedback: resolved.feedback || resolved.feedbackEndpoint ? { endpoint: resolved.feedback ? `${base}/_feedback` : resolved.feedbackEndpoint } : null,
         guidesRoute: resolved.guidesRoute,
         ...(resolved.guidesMoved ? { guidesMoved: true } : {}),
         prefixDefaultLocale: resolved.prefixDefaultLocale,

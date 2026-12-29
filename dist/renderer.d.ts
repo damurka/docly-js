@@ -123,6 +123,14 @@ export interface Renderer {
     };
     markdownHref: (route: any) => string;
     skillsIndex: () => string;
+    agentSkillsIndex: (siteUrl: any) => string;
+    structuredData: (route: any, page: {
+        title: string;
+        description: string;
+        image: string;
+        url: string;
+        full: (url: string) => string;
+    }) => any;
     skillMarkdown: (name: any) => string;
     skillList: () => any;
     robotsTxt: (siteUrl: any) => string;
@@ -192,6 +200,8 @@ export type { Asked, AskSettings, Corpus, Excerpt, Prepared, SearchOptions };
 export declare const buildCorpus: (input: any) => Corpus;
 /** The same with full addresses, for a site that doesn't say what its own is. */
 export declare const corpusAt: (corpus: Corpus, origin: string) => Corpus;
+/** The corpus in another app's file. */
+export declare const readCorpus: (text: string) => Corpus;
 /** The sections that best match a question, by page, the best first. */
 export declare const searchCorpus: (corpus: Corpus, question: string, options?: SearchOptions) => Excerpt[];
 /** What to send a model for a reader's question: the rules with the pages to answer from, and the messages. */
@@ -206,6 +216,7 @@ export declare const json: {
     parseSpec: (text: string) => string;
     proxyRules: (inputJson: string) => string;
     holdCorpus: (inputJson: string) => string;
+    loadCorpus: (text: string) => string;
     corpusAt: (origin: string) => string;
     searchCorpus: (question: string, optionsJson: string) => string;
     prepareAnswer: (askedJson: string, settingsJson: string) => string;

@@ -130,14 +130,16 @@ A site with `GuidesOnly` that names no `GuidesPath` uses a folder called `conten
 
 | Property | Method | Default | What it does |
 |---|---|---|---|
-| `AskAi` | `WithAskAi` | none | [Answers from your app](ask-ai.md#answer-from-your-server): `Instructions`, `ContextCharacters` and `RateLimitPolicy` |
+| `AskAi` | `WithAskAi` | none | [Answers from your app](ask-ai.md#answer-from-your-server): `Enabled` for the `IChatClient` you have, `Rules`, `Instructions`, `ContextCharacters`, `PerReaderPerHour`, `PerDay`, `Reader` and `RateLimitPolicy` |
 | `AskAiEndpoint` | `WithAskAi` | none | [Ask AI](ask-ai.md) through an endpoint of your own |
 | `AskAiOwnModel` | | `false` | Let readers use their own model |
 | `OpenInAi` | | `false` | "Open in ChatGPT" and "Open in Claude" |
 | `Corpus`, `CorpusFields` | `WithCorpus` | `false` | [All your pages in one file](ai-tools.md#give-your-own-assistant-one-file) for your own assistant |
 | `LlmsInstructions` | `WithLlmsInstructions` | none | Guidance for AI agents in `llms.txt` |
 | `ContentSignal` | `WithContentSignal` | none | Your terms for AI use, in `robots.txt` |
-| `FeedbackEndpoint` | `WithFeedback` | none | See [Feedback](feedback.md) |
+| `SaveFeedback` | `WithFeedback` | none | Gives ["Was this page helpful?"](feedback.md) answers to your function |
+| `FeedbackFile` | `WithFeedbackFile` | none | Adds those answers to a file |
+| `FeedbackEndpoint` | `WithFeedback` | none | Sends those answers to your own endpoint |
 | `Personalize` | `WithPersonalization` | none | See [Personalisation](personalisation.md) |
 | `PersonalizeEndpoint` | | none | The same, from an endpoint of your own |
 

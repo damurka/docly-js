@@ -10,8 +10,73 @@ Ask "Was this page helpful?" at the end of each guide.
 ![The end of a guide: “Was this page helpful?” with Yes and No](/images/guide-end-light.webp#light)
 ![The end of a guide: “Was this page helpful?” with Yes and No](/images/guide-end-dark.webp#dark)
 
-:::steps
-### Turn it on
+## Choose a way
+
+| | Good for | Set |
+|---|---|---|
+| [A file](#save-to-a-file) | An app on one server | `feedback`, or `FeedbackFile` in .NET |
+| [Your function](#save-to-your-database) | A database | `feedback`, or `WithFeedback` in .NET |
+| [Your own endpoint](#use-your-own-endpoint) | Static sites | `feedbackEndpoint` |
+
+## Save to a file
+
+:::tabs
+@tab JavaScript
+```js
+docly({ guides: "guides", feedback: "feedback.jsonl" });
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides").WithFeedbackFile("feedback.jsonl"));
+```
+@tab appsettings.json
+```json
+{ "Docly": { "FeedbackFile": "feedback.jsonl" } }
+```
+:::
+
+Each answer is a line in the file:
+
+```json
+{"page":"get-started/install","helpful":true,"locale":"en","at":"2026-12-29T10:00:00.000Z"}
+```
+
+:::warning Keep the file private
+Don't put it in a folder that your site shows to everyone, such as `public` or `wwwroot`. Some hosts also empty the disk when they restart your app. Use a database there.
+:::
+
+## Save to your database
+
+:::tabs
+@tab JavaScript
+```js
+docly({
+  guides: "guides",
+  feedback: async ({ page, helpful, locale, at }) => {
+    await db.query("INSERT INTO feedback VALUES ($1, $2, $3, $4)", [page, helpful, locale, at]);
+  },
+});
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithGuides("guides").WithFeedback(async (feedback, stop) =>
+{
+    var db = feedback.HttpContext.RequestServices.GetRequiredService<ShopDbContext>();
+    db.Feedback.Add(new Feedback(feedback.Page, feedback.Helpful, feedback.Locale, feedback.At));
+    await db.SaveChangesAsync(stop);
+}));
+```
+:::
+
+`locale` is `null` when the site has one language.
+
+With a file or a function, Docly checks each answer first:
+
+- The page must exist.
+- One reader can send 60 answers an hour.
+- Nothing about the reader is saved.
+
+## Use your own endpoint
 
 :::tabs
 @tab JavaScript
@@ -24,9 +89,7 @@ app.MapDocly("/docs", o => o.WithGuides("guides").WithFeedback("/docs-feedback")
 ```
 :::
 
-### Save the answers
-
-Docly sends each one to your endpoint as a `POST` request:
+Docly sends each answer to your endpoint as a `POST` request:
 
 ```json
 {
@@ -36,13 +99,8 @@ Docly sends each one to your endpoint as a `POST` request:
   "locale": "en"
 }
 ```
-:::
 
-:::note
-`locale` is `null` when the site has one language.
-:::
-
-## A small endpoint
+### A small endpoint
 
 :::tabs
 @tab Express

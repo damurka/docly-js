@@ -75,6 +75,9 @@ export async function build(args) {
     if (opts.askAi)
         console.warn("docly: askAi needs a server, so this site has no Ask AI. A static site can use askAiEndpoint, or askAiOwnModel.");
     opts.askAi = null;
+    if (opts.feedback)
+        console.warn("docly: feedback needs a server, so this site doesn't ask for any. A static site can use feedbackEndpoint.");
+    opts.feedback = null;
     // The public folder in the content folder is there only when it's needed.
     if (!config.publicDir && opts.publicDir && !existsSync(resolve(dir, opts.publicDir)))
         opts.publicDir = null;
@@ -214,11 +217,16 @@ export async function build(args) {
                 write("404.html", DoclyCore.renderDocument({ ...input, route: "__not-found__" }).html);
             if (doc === loaded[0]) {
                 const index = DoclyCore.renderText({ ...input, route: "" }, "skills.json").body;
-                const skills = JSON.parse(index).skills;
-                if (skills.length) {
+                const agents = DoclyCore.renderText({ ...input, route: "" }, "agent-skills.json").body;
+                const names = (list) => JSON.parse(list).skills.map((s) => s.name);
+                if (names(index).length) {
+                    write(at(".well-known/agent-skills/index.json"), agents);
+                    for (const name of names(agents))
+                        write(at(`.well-known/agent-skills/${name}/SKILL.md`), DoclyCore.renderText({ ...input, route: name }, "skill").body);
+                    // The older address, for programs that still ask for it.
                     write(at(".well-known/skills/index.json"), index);
-                    for (const s of skills)
-                        write(at(`.well-known/skills/${s.name}/SKILL.md`), DoclyCore.renderText({ ...input, route: s.name }, "skill").body);
+                    for (const name of names(index))
+                        write(at(`.well-known/skills/${name}/SKILL.md`), DoclyCore.renderText({ ...input, route: name }, "skill").body);
                 }
             }
             if (opts.book && guides && doc === loaded[0]) {

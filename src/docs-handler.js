@@ -1,6 +1,7 @@
 import { DoclyCore } from "../dist/core.js";
-import { answerQuestion, CorpusStore, searchIn } from "./ask.js";
+import { answerQuestion, CorpusStore, prepareIn, Questions, searchIn } from "./ask.js";
 import { assets, templates } from "../dist/assets.js";
+import { FeedbackBox } from "./feedback.js";
 import { readPublicFile } from "./guides.js";
 import { isFullAddress } from "./loader.js";
 import { missingFolders } from "./mistakes.js";
@@ -59,9 +60,13 @@ export class DocsHandler {
     site;
     redirectsChecked = false;
     corpora;
+    questions;
+    feedback;
     constructor(site) {
         this.site = site;
         this.corpora = new CorpusStore(site);
+        this.questions = site.askAi && new Questions(site.askAi);
+        this.feedback = site.feedback ? new FeedbackBox(site, report) : null;
         void missingFolders(site).then((all) => all.forEach((problem) => console.warn(`docly: ${problem}`)));
         // Redirects can be checked at once, unless a document comes with a request.
         if (site.redirects && site.documents.every((d) => d.spec && typeof d.spec === "object"))
@@ -86,7 +91,9 @@ export class DocsHandler {
         if (path === "/_me")
             return this.reader(req);
         if (path === "/_ask" && this.site.askAi)
-            return answerQuestion(this.site, this.site.askAi, () => this.corpus(req), req, report);
+            return answerQuestion(this.site, this.site.askAi, this.questions, () => this.corpus(req), req, report);
+        if (path === "/_feedback" && this.feedback)
+            return this.feedback.receive(req, () => this.pageInput(this.site.documents[0], req));
         const spec = /^\/_spec\/([^/]+)\.json$/.exec(path);
         if (spec)
             return this.spec(spec[1], req);
@@ -98,6 +105,10 @@ export class DocsHandler {
     /** The sections of the site that best match a question. */
     async search(question, options, req) {
         return searchIn(await this.corpus(req), question, options);
+    }
+    /** What to send a model for a question. */
+    async prepare(asked, settings, req) {
+        return prepareIn(await this.corpus(req), asked, { title: this.site.title, ...this.site.askAi, ...settings });
     }
     async corpus(req) { return this.corpora.get(await this.pageInput(this.site.documents[0], req)); }
     /** All of the site's text in one file. */

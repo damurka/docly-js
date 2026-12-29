@@ -25,7 +25,10 @@ People ask ChatGPT, Claude or their code editor about your product. These tools 
 - :icon[file] **Any page with `.md` added** The page as Markdown.
 - :icon[list] **`llms.txt`** An index for AI tools.
 - :icon[book] **`llms-full.txt`** Everything in one file.
+- :icon[search] **Facts on each page** Its title, dates and authors, [as JSON-LD](hosting.md#search-engines).
 :::
+
+Each page also links to its Markdown and to `llms.txt`, so tools find them without guessing.
 
 See them for this site: [this page as Markdown](/configure/ai-tools.md), [`llms.txt`](/llms.txt) and [`llms-full.txt`](/llms-full.txt).
 
@@ -107,7 +110,30 @@ skill: Use when adding payments to an app.
 1. Install the package …
 ```
 
-Docly then publishes the guide as a skill and lists all of them at `.well-known/skills/index.json`. The best skills are steps with complete code.
+Docly then publishes the guide as a skill. The best skills are steps with complete code.
+
+All your skills are listed at `.well-known/agent-skills/index.json`, as the [Agent Skills discovery draft](https://github.com/cloudflare/agent-skills-discovery-rfc) says:
+
+```json title=".well-known/agent-skills/index.json"
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "take-a-payment",
+      "type": "skill-md",
+      "description": "Use when adding payments to an app.",
+      "url": "https://docs.acme.dev/.well-known/agent-skills/take-a-payment/SKILL.md",
+      "digest": "sha256:9f86d081…"
+    }
+  ]
+}
+```
+
+:::note Docs in a folder, such as `/docs`
+The list is then at `/docs/.well-known/agent-skills/index.json`. Agents look at the start of your domain, so redirect `/.well-known/agent-skills/index.json` to it.
+:::
+
+The older address, `.well-known/skills/index.json`, works too.
 
 ## Give your own assistant one file
 
@@ -149,6 +175,7 @@ app.MapDocly("/docs", o => o.WithCorpus("topics"));
 - **`version`** changes when a page does.
 - **`fields`** are the guide settings to include. Leave it out, with `"corpus": true`, to include none.
 - **[`ai` notes](ask-ai.md#tell-the-assistant-more-about-a-page)** are included too. A translation without its own gets those of the page it translates.
+- **`translationOf`** is the address of the page that a translation comes from.
 - **Hidden pages** aren't in it.
 
 :::warning Anyone who can open your docs can get this file

@@ -1,6 +1,6 @@
 export * from './text.js';
 export * as I18n from './i18n.js';
-export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, buildCorpus, corpusAt, searchCorpus, prepareAnswer, listRoutes, inspect, json, ICONS, LANG_LABELS, } from './renderer.js';
+export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, buildCorpus, corpusAt, readCorpus, searchCorpus, prepareAnswer, listRoutes, inspect, json, ICONS, LANG_LABELS, } from './renderer.js';
 import * as _renderer from './renderer.js';
 import * as _i18n from './i18n.js';
 export declare const DoclyCore: {
@@ -35,6 +35,7 @@ export declare const DoclyCore: {
     };
     buildCorpus: (input: any) => _renderer.Corpus;
     corpusAt: (corpus: _renderer.Corpus, origin: string) => _renderer.Corpus;
+    readCorpus: (text: string) => _renderer.Corpus;
     searchCorpus: (corpus: _renderer.Corpus, question: string, options?: _renderer.SearchOptions) => _renderer.Excerpt[];
     prepareAnswer: (corpus: _renderer.Corpus, asked: _renderer.Asked | null, settings: _renderer.AskSettings) => _renderer.Prepared;
     json: {
@@ -46,6 +47,7 @@ export declare const DoclyCore: {
         parseSpec: (text: string) => string;
         proxyRules: (inputJson: string) => string;
         holdCorpus: (inputJson: string) => string;
+        loadCorpus: (text: string) => string;
         corpusAt: (origin: string) => string;
         searchCorpus: (question: string, optionsJson: string) => string;
         prepareAnswer: (askedJson: string, settingsJson: string) => string;

@@ -118,14 +118,15 @@ A site of guides only (`spec: false`) that names no `guides` uses a folder calle
 
 | Option | Type | Default | What it does |
 |---|---|---|---|
-| `askAi` | `{ answer, instructions, contextCharacters }` | — | [Ask AI](ask-ai.md#answer-from-your-server), answered by your server |
+| `askAi` | `{ answer, rules, instructions, contextCharacters, perReaderPerHour, perDay, reader }` | — | [Ask AI](ask-ai.md#answer-from-your-server), answered by your server |
 | `askAiEndpoint` | `string` | — | [Ask AI](ask-ai.md), through your endpoint |
 | `askAiOwnModel` | `boolean` | `false` | Ask AI, with the reader's own key |
 | `openInAi` | `boolean` | `false` | "Open in ChatGPT" and "Open in Claude" on guides |
 | `corpus` | `true` or `{ fields }` | — | [All your pages in one file](ai-tools.md#give-your-own-assistant-one-file) for your own assistant |
 | `llmsInstructions` | `string` | — | [Advice for AI agents](ai-tools.md#guide-ai-agents) in `llms.txt` |
 | `contentSignal` | `string` | — | Your [terms for AI use](ai-tools.md#set-terms-for-ai-use), in `robots.txt` |
-| `feedbackEndpoint` | `string` | — | Where ["Was this page helpful?"](feedback.md) answers go |
+| `feedback` | file or function | — | Saves answers to ["Was this page helpful?"](feedback.md) |
+| `feedbackEndpoint` | `string` | — | Sends those answers to your own endpoint |
 
 ## Scripts and caching
 

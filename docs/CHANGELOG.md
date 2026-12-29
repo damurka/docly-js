@@ -1,5 +1,21 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.8.0 (30 December 2026)
+
+- New for .NET: Ask AI can use [the `IChatClient` your app already has](/configure/ask-ai#or-use-the-ai-your-net-app-already-has), without a function. There's a limit of 500 questions a day unless you change it
+- New: [one line answers questions about docs that another app serves](/configure/ask-ai#when-your-docs-are-in-another-app): `doclyAsk` for Express, `createAsk` for other servers, and `MapDoclyAsk` in .NET
+- New: `createSearch`, and `AddDoclySearch` in .NET, can also search docs that another app serves. Give them the address of its `ai/corpus.json`
+- Changed: when a model gives no text, readers see that the assistant isn't available, instead of an empty answer
+- New: `prepare` on `createSearch`, and `PrepareAsync` in .NET, give what to send a model for a question
+- New: `rules` [replaces Docly's instructions](/configure/ask-ai#add-your-own-rules) for the assistant. `instructions` still adds to them
+- New: [quotas for Ask AI](/configure/ask-ai#limit-the-questions): `perReaderPerHour` and `perDay`
+- New: Docly can [receive feedback itself](/configure/feedback), and add it to a file or give it to your function
+- Fixed for .NET: with `GuidesOnly` in `appsettings.json`, guides were below `/guides`, the title was "API Reference", and edits took a minute to show in development. Settings in code were right. If your guides moved to `/guides` this way, they move back to the root. To keep them, set `GuidesRoute` to `"guides"`
+- New: every page tells search engines and AI tools [what it is](/configure/hosting#search-engines): its title, dates, authors and the pages above it, as JSON-LD
+- New: [skills](/configure/ai-tools#publish-skills) are also at `.well-known/agent-skills`, the standard's new address, with a check that each file is complete. The old address still works
+- New: every page links to its `llms.txt`, as version 2 of llms.txt asks
+- Changed: in `ai/corpus.json`, a translation always names the page it translates, in `translationOf`
+
 ## 0.7.0 (29 December 2026)
 
 - New: `askAi` [answers readers' questions from your own server](/configure/ask-ai#answer-from-your-server). Docly finds the pages and writes the instructions, and your function asks the model

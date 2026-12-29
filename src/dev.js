@@ -73,6 +73,7 @@ export async function dev(load, port, explain) {
             handler = createHandler({
                 ...site.options,
                 cacheSeconds: 0,
+                ...(site.options.askAi ? { askAi: { reader: () => "you", ...site.options.askAi } } : {}),
                 headScripts: (site.options.headScripts ?? "") + RELOAD,
             });
             base = "/" + String(site.options.basePath ?? "").replace(/^\/+|\/+$/g, "");
