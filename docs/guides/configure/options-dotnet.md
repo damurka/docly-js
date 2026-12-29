@@ -66,19 +66,24 @@ Press `/` to search for an option by name.
 
 | Property | Method | Default | What it does |
 |---|---|---|---|
-| `Title` | `WithTitle` | `"API Reference"` | Page and sidebar title |
+| `Title` | `WithTitle` | `"API Reference"` | Page and sidebar title. With `GuidesOnly`, the default is `"Documentation"` |
 | `OpenApiRoutePattern` | `WithOpenApiRoutePattern` | `"/openapi/{documentName}.json"` | Where your app serves its OpenAPI documents |
 | `DocumentNames` | `WithDocuments` | `v1` | The API's versions. The first is the default |
 | `SpecProvider` | `WithSpecProvider` | none | A function that returns the OpenAPI text |
 | `GuidesPath` | `WithGuides` | none | Folder of Markdown guides |
-| `GuidesRoute` | | `"guides"` | URL segment for guides. `""` puts them at the root |
+| `GuidesRoute` | | `"guides"` | URL segment for guides. `""` puts them at the root, the default with `GuidesOnly` |
 | `GuidesOnly` | | `false` | Serve guides without an API |
 | `ApiReferenceUrl` | | none | Where the API menu leads on a guides-only site |
 | `ChangelogPath` | `WithChangelog` | none | Markdown changelog file |
 | `PublicPath` | | none | Folder of images and other files |
+| `ContentPath` | `WithContent` | see below | One folder with your guides and, in its `public` folder, your images |
 | `AllowHtml` | | `false` | Allow HTML blocks in guides |
 | `EditUrl` | `WithEditUrl` | none | ["Edit this page"](edit-links.md) on each guide |
 | `MermaidUrl` | | jsDelivr | Where diagrams load Mermaid from. `""` turns diagrams off |
+
+:::tip One folder, no settings
+A site with `GuidesOnly` that names no `GuidesPath` uses a folder called `content`, and `content/public` for images. `dotnet publish` [includes it](../get-started/aspnet-core.md#publish-your-guides-with-the-app).
+:::
 
 ## Appearance
 
@@ -125,9 +130,11 @@ Press `/` to search for an option by name.
 
 | Property | Method | Default | What it does |
 |---|---|---|---|
-| `AskAiEndpoint` | `WithAskAi` | none | See [Ask AI](ask-ai.md) |
+| `AskAi` | `WithAskAi` | none | [Answers from your app](ask-ai.md#answer-from-your-server): `Instructions`, `ContextCharacters` and `RateLimitPolicy` |
+| `AskAiEndpoint` | `WithAskAi` | none | [Ask AI](ask-ai.md) through an endpoint of your own |
 | `AskAiOwnModel` | | `false` | Let readers use their own model |
 | `OpenInAi` | | `false` | "Open in ChatGPT" and "Open in Claude" |
+| `Corpus`, `CorpusFields` | `WithCorpus` | `false` | [All your pages in one file](ai-tools.md#give-your-own-assistant-one-file) for your own assistant |
 | `LlmsInstructions` | `WithLlmsInstructions` | none | Guidance for AI agents in `llms.txt` |
 | `ContentSignal` | `WithContentSignal` | none | Your terms for AI use, in `robots.txt` |
 | `FeedbackEndpoint` | `WithFeedback` | none | See [Feedback](feedback.md) |
@@ -143,6 +150,6 @@ Press `/` to search for an option by name.
 | `SiteUrl` | `WithSiteUrl` | the request's | Public address for canonical links and the sitemap |
 | `ServerRendering` | | `true` | Render the API reference on the server. Guides-only sites always are |
 | `FallThrough` | | `false` | Leave addresses that aren't the docs' [to your app](../get-started/aspnet-core.md#share-the-root-with-your-app) |
-| `CacheDuration` | | 1 minute | How long documents, guides and pages are reused |
+| `CacheDuration` | | 1 minute | How long documents, guides and pages [are reused](hosting.md#update-the-docs) |
 | `Analytics` | `WithAnalytics` | none | See [Analytics](analytics.md) |
 | `HeadScripts` | `WithHeadScripts` | none | HTML added to `<head>` |

@@ -60,6 +60,8 @@ function withDates(guides, site) {
 export async function build(args) {
     const site = await readSite(args);
     const { config, dir, rPackage, opts } = site;
+    if (site.problems.length && args.strict)
+        fail(site.problems.join("\n  "));
     const out = resolve(args.out ?? config.out ?? "dist");
     const base = opts.basePath;
     // Both need a server, or would be there for everyone to see.
@@ -70,6 +72,12 @@ export async function build(args) {
         console.warn("docly: auth.values are for `docly dev` only, so they aren't in the built site.");
     if (opts.auth)
         opts.auth.values = {};
+    if (opts.askAi)
+        console.warn("docly: askAi needs a server, so this site has no Ask AI. A static site can use askAiEndpoint, or askAiOwnModel.");
+    opts.askAi = null;
+    // The public folder in the content folder is there only when it's needed.
+    if (!config.publicDir && opts.publicDir && !existsSync(resolve(dir, opts.publicDir)))
+        opts.publicDir = null;
     const checker = new LinkChecker(base, (path) => ["", "/index.html"].some((end) => statSync(join(out, path + end), { throwIfNoEntry: false })?.isFile()), elsewhere(opts));
     const written = new Set();
     const write = (rel, content) => {
@@ -249,6 +257,12 @@ export async function build(args) {
     write("oauth2-redirect/index.html", renderOAuthRedirect());
     // Now that every page is there: links to them get their final address.
     const isPage = (address) => !address.endsWith("/") && `${address}/`.startsWith(`${base}/`) && written.has(`${address.slice(base.length + 1)}/index.html`.replace(/^\//, ""));
+    // A file of your own at this address wins.
+    if (opts.corpus && loaded[0].spec && !(opts.publicDir && existsSync(resolve(dir, opts.publicDir, "ai/corpus.json")))) {
+        const { pages: texts, ...corpus } = DoclyCore.buildCorpus({ cfg: clientConfig(opts, loaded[0].name), spec: loaded[0].spec, specs, guides, changelog, strings: opts.strings, codeLinks: opts.codeLinks, siteUrl, corpus: opts.corpus });
+        const final = (url) => (isPage(decodeURIComponent(url.slice(siteUrl.length))) ? `${url}/` : url);
+        write("ai/corpus.json", JSON.stringify({ ...corpus, pages: texts.map((p) => ({ ...p, url: final(p.url), ...(p.translationOf ? { translationOf: final(p.translationOf) } : {}) })) }));
+    }
     for (const rel of written) {
         const search = /(^|\/)search\.json$/.test(rel);
         if (!search && !rel.endsWith(".html"))
@@ -268,13 +282,15 @@ export async function build(args) {
         console.log(`  R package: ${rPackage.name} ${rPackage.version}`);
     for (const w of rPackage?.warnings ?? [])
         console.warn(`  note:      ${w}`);
+    for (const problem of site.problems)
+        console.warn(`  note:      ${problem}`);
     if (guides)
         console.log(`  guides:    ${guides.length} file${guides.length === 1 ? "" : "s"}`);
     if (moved)
         console.log(`  redirects: ${moved}`);
     if (opts.locales.length > 1)
         console.log(`  locales:   ${opts.locales.map((l) => l.code).join(", ")}`);
-    console.log(`  also:      Markdown for every page, llms.txt, llms-full.txt, search.json, 404.html${siteUrl ? ", sitemap.xml" : ""}`);
+    console.log(`  also:      Markdown for every page, llms.txt, llms-full.txt, search.json, 404.html${siteUrl ? ", sitemap.xml" : ""}${opts.corpus ? ", ai/corpus.json" : ""}`);
     if (!siteUrl)
         console.log("  Add --site-url https://your-docs.example to also write sitemap.xml and absolute canonical links.");
     if (base)

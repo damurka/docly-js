@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync, watch } from "node:fs"
 import { createServer } from "node:http";
 import { basename, dirname, extname, join } from "node:path";
 import { createHandler } from "./index.js";
-import { _readAll } from "./index.js";
+import { _readAll, _writeBody } from "./index.js";
 const EVENTS = "/_docly/changes";
 // Written once per page: reloads it when the server says so, and again when the server comes back.
 const RELOAD = `<script>(() => { let lost = false; const e = new EventSource(${JSON.stringify(EVENTS)}); e.onmessage = () => location.reload(); e.onerror = () => { lost = true; }; e.onopen = () => { if (lost) location.reload(); }; })();</script>`;
@@ -129,9 +129,11 @@ export async function dev(load, port, explain) {
             for (const [name, value] of Object.entries(req.headers))
                 if (typeof value === "string")
                     headers.set(name, value);
-            const answer = await handler(new Request(url, { headers, method: req.method, body: req.method === "POST" ? await _readAll(req) : undefined }));
+            const left = new AbortController();
+            res.on("close", () => left.abort());
+            const answer = await handler(new Request(url, { signal: left.signal, headers, method: req.method, body: req.method === "POST" ? await _readAll(req) : undefined }));
             res.writeHead(answer.status, Object.fromEntries(answer.headers));
-            res.end(Buffer.from(await answer.arrayBuffer()));
+            await _writeBody(answer.body ?? "", res);
         }
         catch (e) {
             res.writeHead(500, { "content-type": "text/html; charset=utf-8" }).end(errorPage(explain(e)));

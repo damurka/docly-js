@@ -59,6 +59,49 @@ export interface BookOptions {
     move?: Record<string, string>;
     introduction?: boolean;
 }
+export interface AskAiOptions {
+    /** Asks your model. Give the answer as text, as pieces of text while they come, or as a Response of your own. */
+    answer: (question: DoclyQuestion) => DoclyAnswer | Promise<DoclyAnswer>;
+    /** Your own rules for the assistant, after Docly's. */
+    instructions?: string;
+    /** The most characters of your docs to send with a question (default 24000, about 6000 tokens). */
+    contextCharacters?: number;
+}
+export type DoclyAnswer = string | AsyncIterable<string> | Iterable<string> | Response;
+export interface DoclyQuestion {
+    /** What the reader wrote. */
+    question: string;
+    /** The language of the page they are on. */
+    language: string;
+    /** What to tell the model first: how to answer, and the pages to answer from. */
+    system: string;
+    /** The last few messages, ending with the question. */
+    messages: Array<{
+        role: "user" | "assistant";
+        content: string;
+    }>;
+    /** The pages in `system`, the best first. */
+    sources: Array<{
+        title: string;
+        url: string;
+    }>;
+    /** The reader's request, as your framework has it. */
+    request: unknown;
+    /** Stops when the reader leaves or stops the answer. */
+    signal?: AbortSignal;
+}
+export interface SearchResult {
+    title: string;
+    url: string;
+    language: string;
+    score: number;
+    /** The parts of the page that match, in the page's order. `url` leads to that heading. */
+    sections: Array<{
+        heading: string;
+        url: string;
+        text: string;
+    }>;
+}
 export interface DoclyOptions {
     basePath?: string;
     spec?: SpecSource | false;
@@ -93,10 +136,13 @@ export interface DoclyOptions {
     }>;
     strings?: Record<string, Record<string, string>>;
     askAiEndpoint?: string;
+    /** Answer readers' questions from the docs: Docly finds the pages, and your function asks the model. Needs a server. */
+    askAi?: AskAiOptions;
     askAiOwnModel?: boolean;
     openInAi?: boolean;
     book?: boolean | BookOptions;
     feedbackEndpoint?: string;
+    /** Where guides are, below the docs: "guides", or "" for the root. A site with only guides has them at the root. */
     guidesRoute?: string;
     prefixDefaultLocale?: boolean;
     allowHtml?: boolean;
@@ -109,7 +155,19 @@ export interface DoclyOptions {
     apiReferenceUrl?: string;
     llmsInstructions?: string;
     contentSignal?: string;
+    /**
+     * A folder with both the guides and, in its `public` folder, the images and other files. A site with only guides uses
+     * "content" when you name no folder.
+     */
+    content?: string | false;
     publicDir?: string;
+    /**
+     * Serve all of the site's text in one file for AI, `ai/corpus.json`. `fields` names the front matter to include. Anyone
+     * who can open the docs can get it.
+     */
+    corpus?: boolean | {
+        fields?: string[];
+    };
     oauth?: DoclyOAuthOptions;
     auth?: DoclyAuthOptions;
     guides?: string | {
@@ -137,6 +195,7 @@ export interface DoclyOptions {
     /** The picture shown when a page is shared (PNG or JPG, 1200 × 630). A guide's `image` replaces it. */
     socialImage?: string;
     splitPages?: boolean | "auto";
+    /** How long documents, guides and the changelog are kept (default 60). While you develop, changes show at once. */
     cacheSeconds?: number;
     /** A Google Analytics measurement ID ("G-…"), a script URL, or a script's `src` with its other attributes. */
     analytics?: string | {
@@ -188,11 +247,14 @@ export interface ResolvedOptions {
     locales: DoclyLocale[];
     strings: Record<string, Record<string, string>> | null;
     askAiEndpoint: string | null;
+    askAi: AskAiOptions | null;
     askAiOwnModel: boolean;
     openInAi: boolean;
     book: BookOptions | null;
     feedbackEndpoint: string | null;
     guidesRoute: string;
+    /** They were below /guides in earlier versions, so those addresses lead to the new ones. */
+    guidesMoved: boolean;
     prefixDefaultLocale: boolean;
     allowHtml: boolean;
     tocPlacement: string;
@@ -204,6 +266,9 @@ export interface ResolvedOptions {
     llmsInstructions: string | null;
     contentSignal: string | null;
     publicDir: string | null;
+    corpus: {
+        fields: string[];
+    } | null;
     oauth: ResolvedOAuth;
     auth: {
         preferred: string | null;
@@ -212,6 +277,7 @@ export interface ResolvedOptions {
     } | null;
     guides: string | {
         dir: string;
+        skip?: string;
     } | GuideFile[] | null;
     changelog: string | {
         source: string;
@@ -226,6 +292,8 @@ export interface ResolvedOptions {
     socialImage: string | null;
     splitPages: boolean | "auto";
     cacheSeconds: number;
+    /** The same for the site's own files. */
+    fileSeconds: number;
     analytics: string | {
         src: string;
         [attr: string]: string;
@@ -251,11 +319,13 @@ export interface HandleRequest {
     method?: string;
     /** All of what was sent; null when that is too much. */
     body?: () => Promise<Uint8Array | null>;
+    /** Stops when the reader leaves. */
+    signal?: AbortSignal;
 }
 export interface HandleResponse {
     status: number;
     headers: Record<string, string>;
-    body: string | Uint8Array;
+    body: string | Uint8Array | ReadableStream<Uint8Array>;
 }
 export interface AssetEntry {
     body: string;

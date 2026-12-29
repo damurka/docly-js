@@ -9,7 +9,22 @@ One command turns your files into a website. Host it on [GitHub Pages, Netlify o
 
 ```bash
 npm install --save-dev @damurka/docly
-npx docly build --spec openapi.yaml --guides docs --site-url https://docs.acme.dev
+npx docly build
+```
+
+Docly looks in your folder for these. You need at least one:
+
+```text
+openapi.yaml       ← your API (.json works too)
+content/           ← your guides
+  index.md
+  public/          ← images and other files
+```
+
+Are yours somewhere else? Name them:
+
+```bash
+npx docly build --spec api/shop.yaml --guides docs --site-url https://docs.acme.dev
 ```
 
 The site is now in the `dist` folder.
@@ -110,7 +125,7 @@ Add `--strict` to stop the build when it finds one, such as in a workflow. Links
 | `--base <path>` | The path the site is served from, such as `/my-project` |
 | `--site-url <url>` | The public address. Needed for `sitemap.xml` |
 | `--config <file>` | A file with these and other options |
-| `--strict` | Stop if a [link leads nowhere](#find-links-that-lead-nowhere) |
+| `--strict` | Stop if a [link leads nowhere](#find-links-that-lead-nowhere), or a setting is misspelled |
 | `--port <number>` | The port for `docly dev`. The default is 3000 |
 
 ## Use a config file
@@ -144,15 +159,16 @@ See [every option](../configure/options.md) you can put in it.
 
 ## Build a site without an API
 
-Turn the API off with `spec`, and put the guides at the root with `guidesRoute`:
+Put your Markdown files in a folder called `content`, and run `npx docly build`. That's all.
+
+To set a title or another folder, add a config file:
 
 ```json title="docly.config.json"
 {
   "title": "Handbook",
   "spec": false,
-  "guides": "guides",
-  "guidesRoute": ""
+  "guides": "docs"
 }
 ```
 
-Then build with `npx docly build --config docly.config.json`. See [how to write guides](../writing/index.md).
+`docs/install.md` becomes `/install`. See [how to write guides](../writing/index.md).

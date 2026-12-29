@@ -11,14 +11,22 @@ Find what you see, then try the fix.
 `docly build` prints a note for most mistakes, such as a missing file or a link that leads nowhere. Add `--strict` to stop when a link is wrong.
 :::
 
-A setting or block from this site does nothing? You may have an older version. [Update Docly](updating.md).
+## A setting does nothing
+
+Look for a line like this, from `docly build` or in your server's log:
+
+```text
+there is no setting called "accentColour". Did you mean "accentColor"?
+```
+
+No such line? You may have an older version. [Update Docly](updating.md).
 
 ## The command doesn't run
 
 | You see | What to do |
 |---|---|
 | `404 Not Found` for `docly`, from npm | Install Docly first, or use its full name: `npx @damurka/docly build` |
-| `no spec given` | Pass `--spec`. For a site of guides only, put [`"spec": false`](static-site.md#build-a-site-without-an-api) in a config file |
+| `there is nothing to make docs from` | Run the command in the folder with your files, or name them with `--spec` or `--guides` |
 | `spec file not found` | Check the path. In a config file, paths start from that file |
 
 ## The site has no styles, or every link is a 404
@@ -75,12 +83,12 @@ Your OpenAPI document has no `securitySchemes`. [Add one](../api/authorization.m
 |---|---|
 | Does its name start with `_`? | It's a [partial](../writing/index.md#use-the-same-text-on-several-pages), not a page |
 | Does it have `hidden: true`? | It has an address, but no link |
-| Is it missing only after you publish a .NET app? | The folder [isn't copied with the app](aspnet-core.md#publish-your-guides-with-the-app) |
+| Does your server's log say `There is no "docs"`? | The folder's name is wrong, or a .NET app [was published without it](aspnet-core.md#publish-your-guides-with-the-app) |
 
 ## My change doesn't show
 
 - **Static site:** build it again, or use [`docly dev`](static-site.md#see-your-changes-as-you-write) while you write.
-- **On a server:** wait a minute. Docly [reuses pages](../configure/hosting.md#update-the-docs) until then.
+- **On a server:** wait a minute. Docly [reuses pages](../configure/hosting.md#update-the-docs) until then. On your own computer, reload the page.
 
 ## Something is missing from the build
 

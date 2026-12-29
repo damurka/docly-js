@@ -187,6 +187,54 @@ This needs PowerShell 7.
 :::
 :::
 
+## Limit Docly on your server
+
+With [`askAi`](ask-ai.md#answer-from-your-server), Docly already does these:
+
+- A question has 2,000 characters at most.
+- Only the last 8 messages go to the model.
+- Only pages of your docs can send questions from a browser.
+
+You add the limits. The address is your docs' own with `/_ask`:
+
+:::tabs
+@tab Express
+```js
+app.use("/docs/_ask", perMinute, perHour);   // from the example above
+app.use("/docs", docly({ /* … */ askAi: { answer } }));
+```
+@tab ASP.NET Core
+```csharp
+// "ask" is the policy from the example above
+app.UseRateLimiter();
+app.MapDocly("/docs", o => o.WithAskAi(Answer, ai => ai.RateLimitPolicy = "ask"));
+```
+:::
+
+Keep the daily limit in your function. To refuse a question there, answer with your own words:
+
+:::tabs
+@tab Express
+```js
+async function answer(question) {
+  if (!budgetLeft()) return Response.json({ error: "Try again tomorrow." }, { status: 503 });
+  return askYourModel(question);
+}
+```
+@tab ASP.NET Core
+```csharp
+static async IAsyncEnumerable<string> Answer(DoclyQuestion question, [EnumeratorCancellation] CancellationToken stop)
+{
+    if (!Budget.AttemptAcquire().IsAcquired)
+    {
+        yield return "I've answered all I can today. Try again tomorrow.";
+        yield break;
+    }
+    await foreach (var piece in AskYourModel(question, stop)) yield return piece;
+}
+```
+:::
+
 ## What readers see
 
 When you send an error with `{ "error": "…" }`, the chat shows your text:

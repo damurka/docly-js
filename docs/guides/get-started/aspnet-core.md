@@ -72,15 +72,17 @@ See [every .NET option](../configure/options-dotnet.md).
 
 ### Publish your guides with the app
 
-Copy the folder by adding this to your project file:
+A folder called `content` in your project is published for you. Name any others in your project file:
 
 ```xml title="YourApp.csproj"
-<ItemGroup>
-  <None Update="docs\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-</ItemGroup>
+<PropertyGroup>
+  <DoclyContent>docs;CHANGELOG.md</DoclyContent>
+</PropertyGroup>
 ```
 
-Paths such as `docs/guides` are relative to the app's content root.
+- These replace `content`, so list it too if you use it.
+- Paths are relative to the project file.
+- To publish none, use `none`.
 
 ### Limit who can read the docs
 
@@ -103,14 +105,13 @@ app.MapDocly("/docs", o => o.WithSpecProvider(async (context, name) =>
 
 ### Serve guides without an API
 
+Put your Markdown files in a folder called `content`, and images in `content/public`:
+
 ```csharp
-app.MapDocly("/", o =>
-{
-    o.WithTitle("Handbook").WithGuides("docs");
-    o.GuidesOnly = true;
-    o.GuidesRoute = "";
-});
+app.MapDocly("/", o => o.GuidesOnly = true);
 ```
+
+`content/install.md` becomes `/install`. For another folder, add `o.WithContent("docs")`.
 
 ### Share the root with your app
 
@@ -120,9 +121,7 @@ Docs at `/` answer every address that your app has no route for. If your app als
 app.UseStaticFiles();
 app.MapDocly("/", o =>
 {
-    o.WithGuides("docs");
     o.GuidesOnly = true;
-    o.GuidesRoute = "";
     o.FallThrough = true;
 });
 app.MapFallbackToFile("app.html");

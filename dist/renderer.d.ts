@@ -1,3 +1,12 @@
+/**
+ * Docly core: turns an OpenAPI document (plus optional guides and changelog) into pages, Markdown and search data.
+ * Plain ECMAScript with no DOM or network access, so browsers, Node and Jint (.NET) all run this same code.
+ *
+ * This is what other packages see. The types are written out here because renderer.d.ts is published on its own.
+ */
+import { type AskSettings, type Asked, type Prepared } from './ai/ask.js';
+import { type SearchOptions } from './ai/search.js';
+import type { Corpus, Excerpt } from './ai/types.js';
 import * as T from './text.js';
 import type { TranslatorFn } from './text.js';
 /** A renderer of one site, from create(). */
@@ -122,6 +131,8 @@ export interface Renderer {
     allRoutes: () => any[];
     redirects: () => Map<any, any>;
     lostRedirects: () => [string, string][];
+    corpusGuides: (siteUrl: string, fields: string[]) => any[];
+    corpusReference: (siteUrl: string) => any[];
 }
 /** `location` is where a page that has moved is now (status 301). */
 export interface DocumentResult {
@@ -176,6 +187,15 @@ export declare const proxyAddresses: (rules: any, asked: any) => {
     base: string | null;
     tokens: string[];
 };
+export type { Asked, AskSettings, Corpus, Excerpt, Prepared, SearchOptions };
+/** Every page as text in sections, in every language, for AI. */
+export declare const buildCorpus: (input: any) => Corpus;
+/** The same with full addresses, for a site that doesn't say what its own is. */
+export declare const corpusAt: (corpus: Corpus, origin: string) => Corpus;
+/** The sections that best match a question, by page, the best first. */
+export declare const searchCorpus: (corpus: Corpus, question: string, options?: SearchOptions) => Excerpt[];
+/** What to send a model for a reader's question: the rules with the pages to answer from, and the messages. */
+export declare const prepareAnswer: (corpus: Corpus, asked: Asked | null, settings: AskSettings) => Prepared;
 /** The same with JSON text in and out, for hosts that pass strings (Jint). */
 export declare const json: {
     parsePath: (cfgJson: string, rest: string) => string;
@@ -185,6 +205,10 @@ export declare const json: {
     listRoutes: (inputJson: string) => string;
     parseSpec: (text: string) => string;
     proxyRules: (inputJson: string) => string;
+    holdCorpus: (inputJson: string) => string;
+    corpusAt: (origin: string) => string;
+    searchCorpus: (question: string, optionsJson: string) => string;
+    prepareAnswer: (askedJson: string, settingsJson: string) => string;
     proxyAddresses: (rulesJson: string, askedJson: string) => string;
 };
 export { T };

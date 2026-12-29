@@ -13,7 +13,9 @@ interface IncomingMessage {
 interface ServerResponse {
     headersSent?: boolean;
     writeHead(statusCode: number, headers?: Record<string, string>): void;
-    end(data?: string | Uint8Array): void;
+    write(data: Uint8Array): unknown;
+    end(data?: string | Uint8Array): unknown;
+    on?(event: string, listener: () => void): unknown;
 }
 type NextFunction = (err?: unknown) => void;
 export declare function docly(options?: DoclyOptions): (req: IncomingMessage, res: ServerResponse, next?: NextFunction) => Promise<void>;

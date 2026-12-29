@@ -1,7 +1,9 @@
 import { DoclyCore } from "../dist/core.js";
+import { answerQuestion, CorpusStore, searchIn } from "./ask.js";
 import { assets, templates } from "../dist/assets.js";
 import { readPublicFile } from "./guides.js";
 import { isFullAddress } from "./loader.js";
+import { missingFolders } from "./mistakes.js";
 import { clientConfig } from "./options.js";
 import { proxy } from "./proxy.js";
 const TEXT = "text/plain; charset=utf-8";
@@ -56,8 +58,14 @@ function moved(to, req, extension = "") {
 export class DocsHandler {
     site;
     redirectsChecked = false;
+    corpora;
     constructor(site) {
         this.site = site;
+        this.corpora = new CorpusStore(site);
+        void missingFolders(site).then((all) => all.forEach((problem) => console.warn(`docly: ${problem}`)));
+        // Redirects can be checked at once, unless a document comes with a request.
+        if (site.redirects && site.documents.every((d) => d.spec && typeof d.spec === "object"))
+            void this.pageInput(site.documents[0], null).then((input) => this.checkRedirects(input)).catch(() => { });
     }
     /** Null for an address that isn't the site's. */
     async handle(req) {
@@ -77,6 +85,8 @@ export class DocsHandler {
             return answer(200, HTML, renderOAuthRedirect(), { "cache-control": "no-cache" });
         if (path === "/_me")
             return this.reader(req);
+        if (path === "/_ask" && this.site.askAi)
+            return answerQuestion(this.site, this.site.askAi, () => this.corpus(req), req, report);
         const spec = /^\/_spec\/([^/]+)\.json$/.exec(path);
         if (spec)
             return this.spec(spec[1], req);
@@ -84,6 +94,22 @@ export class DocsHandler {
         if (api)
             return this.proxy(api[1], req);
         return (await this.publicFile(path)) ?? this.page(path, req);
+    }
+    /** The sections of the site that best match a question. */
+    async search(question, options, req) {
+        return searchIn(await this.corpus(req), question, options);
+    }
+    async corpus(req) { return this.corpora.get(await this.pageInput(this.site.documents[0], req)); }
+    /** All of the site's text in one file. */
+    async corpusFile(req) {
+        if (!this.site.corpus)
+            return notFound();
+        const input = await this.pageInput(this.site.documents[0], req);
+        if (!input.spec)
+            return answer(503, TEXT, NO_DOCUMENT, { "cache-control": "no-store" });
+        const corpus = this.corpora.get(input);
+        const headers = { etag: `"${corpus.version}"`, "cache-control": "no-cache" };
+        return req.header("if-none-match") === headers.etag ? { status: 304, headers, body: "" } : answer(200, JSON_TYPE, JSON.stringify(DoclyCore.corpusAt(corpus, req.origin)), headers);
     }
     /** Docly's own scripts and styles. */
     asset(name, req) {
@@ -135,6 +161,9 @@ export class DocsHandler {
     async page(path, req) {
         const { site } = this;
         const at = DoclyCore.parsePath(clientConfig(site), path);
+        // One file has every language.
+        if (at.format === "corpus.json")
+            return this.corpusFile(req);
         if (!site.prefixDefaultLocale || !site.locales.length || at.locale)
             return this.render(path, at, req);
         // An address without its language leads to the same page in the reader's own, if there is such a page.
@@ -214,7 +243,7 @@ export class DocsHandler {
         ]);
         return {
             cfg: clientConfig(site, doc.name), spec, specs, guides, changelog,
-            strings: site.strings, origin: req.origin, siteUrl: site.siteUrl || req.origin,
+            strings: site.strings, origin: req?.origin ?? "", siteUrl: site.siteUrl || req?.origin,
             redirects: site.redirects, codeLinks: site.codeLinks, socialImage: site.socialImage,
         };
     }
@@ -224,18 +253,19 @@ export class DocsHandler {
         if (this.redirectsChecked || !site.redirects || !input.spec)
             return;
         this.redirectsChecked = true;
-        const lost = [];
         for (const [from, to] of DoclyCore.inspect({ ...input, route: "" }).lost) {
             if (!(await this.publicFile("/" + to)))
-                lost.push(`${from} -> ${to}`);
+                console.warn(`docly: the redirect from "${from}" leads to "${to}", which doesn't exist.`);
         }
-        if (lost.length)
-            console.warn(`docly: ${lost.length} of the redirects lead to a page that doesn't exist: ${lost.slice(0, 30).join(", ")}${lost.length > 30 ? ", ..." : ""}`);
+    }
+    /** For a search that no reader asked for. */
+    noRequest() {
+        return { pathname: "/", searchParams: new URLSearchParams(), header: () => null, origin: this.site.siteUrl ?? "http://localhost", request: undefined };
     }
     /** Null when it can't be loaded; the server's log says why. */
     async loadSpec(doc, req) {
         try {
-            return await this.site.loaders.loadSpec(doc, req);
+            return await this.site.loaders.loadSpec(doc, req ?? this.noRequest());
         }
         catch (e) {
             report(`couldn't load the OpenAPI document "${doc.name}"`, e);

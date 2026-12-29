@@ -1,14 +1,18 @@
 /** The site to build: the options of the command line and the config file, and the files they name. */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DoclyCore, readGuides, readRPackage, resolveOptions } from "./index.js";
-import { fail, USAGE } from "./args.js";
+import { _unknownSettings, DoclyCore, readGuides, readRPackage, resolveOptions } from "./index.js";
+import { fail } from "./args.js";
 import { missing } from "./closest.js";
 const CONFIG_FILES = ["_docly.yml", "_docly.yaml", "docly.config.json", "docly.config.mjs", "docly.config.js"];
 const isYaml = (file) => /\.ya?ml$/i.test(file);
 // What someone who comes from pkgdown may have in the file, and Docly's names for it.
 const PKGDOWN_SETTINGS = { url: "siteUrl", template: "themePreset", navbar: "headerLinks" };
+// Settings that only the command line has.
+const OWN_SETTINGS = ["out", "rPackage", "reference", "articles", "sourceLinks", "$schema"];
+// What a folder has when its settings don't say.
+const SPEC_FILES = ["openapi", "swagger"].flatMap((name) => ["json", "yaml", "yml"].map((ext) => `${name}.${ext}`));
 async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
@@ -66,6 +70,7 @@ function sourceLinks(value) {
         return value;
     return fail('sourceLinks is true, false, or the address of the package\'s files, such as "https://github.com/acme/tools/blob/main/r/".');
 }
+let told = false; // `docly dev` reads the site again after each change
 /** The options of the command line and the config file together. */
 export async function readSite(args) {
     let config = {};
@@ -93,6 +98,8 @@ export async function readSite(args) {
     const beside = !!configFile && isYaml(configFile) && existsSync(join(dir, "DESCRIPTION"));
     const rDir = rArg ? resolve(rArg) : config.rPackage ? resolve(dir, config.rPackage) : beside ? dir : null;
     let rPackage = null;
+    const others = rDir ? [...OWN_SETTINGS, ...Object.keys(PKGDOWN_SETTINGS)] : OWN_SETTINGS;
+    const problems = _unknownSettings(config, others).map((problem) => `${configFile && basename(configFile)}: ${problem}`);
     if (rDir) {
         const site = (args.base ?? config.basePath ?? "").replace(/^\/+|\/+$/g, "");
         try {
@@ -122,8 +129,16 @@ export async function readSite(args) {
             spec: config.spec ?? (config.documents ? undefined : false),
         };
     }
-    if (config.spec === undefined && !config.documents)
-        fail("no spec given. Pass --spec openapi.json or add one to docly.config.json or _docly.yml.\n\n" + USAGE);
+    const hasContent = !rPackage && !config.guides && config.content === undefined && !!statSync(join(dir, "content"), { throwIfNoEntry: false })?.isDirectory();
+    if (config.spec === undefined && !config.documents) {
+        const spec = SPEC_FILES.find((f) => existsSync(join(dir, f)));
+        if (!spec && !hasContent && !config.guides && !config.content)
+            fail(`there is nothing to make docs from in ${dir}.\n  Docly looked for ${SPEC_FILES[0]} (or .yaml, .yml) and a folder of Markdown files called "content".\n  Name yours with --spec api.yaml or --guides docs. "docly --help" lists every option.`);
+        config = { ...config, spec: spec ?? false, ...(spec ? {} : { guidesRoute: config.guidesRoute ?? "" }) };
+        if (!told)
+            console.log(`Docly: found ${[spec, hasContent && "content/"].filter(Boolean).join(" and ") || "your guides"}`);
+        told = true;
+    }
     let cssFile = null;
     // `customCss: "theme.css"` names a file beside the config; anything else is the CSS itself.
     if (typeof config.customCss === "string" && /^[^{}\n;]+\.css$/i.test(config.customCss.trim())) {
@@ -133,6 +148,9 @@ export async function readSite(args) {
         cssFile = file;
         config = { ...config, customCss: readFileSync(file, "utf8") };
     }
+    // A folder called "content" is the site's own when it names no other.
+    if (config.content === undefined)
+        config = { ...config, content: hasContent ? "content" : false };
     let opts;
     try {
         opts = resolveOptions({
@@ -143,7 +161,7 @@ export async function readSite(args) {
     catch (e) {
         fail(e.message.replace(/^docly: /, ""));
     }
-    return { config, dir, configFile, cssFile, rDir, rPackage, opts };
+    return { config, dir, configFile, cssFile, rDir, rPackage, opts, problems };
 }
 export function guidesFolder({ opts, dir }) {
     const guides = opts.guides;
@@ -153,8 +171,10 @@ export function guidesFolder({ opts, dir }) {
 export async function readAllGuides(site) {
     const folder = guidesFolder(site);
     if (folder && !existsSync(folder))
-        missing("guides folder", String(site.opts.guides), folder);
-    const own = Array.isArray(site.opts.guides) ? site.opts.guides : folder ? await readGuides(folder) : null;
+        missing("guides folder", typeof site.opts.guides === "string" ? site.opts.guides : relative(site.dir, folder), folder);
+    const { guides } = site.opts;
+    const skip = guides && typeof guides === "object" && "skip" in guides ? guides.skip : undefined;
+    const own = Array.isArray(guides) ? guides : folder ? await readGuides(folder, skip) : null;
     if (!site.rPackage)
         return own;
     const { linked } = site.rPackage;

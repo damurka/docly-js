@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { clientConfig, DoclyCore } from "./index.js";
+import { _closest as closest, _isSetting, clientConfig, DoclyCore } from "./index.js";
 import { explain, fail, parseArgs, USAGE } from "./args.js";
-import { closest, missing } from "./closest.js";
+import { missing } from "./closest.js";
 import { explainPartial, guidesFolder, readAllGuides, readChangelog, readSite, specFile } from "./site.js";
 import { build } from "./build.js";
 import { dev } from "./dev.js";
@@ -36,11 +36,12 @@ async function devSite(args) {
     const { problems } = DoclyCore.inspect({ cfg: clientConfig(opts), spec: { openapi: "3.1.0", info: { title: "", version: "" }, paths: {} }, guides, route: "" });
     return {
         options: {
-            ...site.config,
+            ...Object.fromEntries(Object.entries(site.config).filter(([name]) => _isSetting(name))),
             basePath: opts.basePath || "/",
+            content: false,
             // Links stay on this computer.
             siteUrl: undefined,
-            spec: undefined,
+            spec: site.config.spec === false ? false : undefined,
             documents,
             guides: guides ?? undefined,
             changelog: changelog === null ? undefined : { source: changelog },
@@ -48,7 +49,7 @@ async function devSite(args) {
         },
         watch: files.filter((f) => !!f),
         files: new Map((site.rPackage?.files ?? []).map((f) => [f.to, f.from])),
-        notes: problems.map(explainPartial),
+        notes: [...site.problems, ...problems.map(explainPartial)],
     };
 }
 async function main() {

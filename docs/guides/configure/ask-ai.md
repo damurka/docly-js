@@ -14,14 +14,14 @@ Docly makes the button and the chat. The answers come from an AI model, such as 
 
 ## Choose a way
 
-| | Your own endpoint | The reader's own key |
-|---|---|---|
-| Good for | Docs for customers or the public | Docs for developers who already have a key |
-| Who pays for answers | You | The reader |
-| Do you need a server? | Yes, a small one | No |
-| Set | `askAiEndpoint` | `askAiOwnModel` |
+| | [The reader's own key](#use-the-readers-own-key) | [Docly on your server](#answer-from-your-server) | [Your own endpoint](#use-your-own-endpoint) |
+|---|---|---|---|
+| Good for | Developers who already have a key | Docs that run in your app | Static sites, or full control |
+| Who pays for answers | The reader | You | You |
+| Who finds the right pages | Docly | Docly | You |
+| Set | `askAiOwnModel` | `askAi` | `askAiEndpoint` |
 
-New to this? Start with [the reader's own key](#use-the-readers-own-key). It's one line. You can use both, and readers then choose.
+New to this? Start with the reader's own key. It's one line. You can add it to one of the others, and readers then choose.
 
 ## Words you'll meet
 
@@ -62,6 +62,157 @@ app.MapDocly("/docs", o => o.AskAiOwnModel = true);
 :::note Where readers get a key
 From their own account: [Anthropic](https://platform.claude.com) or [OpenAI](https://platform.openai.com). A paid chat subscription is usually separate from API credit.
 :::
+
+## Answer from your server
+
+For docs that run in your app: Express, Next.js, another JavaScript server or ASP.NET Core.
+
+Docly finds the pages that match the question and writes the instructions. You write one small function that sends them to your model. The answer appears as it's written.
+
+```mermaid
+sequenceDiagram
+  participant R as Reader
+  participant D as Docly, in your app
+  participant F as Your function
+  participant M as AI model
+  R->>D: Asks a question
+  D->>D: Finds the best pages
+  D->>F: Instructions, pages and question
+  F->>M: The same
+  M-->>R: The answer, as it's written
+```
+
+:::tabs
+@tab JavaScript
+```bash
+npm install @anthropic-ai/sdk
+```
+
+```js title="server.js"
+import Anthropic from "@anthropic-ai/sdk";
+import { docly } from "@damurka/docly/express";
+
+const client = new Anthropic();   // reads ANTHROPIC_API_KEY
+
+async function* answer({ system, messages, signal }) {
+  const stream = client.messages.stream({
+    model: "claude-opus-5-6",
+    max_tokens: 4000,
+    output_config: { effort: "low" },
+    system,
+    messages,
+  }, { signal });
+  for await (const event of stream)
+    if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
+}
+
+app.use("/docs", docly({ spec: "/openapi.json", guides: "guides", askAi: { answer } }));
+```
+@tab C#
+`IChatClient` comes from the `Microsoft.Extensions.AI` package. Most AI providers have a library for it.
+
+```csharp title="Program.cs"
+using System.Runtime.CompilerServices;
+using Docly.AspNetCore;
+using Microsoft.Extensions.AI;
+
+app.MapDocly("/docs", o => o.WithGuides("guides").WithAskAi(Answer));
+
+static async IAsyncEnumerable<string> Answer(DoclyQuestion question, [EnumeratorCancellation] CancellationToken stop)
+{
+    var model = question.HttpContext.RequestServices.GetRequiredService<IChatClient>();
+    List<ChatMessage> messages = [new(ChatRole.System, question.System)];
+    foreach (var m in question.Messages) messages.Add(new(new ChatRole(m.Role), m.Content));
+
+    await foreach (var piece in model.GetStreamingResponseAsync(messages, cancellationToken: stop))
+        yield return piece.Text;
+}
+```
+:::
+
+Any model works. Your function can also return the whole answer at once, as text.
+
+:::warning Add a limit before you publish
+Every question costs you money. See [public docs](public-ask-ai.md#limit-docly-on-your-server).
+:::
+
+### What your function gets
+
+| JavaScript | C# | What it is |
+|---|---|---|
+| `system` | `System` | The instructions, with the pages to answer from |
+| `messages` | `Messages` | The last few messages, ending with the question |
+| `question` | `Question` | What the reader typed |
+| `language` | `Language` | The language of the page they're on, such as `fr` |
+| `sources` | `Sources` | The pages in the instructions: `title` and `url` |
+| `request` | `HttpContext` | The reader's request |
+| `signal` | the second value | Stops when the reader leaves, so you don't pay for the rest |
+
+### Add your own rules
+
+:::tabs
+@tab JavaScript
+```js
+askAi: {
+  answer,
+  instructions: "For billing questions, send readers to support@acme.dev.",
+  contextCharacters: 24000,
+}
+```
+@tab C#
+```csharp
+o.WithAskAi(Answer, ai =>
+{
+    ai.Instructions = "For billing questions, send readers to support@acme.dev.";
+    ai.ContextCharacters = 24_000;
+});
+```
+:::
+
+`contextCharacters` is how much of your docs goes with each question. 24,000 characters is about 6,000 tokens. Less costs less, and more can answer harder questions.
+
+### Tell the assistant more about a page
+
+Add `ai` to a guide's settings. Readers don't see it on the page:
+
+```markdown title="guides/refunds.md"
+---
+title: Refunds
+ai:
+  summary: How to give a customer their money back.
+  rules:
+    - Never promise a date.
+  notCovered:
+    - Refunds in cash
+---
+```
+
+The names of the lists are up to you. With `status: draft`, the assistant doesn't get it yet.
+
+### Search your docs from code
+
+The same search, for an assistant or a bot of your own:
+
+:::tabs
+@tab JavaScript
+```js
+import { createSearch } from "@damurka/docly";
+
+const search = createSearch({ spec: false, guides: "guides" });   // the same options as your docs
+const pages = await search("How do I get a refund?", { language: "en", budget: 8000 });
+
+console.log(pages[0].title, pages[0].sections[0].text);
+```
+@tab C#
+```csharp
+builder.Services.AddDocly();
+
+app.MapGet("/find", async (string q, DoclySearch search, HttpContext http) =>
+    await search.SearchAsync(q, http, language: "en", budget: 8_000));
+```
+:::
+
+It looks for the words of the question, and gives the best parts of your pages. `budget` is the most characters to bring.
 
 ## Use your own endpoint
 
@@ -182,21 +333,23 @@ A `POST` request with this body:
 ```json
 {
   "question": "How do I list customers?",
-  "context": { "label": "List customers", "markdown": "## List customers …" },
+  "context": { "label": "Refunds", "url": "/docs/guides/refunds", "markdown": "# Refunds …" },
   "history": [
     { "role": "user", "content": "…" },
     { "role": "assistant", "content": "…" }
   ],
-  "api": { "title": "Acme API", "document": "v1" }
+  "api": { "title": "Acme API", "document": "v1" },
+  "locale": "en"
 }
 ```
 
 | Field | What it is |
 |---|---|
 | `question` | What the reader typed |
-| `context` | The page or section they asked about, or `null` |
+| `context` | The page or section they asked about, or `null`. A section of the API reference has no `url` |
 | `history` | Earlier messages in this chat |
 | `api` | The API they're reading about, and its version |
+| `locale` | The language they're reading, or `null` when your docs have one |
 
 :::warning Anyone can send anything
 All of this comes from the reader's browser, and can be changed on the way. Never put `context` or `history` in the system prompt.
@@ -214,9 +367,10 @@ All of this comes from the reader's browser, and can be changed on the way. Neve
 
 | You see | Check |
 |---|---|
-| No **Ask AI** button | `askAiEndpoint` or `askAiOwnModel` is set, and the docs were started or built again |
+| No **Ask AI** button | `askAi`, `askAiEndpoint` or `askAiOwnModel` is set, and the docs were started or built again |
 | "404" | The address in `askAiEndpoint` is the one your endpoint uses |
 | "Failed to fetch" | The endpoint is running, and [allows requests from the docs](../api/try-it.md#allow-requests-from-the-docs) |
 | "401" | The API key is right, and is set where the endpoint runs |
 | "500" | The endpoint's log. It says why |
+| "The assistant isn't available right now" | Your app's log. It says why your function failed |
 | Wrong or old answers | `llms-full.txt` is up to date |

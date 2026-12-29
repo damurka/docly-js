@@ -1,4 +1,4 @@
-import { _readAll, _report, _resolvedOnce, handle } from "./index.js";
+import { _readAll, _report, _resolvedOnce, _writeBody, handle } from "./index.js";
 export function docly(options = {}) {
     const byBase = new Map();
     return async function doclyMiddleware(req, res, next) {
@@ -39,8 +39,16 @@ export function docly(options = {}) {
             return Array.isArray(v) ? v.join(", ") : v ?? null;
         };
         // Another middleware may have read it already, as bytes.
-        const body = async () => (req.body instanceof Uint8Array ? req.body : _readAll(req));
-        const r = await handle(resolved, { pathname: url.pathname, searchParams: url.searchParams, header, origin, request: req, method: req.method, body });
+        const body = async () => {
+            const read = req.body;
+            if (read instanceof Uint8Array)
+                return read;
+            // express.json() leaves an object, and nothing to read.
+            return req._body && read && typeof read === "object" ? new TextEncoder().encode(JSON.stringify(read)) : _readAll(req);
+        };
+        const left = new AbortController();
+        res.on?.("close", () => left.abort());
+        const r = await handle(resolved, { pathname: url.pathname, searchParams: url.searchParams, header, origin, request: req, method: req.method, body, signal: left.signal });
         if (!r || (r.status === 404 && next)) {
             if (next)
                 return next();
@@ -49,7 +57,9 @@ export function docly(options = {}) {
             return;
         }
         res.writeHead(r.status, r.headers);
-        res.end(r.status === 304 || r.status === 204 ? undefined : r.body);
+        if (r.status === 304 || r.status === 204)
+            return void res.end();
+        await _writeBody(r.body, res);
     }
 }
 export default docly;

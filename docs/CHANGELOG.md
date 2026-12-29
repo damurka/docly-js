@@ -1,5 +1,22 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.7.0 (29 December 2026)
+
+- New: `askAi` [answers readers' questions from your own server](/configure/ask-ai#answer-from-your-server). Docly finds the pages and writes the instructions, and your function asks the model
+- New: `createSearch`, and `DoclySearch` in .NET, [search your docs from your own code](/configure/ask-ai#search-your-docs-from-code)
+- New: `corpus` puts [every page in one file for your own assistant](/configure/ai-tools#give-your-own-assistant-one-file), `ai/corpus.json`
+- New: `content` is one folder for guides and images. A site of guides only uses a folder called `content` when you name none
+- New: Ask AI also sends your endpoint the reader's language, as `locale`, and the page's address, as `context.url`
+- New: `docly build` and `docly dev` [need no options](/get-started/static-site). They find `openapi.json` and a folder of guides called `content`
+- New: a [misspelled setting](/get-started/troubleshooting#a-setting-does-nothing) is named, with the one you probably meant. `--strict` stops at it
+- New: a server's log names a folder that isn't there, such as `contnet`
+- New for .NET: `dotnet publish` [includes your `content` folder](/get-started/aspnet-core#publish-your-guides-with-the-app)
+- Changed: a site of guides only has them at the root, so `/guides/install` is now `/install`. The old addresses lead to the new ones. To keep them, set `guidesRoute` to `"guides"`
+- Changed: a site of guides only has the title "Documentation" when you set none
+- Changed: while you develop, an edit to a guide shows when you reload the page
+- Changed: the log has a line for each redirect that leads nowhere. On npm, a site of guides only now checks them when it starts
+- Fixed: with Express, the redirects were checked again at every page
+
 ## 0.6.9 (29 December 2026)
 
 - New: your docs in [one HTML file](/get-started/one-file), with a script tag and nothing to install

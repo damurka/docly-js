@@ -47,10 +47,12 @@ function credentials(req) {
 export class DocumentLoader {
     site;
     cache;
+    files;
     warned = false;
     constructor(site) {
         this.site = site;
         this.cache = new Cache(() => site.cacheSeconds);
+        this.files = new Cache(() => site.fileSeconds);
     }
     async loadSpec(doc, req) {
         const { spec } = doc;
@@ -64,7 +66,7 @@ export class DocumentLoader {
             return null;
         if (Array.isArray(guides))
             return guides;
-        return this.cache.get("guides", () => readGuides(typeof guides === "string" ? guides : guides.dir));
+        return this.files.get("guides", () => (typeof guides === "string" ? readGuides(guides) : readGuides(guides.dir, guides.skip)));
     }
     async loadChangelog() {
         const { changelog } = this.site;
@@ -72,7 +74,7 @@ export class DocumentLoader {
             return null;
         if (typeof changelog === "object" && "source" in changelog)
             return changelog.source;
-        return this.cache.get("changelog", async () => (await import("node:fs/promises")).readFile(changelog, "utf8"));
+        return this.files.get("changelog", async () => (await import("node:fs/promises")).readFile(changelog, "utf8"));
     }
     /**
      * One that takes the request can answer each one differently, so its answer isn't kept. One that doesn't can still

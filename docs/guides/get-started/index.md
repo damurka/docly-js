@@ -56,6 +56,8 @@ npm install --save-dev @damurka/docly
 npx docly build --spec openapi.yaml --title "Acme API"
 ```
 
+Is your file called `openapi.yaml` or `openapi.json`? Then `npx docly build` is enough.
+
 The site is now in the `dist` folder.
 
 ### Open it

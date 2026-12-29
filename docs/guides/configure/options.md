@@ -25,10 +25,11 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 | Option | Type | Default | What it does |
 |---|---|---|---|
 | `spec` | URL, object, function or `false` | — | Your OpenAPI document. `false` gives a site of guides only |
-| `title` | `string` | `"API Reference"` | The site's title |
+| `title` | `string` | `"API Reference"` | The site's title. With guides only, the default is `"Documentation"` |
 | `guides` | folder or list of files | — | Your [Markdown guides](../writing/index.md) |
 | `changelog` | file or `{ source }` | — | Your [changelog](../writing/changelog.md) |
 | `publicDir` | folder | — | Images and other files |
+| `content` | folder | see below | One folder with your guides and, in its `public` folder, your images |
 | `allowHtml` | `boolean` | `false` | Allows HTML blocks in guides |
 | `mermaidUrl` | `string` | jsDelivr | Where diagrams load Mermaid from. `""` turns them off |
 | `book` | `true` or `object` | — | Makes a [PDF book](../writing/book.md) |
@@ -50,7 +51,7 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 | `siteUrl` | `string` | the request's | The [public address](hosting.md#set-the-public-address) |
 | `allowedHosts` | `string[]` | any | The [hosts a request may name](hosting.md#allow-only-your-own-hosts), when `spec` is a path |
 | `redirects` | `object` | — | [Old addresses](hosting.md#keep-old-addresses-working) and where they lead now |
-| `guidesRoute` | `string` | `"guides"` | Where the guides are, below the docs. `""` puts them at the root |
+| `guidesRoute` | `string` | `"guides"` | Where the guides are, below the docs. `""` puts them at the root, the default with guides only |
 | `apiReferenceUrl` | `string` | — | Where the API menu leads on a site of guides only |
 
 ## API versions
@@ -109,13 +110,19 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 | `prefixDefaultLocale` | `boolean` | `false` | Gives the default language a prefix too, such as `/en/` |
 | `strings` | `object` | — | Your own interface text, by language and key |
 
+:::tip One folder, no settings
+A site of guides only (`spec: false`) that names no `guides` uses a folder called `content`, and `content/public` for images. The command line does so for a site with an API too.
+:::
+
 ## AI and feedback
 
 | Option | Type | Default | What it does |
 |---|---|---|---|
+| `askAi` | `{ answer, instructions, contextCharacters }` | — | [Ask AI](ask-ai.md#answer-from-your-server), answered by your server |
 | `askAiEndpoint` | `string` | — | [Ask AI](ask-ai.md), through your endpoint |
 | `askAiOwnModel` | `boolean` | `false` | Ask AI, with the reader's own key |
 | `openInAi` | `boolean` | `false` | "Open in ChatGPT" and "Open in Claude" on guides |
+| `corpus` | `true` or `{ fields }` | — | [All your pages in one file](ai-tools.md#give-your-own-assistant-one-file) for your own assistant |
 | `llmsInstructions` | `string` | — | [Advice for AI agents](ai-tools.md#guide-ai-agents) in `llms.txt` |
 | `contentSignal` | `string` | — | Your [terms for AI use](ai-tools.md#set-terms-for-ai-use), in `robots.txt` |
 | `feedbackEndpoint` | `string` | — | Where ["Was this page helpful?"](feedback.md) answers go |
@@ -126,4 +133,4 @@ Press `/` to search for an option by name. For ASP.NET Core, see the [.NET optio
 |---|---|---|---|
 | `analytics` | `string` or `object` | — | Your [analytics](analytics.md) tool |
 | `headScripts` | HTML | — | Anything else to add to `<head>` |
-| `cacheSeconds` | `number` | `60` | How long a server reuses documents, guides and pages |
+| `cacheSeconds` | `number` | `60` | How long a server [reuses documents and guides](hosting.md#update-the-docs) |

@@ -1,4 +1,4 @@
-import type { HandleRequest, HandleResponse, ResolvedOptionsWithLoaders } from "./types.js";
+import type { HandleRequest, HandleResponse, ResolvedOptionsWithLoaders, SearchResult } from "./types.js";
 export declare function prefersMarkdown(accept: string | null | undefined): boolean;
 export declare const renderOAuthRedirect: () => string;
 /** Says what went wrong in the server's log, at most once a minute. Readers never see it: it can name private hosts. */
@@ -7,11 +7,20 @@ export declare function report(what: string, error: unknown): void;
 export declare class DocsHandler {
     private site;
     private redirectsChecked;
+    private corpora;
     constructor(site: ResolvedOptionsWithLoaders);
     /** Null for an address that isn't the site's. */
     handle(req: HandleRequest): Promise<HandleResponse | null>;
     /** `path` is the address below the site's own. */
     private respond;
+    /** The sections of the site that best match a question. */
+    search(question: string, options: {
+        language?: string;
+        budget?: number;
+    }, req: HandleRequest | null): Promise<SearchResult[]>;
+    private corpus;
+    /** All of the site's text in one file. */
+    private corpusFile;
     /** Docly's own scripts and styles. */
     private asset;
     /** What the site knows of the reader, for their name and keys. */
@@ -32,6 +41,8 @@ export declare class DocsHandler {
     private pageInput;
     /** Says once, in the server's log, which redirects lead to a page that doesn't exist. */
     private checkRedirects;
+    /** For a search that no reader asked for. */
+    private noRequest;
     /** Null when it can't be loaded; the server's log says why. */
     private loadSpec;
 }

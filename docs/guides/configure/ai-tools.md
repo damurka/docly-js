@@ -17,6 +17,7 @@ People ask ChatGPT, Claude or their code editor about your product. These tools 
 | Coding assistants to do a task the right way | [Skills](#publish-skills) | One line in a guide |
 | To say how AI companies may use my docs | [`contentSignal`](#set-terms-for-ai-use) | One line |
 | Readers to ask questions inside my docs | [Ask AI](ask-ai.md) | A few steps |
+| My own assistant to use my docs | [One file for AI](#give-your-own-assistant-one-file) | One line |
 
 ## Ready without any setup
 
@@ -107,6 +108,54 @@ skill: Use when adding payments to an app.
 ```
 
 Docly then publishes the guide as a skill and lists all of them at `.well-known/skills/index.json`. The best skills are steps with complete code.
+
+## Give your own assistant one file
+
+`ai/corpus.json` has every page, in every language, split at its headings. Use it when you build an assistant or a search of your own:
+
+:::tabs
+@tab Config file
+```json title="docly.config.json"
+{ "corpus": { "fields": ["topics"] } }
+```
+@tab C#
+```csharp
+app.MapDocly("/docs", o => o.WithCorpus("topics"));
+```
+:::
+
+```json title="ai/corpus.json"
+{
+  "version": "5445ab87c2e8147d",
+  "site": "https://docs.acme.dev",
+  "defaultLang": "en",
+  "pages": [
+    {
+      "url": "https://docs.acme.dev/refunds",
+      "lang": "en",
+      "title": "Refunds",
+      "slug": "refunds",
+      "kind": "guide",
+      "frontmatter": { "topics": ["money"] },
+      "sections": [
+        { "anchor": "ask-for-a-refund", "heading": "Ask for a refund", "text": "…" }
+      ]
+    }
+  ]
+}
+```
+
+- **A link to a section** is `url`, then `#` and `anchor`.
+- **`version`** changes when a page does.
+- **`fields`** are the guide settings to include. Leave it out, with `"corpus": true`, to include none.
+- **[`ai` notes](ask-ai.md#tell-the-assistant-more-about-a-page)** are included too. A translation without its own gets those of the page it translates.
+- **Hidden pages** aren't in it.
+
+:::warning Anyone who can open your docs can get this file
+Don't put anything private in `ai` notes or in the fields you name.
+:::
+
+You don't need this file for [Ask AI on your server](ask-ai.md#answer-from-your-server). Docly searches the same text by itself.
 
 ## Set terms for AI use
 

@@ -61,10 +61,10 @@ app.MapDocly("/docs", o => o
 - Addresses start from your docs, so leave out `/docs`.
 - On a server, readers get a permanent redirect (301). On a static site, a small page sends them on.
 - If a page exists at the old address, it's shown instead.
-- If the new address has no page, the server's log says so. `docly build` lists it with the broken links.
+- If the new address has no page, the server's log says so, with a line for each. A site of guides only checks them when it starts, and one with an API at the first visit. `docly build` lists it with the broken links.
 
 ```text title="Your app's log"
-Docly: 1 of the redirects lead to a page that doesn't exist: guides/setup -> guides/instal
+Docly: the redirect from "guides/setup" leads to "guides/instal", which doesn't exist.
 ```
 
 ## Show a picture when a page is shared
@@ -98,9 +98,15 @@ app.MapDocly("/docs", o => o
 | Docs on | To show changes |
 |---|---|
 | A server | Wait a minute. Docly reuses documents, guides and pages until then |
+| Your computer | Reload the page |
 | A static site | Build it again |
 
 To change the minute, set `cacheSeconds` in JavaScript or `CacheDuration` in .NET.
+
+:::note How does Docly know it's your computer?
+- **.NET:** the app's environment is `Development`.
+- **JavaScript:** `NODE_ENV` isn't `production`. For an OpenAPI document, it must be `development`.
+:::
 
 A document from a function can be [different for each reader](../api/index.md#a-document-for-each-reader).
 

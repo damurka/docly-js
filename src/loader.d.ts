@@ -5,6 +5,7 @@ export declare const isFullAddress: (spec: unknown) => spec is string;
 export declare class DocumentLoader implements Loaders {
     private site;
     private cache;
+    private files;
     private warned;
     constructor(site: ResolvedOptions);
     loadSpec(doc: ResolvedDocument, req: HandleRequest): Promise<object>;

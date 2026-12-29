@@ -53,7 +53,8 @@ export async function readPublicFile(dir, requestPath) {
         return null;
     }
 }
-export async function readGuides(dir) {
+/** `skip` is a folder in it that has other files. */
+export async function readGuides(dir, skip) {
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
     const out = [];
@@ -63,8 +64,10 @@ export async function readGuides(dir) {
                 continue;
             const full = path.join(abs, e.name);
             const r = rel ? `${rel}/${e.name}` : e.name;
-            if (e.isDirectory())
-                await walk(full, r);
+            if (e.isDirectory()) {
+                if (r !== skip)
+                    await walk(full, r);
+            }
             else if (/\.mdx?$/i.test(e.name))
                 out.push({ path: r, source: await fs.readFile(full, "utf8") });
         }

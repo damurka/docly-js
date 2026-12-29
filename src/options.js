@@ -1,10 +1,13 @@
 import { DoclyCore } from "../dist/core.js";
 import { hostRule } from "./hosts.js";
 import { DocumentLoader, isFullAddress } from "./loader.js";
+import { unknownSettings } from "./mistakes.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
 /** Whether this is the writer's own computer. Next.js and `docly dev` say so themselves. */
 export const isDevelopment = () => typeof process !== "undefined" && process.env?.NODE_ENV === "development";
+/** Many servers never set NODE_ENV on the writer's computer. Reading files each second costs little, so only this counts. */
+const isProduction = () => typeof process !== "undefined" && process.env?.NODE_ENV === "production";
 const normalizeBase = (p) => {
     const trimmed = String(p ?? "").replace(/^\/+|\/+$/g, "");
     return trimmed ? "/" + trimmed : "";
@@ -54,6 +57,16 @@ export function resolveOptions(options = {}) {
     for (const [name, value] of Object.entries(o.auth?.values ?? {}))
         if (typeof value !== "string")
             throw new Error(`docly: auth.values["${name}"] must be text.`);
+    if (o.askAi) {
+        if (typeof o.askAi.answer !== "function")
+            throw new Error("docly: askAi needs answer, a function that asks your model.");
+        if (o.askAiEndpoint)
+            throw new Error("docly: use askAi or askAiEndpoint, not both.");
+    }
+    const fields = o.corpus && typeof o.corpus === "object" ? o.corpus.fields ?? [] : [];
+    if (!Array.isArray(fields) || fields.some((f) => typeof f !== "string"))
+        throw new Error("docly: corpus.fields must be a list of names.");
+    const content = o.content ?? (guidesOnly && !o.guides ? "content" : null);
     const locales = resolveLocales(o.locales, documents);
     const links = (list, name) => (list ?? []).map((l) => {
         if (!l || !l.text || !l.url)
@@ -62,7 +75,7 @@ export function resolveOptions(options = {}) {
     });
     return {
         basePath: normalizeBase(o.basePath ?? "/docs"),
-        title: o.title ?? "API Reference",
+        title: o.title ?? (guidesOnly ? "Documentation" : "API Reference"),
         documents,
         themePreset,
         theme,
@@ -84,13 +97,15 @@ export function resolveOptions(options = {}) {
         locales,
         strings: o.strings ?? null,
         askAiEndpoint: o.askAiEndpoint ?? null,
+        askAi: o.askAi ?? null,
         askAiOwnModel: !!o.askAiOwnModel,
         openInAi: !!o.openInAi,
         book: o.book === true ? {} : o.book && typeof o.book === "object" ? o.book : null,
         feedbackEndpoint: o.feedbackEndpoint ?? null,
         guidesRoute: o.guidesRoute === undefined || o.guidesRoute === null
-            ? "guides"
+            ? guidesOnly ? "" : "guides"
             : String(o.guidesRoute).replace(/^\/+|\/+$/g, ""),
+        guidesMoved: guidesOnly && o.guidesRoute == null && !!o.guides,
         prefixDefaultLocale: !!o.prefixDefaultLocale,
         allowHtml: !!o.allowHtml,
         tocPlacement: o.tocPlacement === "sidebar" ? "sidebar" : "aside",
@@ -101,7 +116,8 @@ export function resolveOptions(options = {}) {
         apiReferenceUrl: o.apiReferenceUrl ?? null,
         llmsInstructions: o.llmsInstructions ?? null,
         contentSignal: o.contentSignal ?? null,
-        publicDir: o.publicDir ?? null,
+        publicDir: o.publicDir ?? (content ? `${content}/public` : null),
+        corpus: o.corpus ? { fields } : null,
         oauth: {
             clientId: o.oauth?.clientId ?? null,
             scopes: o.oauth?.scopes ?? [],
@@ -109,7 +125,7 @@ export function resolveOptions(options = {}) {
             additionalQueryParameters: o.oauth?.additionalQueryParameters ?? {},
         },
         auth: o.auth ? { preferred: o.auth.preferred ?? null, remember: !!o.auth.remember, values: o.auth.values ?? {} } : null,
-        guides: o.guides ?? null,
+        guides: o.guides ?? (content ? { dir: content, skip: "public" } : null),
         changelog: o.changelog ?? null,
         personalize: o.personalize ?? null,
         siteUrl: o.siteUrl ? String(o.siteUrl).replace(/\/+$/, "") : null,
@@ -120,13 +136,14 @@ export function resolveOptions(options = {}) {
         lastUpdated: !!o.lastUpdated,
         socialImage: o.socialImage ?? null,
         splitPages: o.splitPages ?? "auto",
-        cacheSeconds: o.cacheSeconds ?? 60,
+        cacheSeconds: o.cacheSeconds ?? (isDevelopment() ? 1 : 60),
+        fileSeconds: o.cacheSeconds ?? (isProduction() ? 60 : 1),
         analytics: o.analytics ?? null,
         headScripts: o.headScripts ?? "",
     };
 }
 const LOCALE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
-const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "_proxy", "oauth2-redirect"];
+const RESERVED_SEGMENTS = ["guides", "changelog", "schemas", "specs", "_assets", "_spec", "_me", "_ask", "_proxy", "oauth2-redirect"];
 function resolveLocales(list, documents) {
     const names = DoclyCore.I18n.NAMES;
     const out = (list ?? []).map((l) => {
@@ -170,12 +187,13 @@ export function clientConfig(resolved, documentName) {
         languages: resolved.languages,
         enableTryIt: resolved.enableTryIt,
         tryItPosition: resolved.tryItPosition,
-        askAi: resolved.askAiEndpoint || resolved.askAiOwnModel
-            ? { endpoint: resolved.askAiEndpoint || null, ownModel: resolved.askAiOwnModel }
+        askAi: resolved.askAi || resolved.askAiEndpoint || resolved.askAiOwnModel
+            ? { endpoint: resolved.askAi ? `${base}/_ask` : resolved.askAiEndpoint || null, ownModel: resolved.askAiOwnModel }
             : null,
         openInAi: resolved.openInAi,
         feedback: resolved.feedbackEndpoint ? { endpoint: resolved.feedbackEndpoint } : null,
         guidesRoute: resolved.guidesRoute,
+        ...(resolved.guidesMoved ? { guidesMoved: true } : {}),
         prefixDefaultLocale: resolved.prefixDefaultLocale,
         allowHtml: resolved.allowHtml,
         tocPlacement: resolved.tocPlacement,
@@ -210,6 +228,8 @@ export function resolvedOnce(options) {
         loaders: undefined,
     });
     resolved.loaders = new DocumentLoader(resolved);
+    for (const problem of unknownSettings(options))
+        console.warn(`docly: ${problem}`);
     if (Object.keys(resolved.auth?.values ?? {}).length && !isDevelopment())
         console.warn('docly: auth.values are for development, so readers don\'t get them here. To use them on your computer, set NODE_ENV to "development".');
     return resolved;

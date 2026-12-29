@@ -1,10 +1,12 @@
 /** The command line: its options, the help text, and mistakes in it. */
-import { closest } from "./closest.js";
+import { _closest as closest } from "./index.js";
 export const USAGE = `Usage: docly <command> [options]
 
 Commands:
   build                 Write a static site you can host anywhere
   dev                   Open the site on this computer, with pages that reload when you save
+
+With no options, Docly uses openapi.json (or .yaml, .yml) and a folder of guides called "content".
 
 Options:
   --spec <file|url>     OpenAPI document (JSON or YAML) for a single document
@@ -17,7 +19,7 @@ Options:
   --public <dir>        Folder of images and other files, copied in at the same paths
   --changelog <file>    Markdown changelog, shown with the automatic API diff
   --title <text>        Page title
-  --strict              Stop with an error if a link leads nowhere (build)
+  --strict              Stop with an error if a link leads nowhere or a setting is misspelled (build)
   --port <number>       Port to use (dev, default: 3000)
   -h, --help            Show this help
   -v, --version         Show the version
