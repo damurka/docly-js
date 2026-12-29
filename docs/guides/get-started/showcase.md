@@ -5,7 +5,7 @@ icon: palette
 order: 7
 ---
 
-These sites use Docly for their pages, menus and search. The look is their own.
+These sites use Docly for their pages, menus and search.
 
 ## Jovian
 
@@ -55,6 +55,45 @@ Most of it comes from a few variables. This is a short part of Jovian's CSS:
 To do the same on your site, [change the colours and fonts](../configure/themes.md).
 
 [Visit Jovian's site](https://jovian.damurka.com) · [See its code on GitHub](https://github.com/damurka/jovian/tree/main/site)
+
+## Nuncio
+
+[Nuncio](https://nuncio.damurka.com) is a library that sends messages inside a .NET app, and saves them until they're delivered. Its site has no CSS of its own.
+
+![The home page of Nuncio, with a drawing of how a message travels](/images/nuncio-home-light.webp#light)
+![The home page of Nuncio, with a drawing of how a message travels](/images/nuncio-home-dark.webp#dark)
+
+:::facts
+- **What it's made from** Markdown files
+- **How it's built** Plain files, on GitHub Pages
+- **Its own look** A theme that comes with Docly, a logo and a drawing
+:::
+
+![A Nuncio guide, with the menu on the left](/images/nuncio-guide-light.webp#light)
+![A Nuncio guide, with the menu on the left](/images/nuncio-guide-dark.webp#dark)
+
+### All of its settings
+
+```json title="docly.config.json"
+{
+  "title": "Nuncio",
+  "spec": false,
+  "guides": "guides",
+  "guidesRoute": "",
+  "publicDir": "public",
+  "logoUrl": "/logo.svg",
+  "faviconUrl": "/favicon.svg",
+  "themePreset": "ocean",
+  "headerLinks": [
+    { "text": "GitHub", "url": "https://github.com/damurka/nuncio", "icon": "github" },
+    { "text": "NuGet", "url": "https://www.nuget.org/profiles/damurka", "icon": "nuget" }
+  ]
+}
+```
+
+For a site like this, [start with Markdown files](static-site.md).
+
+[Visit Nuncio's site](https://nuncio.damurka.com) · [See its code on GitHub](https://github.com/damurka/nuncio/tree/main/docs)
 
 ## R packages
 
