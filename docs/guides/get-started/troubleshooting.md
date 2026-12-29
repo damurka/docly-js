@@ -55,6 +55,7 @@ The page says "Couldn't load the OpenAPI document" when it can't get the file.
 
 If your server's log says a host "isn't in allowedHosts", [add it](../configure/hosting.md#allow-only-your-own-hosts).
 
+- **Only guides, and no API?** Say so: `spec: false` in JavaScript, or `GuidesOnly` in .NET. Your guides then move from `/guides` to the top of the docs.
 - **Express, Next.js or Fetch:** the reason is in the server's log, on a line that starts with `docly:`. Readers don't see it.
 - **Static site:** use a file on your computer, or a URL that opens in your browser. If the build says `couldn't fetch`, the address is wrong or needs a sign-in.
 - **Node.js:** open the address in `spec`, such as `/openapi.json`. It should show your document.

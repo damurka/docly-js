@@ -13,6 +13,11 @@ export declare class DocsHandler {
     constructor(site: ResolvedOptionsWithLoaders);
     /** Null for an address that isn't the site's. */
     handle(req: HandleRequest): Promise<HandleResponse | null>;
+    /**
+     * Where the app has its OpenAPI document. It's never a page: with the docs at the top of the site, making one would
+     * ask for the document, which would ask for the page again, without end.
+     */
+    private isDocument;
     /** `path` is the address below the site's own. */
     private respond;
     /** The sections of the site that best match a question. */

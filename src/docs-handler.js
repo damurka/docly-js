@@ -77,9 +77,19 @@ export class DocsHandler {
         const base = this.site.basePath;
         if (base && req.pathname !== base && !req.pathname.startsWith(base + "/"))
             return null;
-        const response = await this.respond(req.pathname.slice(base.length), req);
+        const path = req.pathname.slice(base.length);
+        if (this.isDocument(req.pathname) && !(await this.publicFile(path)))
+            return null;
+        const response = await this.respond(path, req);
         // A browser takes each file as the type it is sent as, never as a script it only looks like.
         return { ...response, headers: { ...response.headers, "x-content-type-options": "nosniff" } };
+    }
+    /**
+     * Where the app has its OpenAPI document. It's never a page: with the docs at the top of the site, making one would
+     * ask for the document, which would ask for the page again, without end.
+     */
+    isDocument(pathname) {
+        return this.site.documents.some(({ spec }) => typeof spec === "string" && !isFullAddress(spec) && new URL(spec, "http://here/").pathname === pathname);
     }
     /** `path` is the address below the site's own. */
     async respond(path, req) {

@@ -98,6 +98,7 @@ Here `askYourAi` stands for what your app uses today:
 @tab JavaScript
 ```js
 docly({
+  spec: false,          // only guides. Got an API? Give its address
   guides: "guides",
   askAi: {
     answer: ({ system, messages }) => askYourAi(system, messages),
@@ -160,7 +161,7 @@ async function* answer({ system, messages, signal }) {
     if (event.type === "content_block_delta" && event.delta.type === "text_delta") yield event.delta.text;
 }
 
-app.use("/docs", docly({ guides: "guides", askAi: { answer } }));
+app.use("/docs", docly({ spec: false, guides: "guides", askAi: { answer } }));
 ```
 @tab C#
 Add the `IChatClient` that your AI service's library gives you, and then turn Ask AI on as above:
@@ -242,7 +243,7 @@ With an `IChatClient`, everyone together can ask 500 questions a day unless you 
 ```js
 app.set("trust proxy", 1);   // only behind one proxy, such as Caddy or nginx
 
-app.use("/docs", docly({ guides: "guides", askAi: { answer, perReaderPerHour: 10, perDay: 500 } }));
+app.use("/docs", docly({ spec: false, guides: "guides", askAi: { answer, perReaderPerHour: 10, perDay: 500 } }));
 ```
 @tab Next.js
 ```js
@@ -334,7 +335,7 @@ It's [one file with all of your pages](ai-tools.md#give-your-own-assistant-one-f
 :::tabs
 @tab JavaScript
 ```js
-docly({ guides: "guides", corpus: true });
+docly({ spec: false, guides: "guides", corpus: true });
 ```
 @tab C#
 ```csharp
@@ -384,7 +385,7 @@ app.MapDoclyAsk("/ai/ask", "https://acme.dev/docs/ai/corpus.json",
 :::tabs
 @tab JavaScript
 ```js
-docly({ guides: "guides", corpus: true, askAiEndpoint: "https://api.acme.dev/ai/ask" });
+docly({ spec: false, guides: "guides", corpus: true, askAiEndpoint: "https://api.acme.dev/ai/ask" });
 ```
 @tab C#
 ```csharp
@@ -394,7 +395,7 @@ app.MapDocly("/docs", o => o.WithGuides("guides").WithCorpus().WithAskAi("https:
 :::
 
 - **Your docs may ask from their own address,** the one in the first line. If readers open them at another address, add it: `origins: ["https://acme.dev"]`, or `ai.Origins.Add("https://acme.dev")` in C#.
-- **It stays up to date.** Once a minute at most, it asks whether the file has changed.
+- **It stays up to date.** Once a minute at most, it asks whether the file has changed. To ask less often, such as every five minutes, set `keepSeconds: 300`. In C#, set `KeepFor` on [`AddDoclySearch`](#do-it-yourself).
 - **When the docs can't be reached,** it uses the last copy.
 
 #### Do it yourself

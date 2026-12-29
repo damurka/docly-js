@@ -98,7 +98,7 @@ export class DocumentLoader {
             const headers = { accept: "application/json, application/yaml;q=0.9, */*;q=0.5", ...reader };
             const res = await (full ? fetch(url, { headers }) : this.fetchHere(url, headers));
             if (!res.ok)
-                throw new Error(`${res.status} ${res.statusText} from ${url.origin}${url.pathname}`);
+                throw new Error(`${res.status} ${res.statusText} from ${url.origin}${url.pathname}${res.status === 404 && this.site.guides ? ". If your site has only guides, set spec: false" : ""}`);
             return DoclyCore.parseSpec(await res.text());
         });
     }

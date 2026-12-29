@@ -1,5 +1,11 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.8.1 (30 December 2026)
+
+- Fixed: docs at the top of a site, `/`, never answered when Docly couldn't find an OpenAPI document. It kept asking itself for one. Now readers see what's missing. In .NET, this stopped the app, also when `MapDocly("/")` came before `MapOpenApi()`. Sites with `spec: false` or `GuidesOnly` were fine
+- New for Node.js: when the OpenAPI document can't be found, the message says to set `spec: false` if your site has only guides
+- The guides explain `keepSeconds` and `KeepFor`, which say how long to keep a copy of another app's docs
+
 ## 0.8.0 (30 December 2026)
 
 - New for .NET: Ask AI can use [the `IChatClient` your app already has](/configure/ask-ai#or-use-the-ai-your-net-app-already-has), without a function. There's a limit of 500 questions a day unless you change it

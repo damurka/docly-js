@@ -38,7 +38,7 @@ The first is the default, for pages with no translation.
 ```
 @tab JavaScript
 ```js
-docly({ guides: "guides", locales: ["en", "fr"] });
+docly({ spec: false, guides: "guides", locales: ["en", "fr"] });
 ```
 @tab C#
 ```csharp

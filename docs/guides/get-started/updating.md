@@ -51,7 +51,7 @@ Your files stay as they are.
 A workflow with `npx --yes @damurka/docly` uses the newest version each time it runs. To choose when it changes, name the version:
 
 ```yaml
-- run: npx --yes @damurka/docly@0.8.0 build --config docs/docly.config.json --out _site
+- run: npx --yes @damurka/docly@0.8.1 build --config docs/docly.config.json --out _site
 ```
 
 :::warning Security fixes

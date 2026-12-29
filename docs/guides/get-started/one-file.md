@@ -13,7 +13,7 @@ Put this next to your OpenAPI document:
 ```html title="index.html"
 <!doctype html>
 <title>Acme API</title>
-<script src="https://cdn.jsdelivr.net/npm/@damurka/docly@0.8.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@damurka/docly@0.8.1"></script>
 <script>
   Docly.create({ spec: "openapi.json" });
 </script>
@@ -83,7 +83,7 @@ Docly.create({
 
 ## Good to know
 
-- **Keep the version in the address**, such as `@0.8.0`. Without it, a new release can change your page.
+- **Keep the version in the address**, such as `@0.8.1`. Without it, a new release can change your page.
 - **To host the script yourself**, copy `dist/ui/docly.js` from the npm package.
 - **Everyone who opens the page can read all of it**, so don't put a key in `auth.values`.
 - **OAuth:** the redirect address to register is the page's own, such as `https://acme.dev/api.html`.

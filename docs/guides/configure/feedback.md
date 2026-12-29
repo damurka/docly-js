@@ -23,7 +23,7 @@ Ask "Was this page helpful?" at the end of each guide.
 :::tabs
 @tab JavaScript
 ```js
-docly({ guides: "guides", feedback: "feedback.jsonl" });
+docly({ spec: false, guides: "guides", feedback: "feedback.jsonl" });
 ```
 @tab C#
 ```csharp
@@ -34,6 +34,8 @@ app.MapDocly("/docs", o => o.WithGuides("guides").WithFeedbackFile("feedback.jso
 { "Docly": { "FeedbackFile": "feedback.jsonl" } }
 ```
 :::
+
+In JavaScript, `spec: false` means the site has only guides. If you have an API, give its address there.
 
 Each answer is a line in the file:
 
@@ -51,6 +53,7 @@ Don't put it in a folder that your site shows to everyone, such as `public` or `
 @tab JavaScript
 ```js
 docly({
+  spec: false,
   guides: "guides",
   feedback: async ({ page, helpful, locale, at }) => {
     await db.query("INSERT INTO feedback VALUES ($1, $2, $3, $4)", [page, helpful, locale, at]);
@@ -81,7 +84,7 @@ With a file or a function, Docly checks each answer first:
 :::tabs
 @tab JavaScript
 ```js
-docly({ guides: "guides", feedbackEndpoint: "/docs-feedback" });
+docly({ spec: false, guides: "guides", feedbackEndpoint: "/docs-feedback" });
 ```
 @tab C#
 ```csharp
