@@ -137,6 +137,50 @@ app.MapFallbackToFile("app.html");
 
 If your docs have an API reference, `FallThrough` also needs [`PrefixDefaultLocale`](../writing/languages.md#give-every-language-a-prefix).
 
+### Give the docs their own domain
+
+One server can answer two domains. Here `docs.example.com` shows the docs and `app.example.com` shows a React app:
+
+```csharp title="Program.cs"
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapOpenApi();
+
+app.MapDocly("/", o => o.WithSiteUrl("https://docs.example.com"))
+   .RequireHost("docs.example.com", "docs.localhost");
+
+app.MapFallbackToFile("index.html");
+```
+
+| Address | Who answers |
+|---|---|
+| `docs.example.com/` | The docs |
+| `docs.example.com/nothing` | The docs, with a 404 page |
+| `app.example.com/orders/5` | Your React app |
+| Your API, on either domain | Your API |
+
+Your API answers on both domains, so **Try it** needs no CORS setup. On your own computer, open the docs at `http://docs.localhost:5000`, with your app's port.
+
+**If you use `UseSpa`**, it can take every request in development, the docs too. Use this in place of `MapFallbackToFile`, so that React gets only what nothing else answers:
+
+```csharp
+app.MapWhen(context => context.GetEndpoint() is null, react =>
+    react.UseSpa(spa =>
+    {
+        spa.Options.SourcePath = "ClientApp";
+        if (app.Environment.IsDevelopment())
+            spa.UseProxyToSpaDevelopmentServer("http://localhost:5173");
+    }));
+```
+
+**Outside your code:**
+
+- **DNS:** point both names at the same server.
+- **HTTPS:** use a certificate that covers both names.
+- **Proxy:** keep the name the reader asked for. In nginx, add `proxy_set_header Host $host;`.
+- **`AllowedHosts`:** if you set it in `appsettings.json`, list both names.
+- **Sign-in:** a cookie from `app.example.com` isn't sent to `docs.example.com`. To share it, set the cookie's domain to `.example.com`. All your subdomains then receive it.
+
 ### Run behind a proxy
 
 Your proxy may serve the app below a path, such as `/web`, and remove that path before the app sees it. Tell the app about it, before the other lines:
