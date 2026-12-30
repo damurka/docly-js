@@ -1,6 +1,6 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## Unreleased
+## 0.8.3 (31 December 2026)
 
 - New: the [PDF book](/writing/book) has bookmarks, so your PDF reader can list its chapters beside the pages
 - New for the PDF book: `pageSize` and `accentColor` [set its paper and its colour](/writing/book#change-the-book). It uses your site's `accentColor` unless you give it its own

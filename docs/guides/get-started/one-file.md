@@ -14,7 +14,7 @@ Put this next to your OpenAPI document:
 <!doctype html>
 <meta charset="utf-8">
 <title>Acme API</title>
-<script src="https://cdn.jsdelivr.net/npm/@damurka/docly@0.8.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@damurka/docly@0.8.3"></script>
 <script>
   Docly.create({ spec: "openapi.json" });
 </script>
@@ -66,7 +66,7 @@ Pages normally have a `#` in their address, such as `/docs#/install`. Google ign
 <!doctype html>
 <meta charset="utf-8">
 <title>Acme docs</title>
-<script src="https://cdn.jsdelivr.net/npm/@damurka/docly@0.8.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@damurka/docly@0.8.3"></script>
 <script>
   Docly.create({
     basePath: "/docs",
@@ -229,7 +229,7 @@ Docly.create({
 
 ## Good to know
 
-- **Keep the version in the address**, such as `@0.8.2`. Without it, a new release can change your page.
+- **Keep the version in the address**, such as `@0.8.3`. Without it, a new release can change your page.
 - **To host the script yourself**, copy `dist/ui/docly.js` from the npm package.
 - **Everyone who opens the page can read all of it**, so don't put a key in `auth.values`.
 - **OAuth:** the redirect address to register is the page's own, such as `https://acme.dev/api.html`. With `basePath`, register that address instead, such as `https://acme.dev/docs`.
