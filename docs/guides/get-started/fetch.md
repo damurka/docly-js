@@ -49,5 +49,5 @@ export default { fetch: (request) => docs(request) };
 :::
 
 :::note No file system?
-`guides`, `changelog` and `publicDir` paths are read from disk. Without one, pass `guides` as a list of `{ path, source }`.
+`guides`, `changelog`, `publicDir` and a [settings file](express.md#keep-the-settings-in-a-file) are read from disk. Without one, pass your settings in code, and `guides` as a list of `{ path, source }`.
 :::

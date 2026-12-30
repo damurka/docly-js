@@ -10,7 +10,8 @@ With no options, Docly uses openapi.json (or .yaml, .yml) and a folder of guides
 
 Options:
   --spec <file|url>     OpenAPI document (JSON or YAML) for a single document
-  --config <file>       Options file: _docly.yml, docly.config.json, or .js or .mjs (default export)
+  --config <file>       Options file: _docly.yml, docly.config.json, or .js or .mjs (default export).
+                        For a .NET site, its appsettings.json
   --out <dir>           Output folder (default: dist)
   --base <path>         URL path the site is served from (default: /)
   --site-url <url>      Public origin, e.g. https://docs.acme.dev (needed for sitemap.xml and canonical links)

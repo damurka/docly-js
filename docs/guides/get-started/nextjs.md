@@ -34,6 +34,36 @@ Start your app and go to `/docs`.
 Move the route folder, and set `basePath` to match.
 :::
 
+## Keep the settings in a file
+
+Put them in `_docly.yml`, in your project's main folder. Paths in it are relative to the file:
+
+```yaml title="_docly.yml"
+title: Acme API
+spec: openapi.yaml
+guides: guides
+```
+
+```js title="app/docs/[[...slug]]/route.js"
+import { docly } from "@damurka/docly/next";
+
+export const GET = docly("_docly.yml");
+```
+
+What you set in code wins: `docly("_docly.yml", { title: "Acme" })`. [`docly build`](static-site.md) reads the same file.
+
+Some hosts copy only the files that your code imports. Name the others:
+
+```js title="next.config.js"
+module.exports = {
+  outputFileTracingIncludes: {
+    "/docs/*": ["./_docly.yml", "./openapi.yaml", "./guides/**/*"],
+  },
+};
+```
+
+It needs Node.js 20.16 or later, and not the Edge runtime.
+
 ## Next
 
 :::cards

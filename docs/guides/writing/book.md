@@ -20,6 +20,10 @@ Set `book` in your config file, then [build the site](../get-started/static-site
 { "title": "Handbook", "guides": "guides", "spec": false, "book": true }
 ```
 
+:::note Using ASP.NET Core?
+[Put the book in `appsettings.json`](#make-the-book-for-a-net-site) instead.
+:::
+
 You get two more files:
 
 - `docs.pdf`
@@ -61,6 +65,40 @@ For a book on US paper, in your own colour:
 ```json title="docly.config.json"
 { "book": { "pageSize": "Letter", "accentColor": "#1f3fd6" } }
 ```
+
+## Make the book for a .NET site
+
+The running app can't make the PDF, but the npm command can, from the settings your app already has.
+
+:::steps
+### Add the book to your settings
+
+```json title="appsettings.json"
+{
+  "Docly": {
+    "Title": "Handbook",
+    "GuidesOnly": true,
+    "Book": { "File": "handbook.pdf", "PageSize": "Letter" }
+  }
+}
+```
+
+The names are the ones above, with a capital letter. For a book with the usual settings, write `"Book": {}`.
+
+### Make it
+
+```bash
+npx @damurka/docly build --config appsettings.json --out book
+```
+
+### Give it to your readers
+
+Copy `book/handbook.pdf` to `content/public`. It's then at `/handbook.pdf`, below your docs.
+:::
+
+- **In several languages:** each has a PDF of its own, such as `book/fr/handbook.pdf`. Copy each to the same place in `content/public`.
+- **Settings in `Program.cs`:** the command can't see what you set in `MapDocly`. Put what the book needs in the file.
+- **On each release:** run the command before `dotnet publish`, so the PDF always matches your guides.
 
 :::tip Only need one page?
 Readers can use **Download PDF** on any guide.

@@ -1,8 +1,9 @@
 /** The site to build: the options of the command line and the config file, and the files they name. */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { _unknownSettings, DoclyCore, readGuides, readRPackage, resolveOptions } from "./index.js";
+import { _parseSettings, _SPEC_FILES as SPEC_FILES, _unknownSettings, readGuides, readRPackage, resolveOptions } from "./index.js";
+import { doclySection, fromAppSettings, parseNetJson } from "./appsettings.js";
 import { fail } from "./args.js";
 import { missing } from "./closest.js";
 const CONFIG_FILES = ["_docly.yml", "_docly.yaml", "docly.config.json", "docly.config.mjs", "docly.config.js"];
@@ -11,35 +12,41 @@ const isYaml = (file) => /\.ya?ml$/i.test(file);
 const PKGDOWN_SETTINGS = { url: "siteUrl", template: "themePreset", navbar: "headerLinks" };
 // Settings that only the command line has.
 const OWN_SETTINGS = ["out", "rPackage", "reference", "articles", "sourceLinks", "$schema"];
-// What a folder has when its settings don't say.
-const SPEC_FILES = ["openapi", "swagger"].flatMap((name) => ["json", "yaml", "yml"].map((ext) => `${name}.${ext}`));
 async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
         missing("config file", file, path);
-    if (extname(path) === ".json") {
+    const isJson = /\.json$/i.test(path);
+    if (isJson || isYaml(path)) {
+        const text = readFileSync(path, "utf8");
+        const net = isJson ? appSettings(file, text) : null;
+        if (net)
+            return { config: net.config, dir: dirname(path), netProblems: net.problems };
         try {
-            return { config: JSON.parse(readFileSync(path, "utf8")), dir: dirname(path) };
+            return { config: _parseSettings(file, text), dir: dirname(path) };
         }
         catch (e) {
-            fail(`${file} isn't valid JSON: ${e.message}`);
+            fail(e.message.replace(/^docly: /, ""));
         }
-    }
-    if (isYaml(path)) {
-        let config;
-        try {
-            config = DoclyCore.parseSpec(readFileSync(path, "utf8").replace(/^\uFEFF/, "")) ?? {};
-        }
-        catch (e) {
-            fail(`${file} isn't valid YAML: ${e.message}`);
-        }
-        if (typeof config !== "object" || Array.isArray(config))
-            fail(`${file} needs settings such as "themePreset: ocean", each on a line of its own.`);
-        return { config: config, dir: dirname(path) };
     }
     // The time in the address loads a changed file again (docly dev).
     const mod = await import(`${pathToFileURL(path).href}?t=${statSync(path).mtimeMs}`);
     return { config: mod.default ?? mod, dir: dirname(path) };
+}
+/** The site in a .NET app's settings; null for a file of Docly's own. */
+function appSettings(file, text) {
+    const isNet = /^appsettings\b/i.test(basename(file));
+    let settings;
+    try {
+        settings = parseNetJson(text);
+    }
+    catch (e) {
+        return isNet ? fail(`${file} isn't valid JSON: ${e.message}`) : null;
+    }
+    const section = doclySection(settings);
+    if (section)
+        return fromAppSettings(section);
+    return isNet ? fail(`${file} has no "Docly" section, where a .NET site keeps its settings.`) : null;
 }
 /** A package's version, logo, links to its code and issues, and footer, for a site that has none of its own. */
 function linksOf({ links, footer, version, logo }) {
@@ -79,8 +86,9 @@ export async function readSite(args) {
     const configFile = args.config ??
         CONFIG_FILES.find((f) => existsSync(f)) ??
         (rArg && CONFIG_FILES.filter(isYaml).map((f) => join(rArg, f)).find((f) => existsSync(f)));
+    let netProblems;
     if (configFile)
-        ({ config, dir } = await loadConfig(configFile));
+        ({ config, dir, netProblems } = await loadConfig(configFile));
     if (args.spec)
         config = { ...config, spec: args.spec, documents: undefined };
     if (args.title)
@@ -99,7 +107,7 @@ export async function readSite(args) {
     const rDir = rArg ? resolve(rArg) : config.rPackage ? resolve(dir, config.rPackage) : beside ? dir : null;
     let rPackage = null;
     const others = rDir ? [...OWN_SETTINGS, ...Object.keys(PKGDOWN_SETTINGS)] : OWN_SETTINGS;
-    const problems = _unknownSettings(config, others).map((problem) => `${configFile && basename(configFile)}: ${problem}`);
+    const problems = [..._unknownSettings(config, others), ...(netProblems ?? [])].map((problem) => `${configFile && basename(configFile)}: ${problem}`);
     if (rDir) {
         const site = (args.base ?? config.basePath ?? "").replace(/^\/+|\/+$/g, "");
         try {
@@ -130,6 +138,14 @@ export async function readSite(args) {
         };
     }
     const hasContent = !rPackage && !config.guides && config.content === undefined && !!statSync(join(dir, "content"), { throwIfNoEntry: false })?.isDirectory();
+    if (netProblems && config.spec === undefined) {
+        if (!config.guides && !config.content && !hasContent)
+            fail(`${configFile} has no guides. Your app makes its OpenAPI document as it runs, so save that to a file and add --spec.`);
+        if (!told)
+            console.log("Docly: your app makes its OpenAPI document as it runs, so this has only the guides. To add the API, save the document to a file and use --spec.");
+        told = true;
+        config = { ...config, spec: false, guidesRoute: config.guidesRoute ?? "guides" };
+    }
     if (config.spec === undefined && !config.documents) {
         const spec = SPEC_FILES.find((f) => existsSync(join(dir, f)));
         if (!spec && !hasContent && !config.guides && !config.content)

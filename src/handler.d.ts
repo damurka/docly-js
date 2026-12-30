@@ -8,7 +8,8 @@ export declare const handle: (resolved: ResolvedOptionsWithLoaders, req: HandleR
  * needed when your OpenAPI document depends on it. Its `prepare` gives what to send a model for a reader's question.
  */
 export declare const createSearch: (source?: DoclyOptions | string, settings?: SearchSettings) => DoclySearch;
-export declare function createHandler(options?: DoclyOptions): (request: Request) => Promise<Response>;
+/** Answers requests for the docs. `settings` can also name a settings file, `"_docly.yml"`; what `more` has then wins over it. */
+export declare function createHandler(settings?: DoclyOptions | string, more?: DoclyOptions): (request: Request) => Promise<Response>;
 /**
  * Answers readers' questions about docs that another app serves. `corpusUrl` is the full address of their `ai/corpus.json`.
  * Set `askAiEndpoint` there to the address where you serve this.

@@ -2,6 +2,7 @@ export type { DoclyOptions, AskAiOptions, CreateAskOptions, DoclyAnswer, DoclyQu
 export { resolveOptions, clientConfig, resolvedOnce as _resolvedOnce, THEME_PRESETS, LANGUAGES } from "./options.js";
 export { readGuides, readPublicFile, isHidden as _isHidden } from "./guides.js";
 export { closest as _closest, isSetting as _isSetting, unknownSettings as _unknownSettings } from "./mistakes.js";
+export { parseSettings as _parseSettings, readSettings, settingsOf as _settingsOf, SPEC_FILES as _SPEC_FILES } from "./settings-file.js";
 export { readRPackage } from "./rpackage.js";
 export type { RPackageSite } from "./rpackage.js";
 export { handle, createHandler, createSearch, createAsk, prefersMarkdown, renderOAuthRedirect, report as _report } from "./handler.js";

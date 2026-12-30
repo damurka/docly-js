@@ -1,5 +1,7 @@
-import { _AskHandler, _readAll, _report, _resolvedOnce, _writeBody, handle } from "./index.js";
-export function docly(options = {}) {
+import { _AskHandler, _readAll, _report, _resolvedOnce, _settingsOf, _writeBody, handle } from "./index.js";
+/** `settings` can also name a settings file, `"_docly.yml"`; what `more` has then wins over it. */
+export function docly(settings = {}, more) {
+    const options = _settingsOf(settings, more);
     const byBase = new Map();
     return function doclyMiddleware(req, res, next) {
         return safely(() => answer(req, res, next), res, next);

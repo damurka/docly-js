@@ -1,5 +1,10 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.8.4 (31 December 2026)
+
+- New for Express, Next.js and other Node servers: [`docly("_docly.yml")`](/get-started/express#keep-the-settings-in-a-file) reads its settings from a file, the same one `docly build` uses. A second argument adds settings in code, such as functions. `readSettings` gives you what is in the file
+- New for .NET: [`Book` in `appsettings.json`](/writing/book#make-the-book-for-a-net-site), and `docly build --config appsettings.json` makes the PDF from it. You no longer need a second settings file for the book
+
 ## 0.8.3 (31 December 2026)
 
 - New: the [PDF book](/writing/book) has bookmarks, so your PDF reader can list its chapters beside the pages

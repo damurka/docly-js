@@ -78,6 +78,7 @@ Press `/` to search for an option by name.
 | `PublicPath` | | none | Folder of images and other files |
 | `ContentPath` | `WithContent` | see below | One folder with your guides and, in its `public` folder, your images |
 | `AllowHtml` | | `false` | Allow HTML blocks in guides |
+| `Book` | | none | A [PDF of all your guides](../writing/book.md#make-the-book-for-a-net-site), which the npm command makes |
 | `EditUrl` | `WithEditUrl` | none | ["Edit this page"](edit-links.md) on each guide |
 | `MermaidUrl` | | jsDelivr | Where diagrams load Mermaid from. `""` turns diagrams off |
 

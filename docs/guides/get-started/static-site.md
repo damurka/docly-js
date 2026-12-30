@@ -157,6 +157,10 @@ npx docly build --config docs/docly.config.json
 
 See [every option](../configure/options.md) you can put in it.
 
+:::tip Have a server too?
+[Express](express.md#keep-the-settings-in-a-file) and [Next.js](nextjs.md#keep-the-settings-in-a-file) can read the same file. For a .NET site, use its own: `--config appsettings.json`.
+:::
+
 ## Build a site without an API
 
 Put your Markdown files in a folder called `content`, and run `npx docly build`. That's all.

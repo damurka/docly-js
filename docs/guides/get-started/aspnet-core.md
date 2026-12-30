@@ -204,4 +204,4 @@ These need the npm command line, which also works on a .NET project's OpenAPI do
 
 - [Static sites](static-site.md)
 - [R packages](r-packages.md)
-- [The PDF book](../writing/book.md)
+- [The PDF book](../writing/book.md#make-the-book-for-a-net-site), from the settings in your `appsettings.json`

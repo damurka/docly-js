@@ -6,7 +6,7 @@ layout: wide
 order: 1
 ---
 
-Pass these to `docly()` or `createHandler()`, or put them in a [config file](../get-started/static-site.md#use-a-config-file). They're all optional.
+Pass these to `docly()` or `createHandler()`, or put them in a [config file](../get-started/static-site.md#use-a-config-file), which `docly("_docly.yml")` [reads on a server](../get-started/express.md#keep-the-settings-in-a-file). They're all optional.
 
 ```js
 docly({

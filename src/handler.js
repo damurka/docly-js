@@ -3,6 +3,7 @@ import { DocsHandler } from "./docs-handler.js";
 import { resolvedOnce } from "./options.js";
 import { readAll } from "./proxy.js";
 import { searchOf } from "./search.js";
+import { settingsOf } from "./settings-file.js";
 export { prefersMarkdown, renderOAuthRedirect, report } from "./docs-handler.js";
 /** Answers a request for a site; null for an address that isn't the site's. */
 export const handle = (resolved, req) => handlerOf(resolved).handle(req);
@@ -33,7 +34,9 @@ function fromRequest(request) {
  * needed when your OpenAPI document depends on it. Its `prepare` gives what to send a model for a reader's question.
  */
 export const createSearch = (source = {}, settings = {}) => searchOf(source, settings, fromRequest);
-export function createHandler(options = {}) {
+/** Answers requests for the docs. `settings` can also name a settings file, `"_docly.yml"`; what `more` has then wins over it. */
+export function createHandler(settings = {}, more) {
+    const options = settingsOf(settings, more);
     if (options.askAi)
         knowsReaders(options.askAi);
     const docs = new DocsHandler(resolvedOnce(options));

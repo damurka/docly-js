@@ -36,6 +36,29 @@ Go to `http://localhost:3000/docs`.
 - an OpenAPI object
 - an async function that returns the object
 
+## Keep the settings in a file
+
+With many settings, put them in a file and keep your code short:
+
+```yaml title="_docly.yml"
+title: Acme API
+spec: openapi.yaml
+guides: guides
+themePreset: ocean
+```
+
+```js title="server.js"
+app.use("/docs", docly("_docly.yml"));
+```
+
+- **Paths** are relative to the file. If there is no such file for `spec`, it's an address in your app.
+- **Code wins:** add what a file can't have, such as a function: `docly("_docly.yml", { feedback: saveFeedback })`.
+- **One file for both:** [`docly build`](static-site.md) reads it too, such as for a [PDF book](../writing/book.md).
+- **JSON:** `docly.config.json` works the same way.
+- **Changes:** restart the server to use a changed file.
+
+It needs Node.js 20.16 or later.
+
 ## Next
 
 :::cards
