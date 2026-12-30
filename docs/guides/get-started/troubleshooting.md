@@ -62,6 +62,17 @@ If your server's log says a host "isn't in allowedHosts", [add it](../configure/
 - **ASP.NET Core:** nothing is logged. Open `/openapi/v1.json`. If it's a 404, call `app.MapOpenApi()`. Project templates often call it in development only, so it's missing in production.
 - **Swashbuckle:** its address is different. Set [`WithOpenApiRoutePattern`](aspnet-core.md).
 
+## One HTML file doesn't work
+
+The browser's console (F12) says what's wrong, on a line that starts with `docly:`.
+
+| You see | What to do |
+|---|---|
+| Your server's "not found" when you reload a page | [Send the page for every address](one-file.md#send-this-page-for-every-address-below-it) below `basePath` |
+| Nothing at all, on some pages only | Start the script's address with `/` |
+| "Couldn't load the Markdown" | Start the guide's address with `/`, and keep the file outside `basePath` |
+| A guide isn't in the menu | Add its file to `guides` |
+
 ## "Request failed" in the try-it console
 
 Your API isn't running, or it doesn't allow requests from the docs. [Turn on CORS](../api/try-it.md#allow-requests-from-the-docs), or [send requests through your app](../api/try-it.md#send-requests-through-your-app).

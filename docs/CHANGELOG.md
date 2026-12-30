@@ -1,12 +1,22 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## 0.8.1 (30 December 2026)
+## 0.8.0 to 0.8.2 (30 December 2026)
+
+### 0.8.2
+
+- New: [one HTML file](/get-started/one-file#add-guides-and-a-changelog) can have guides and a changelog, with `guides` and `changelog`. It also takes `feedbackEndpoint`
+- New: with `basePath`, one HTML file gives [each page its own address](/get-started/one-file#let-google-find-each-page), such as `/docs/install` instead of `/docs#/install`. Search engines can then list each page, with its own title and description
+- Fixed in one HTML file: a blank page when you host `docly.js` yourself, on a server that doesn't say how its files are encoded
+- The guide shows how to add a sitemap, link previews and links for AI tools to one HTML file
+- Fixed: a changelog that starts with `# Changelog` showed that title twice
+
+### 0.8.1
 
 - Fixed: docs at the top of a site, `/`, never answered when Docly couldn't find an OpenAPI document. It kept asking itself for one. Now readers see what's missing. In .NET, this stopped the app, also when `MapDocly("/")` came before `MapOpenApi()`. Sites with `spec: false` or `GuidesOnly` were fine
 - New for Node.js: when the OpenAPI document can't be found, the message says to set `spec: false` if your site has only guides
 - The guides explain `keepSeconds` and `KeepFor`, which say how long to keep a copy of another app's docs
 
-## 0.8.0 (30 December 2026)
+### 0.8.0
 
 - New for .NET: Ask AI can use [the `IChatClient` your app already has](/configure/ask-ai#or-use-the-ai-your-net-app-already-has), without a function. There's a limit of 500 questions a day unless you change it
 - New: [one line answers questions about docs that another app serves](/configure/ask-ai#when-your-docs-are-in-another-app): `doclyAsk` for Express, `createAsk` for other servers, and `MapDoclyAsk` in .NET
@@ -22,7 +32,9 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - New: every page links to its `llms.txt`, as version 2 of llms.txt asks
 - Changed: in `ai/corpus.json`, a translation always names the page it translates, in `translationOf`
 
-## 0.7.0 (29 December 2026)
+## 0.6.9 to 0.7.0 (29 December 2026)
+
+### 0.7.0
 
 - New: `askAi` [answers readers' questions from your own server](/configure/ask-ai#answer-from-your-server). Docly finds the pages and writes the instructions, and your function asks the model
 - New: `createSearch`, and `DoclySearch` in .NET, [search your docs from your own code](/configure/ask-ai#search-your-docs-from-code)
@@ -39,7 +51,7 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - Changed: the log has a line for each redirect that leads nowhere. On npm, a site of guides only now checks them when it starts
 - Fixed: with Express, the redirects were checked again at every page
 
-## 0.6.9 (29 December 2026)
+### 0.6.9
 
 - New: your docs in [one HTML file](/get-started/one-file), with a script tag and nothing to install
 - New: `tryItProxy` [sends try-it requests through your app](/api/try-it#send-requests-through-your-app), for an API that blocks requests from other sites (CORS)
@@ -54,11 +66,13 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - New for .NET: header and Help links can have [a name in each language](/configure/header#links-in-several-languages)
 - New: the server's log names the [redirects](/configure/hosting#keep-old-addresses-working) that lead to a page that doesn't exist
 
-## 0.6.8 (27 December 2026)
+## 0.6.3 to 0.6.8 (27 December 2026)
+
+### 0.6.8
 
 - New for R packages: [`lastUpdated`](/get-started/r-packages#when-each-page-changed) also dates the help pages, the vignettes and the README, in the pages and in `sitemap.xml`
 
-## 0.6.7 (27 December 2026)
+### 0.6.7
 
 - New for R packages: each help page and vignette links to its source file. [Turn it off](/get-started/r-packages#turn-off-the-source-links) with `sourceLinks: false`
 - New for R packages: functions in R code link to their help pages, and `dplyr::filter()` in your text to its help on CRAN
@@ -71,22 +85,22 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - Changed: the versions in a changelog are listed on the left, instead of on the right
 - Changed for R packages: help links to other packages go to CRAN instead of rdrr.io, so they work for new packages too
 
-## 0.6.6 (27 December 2026)
+### 0.6.6
 
 - Fixed for R packages: a license written in Markdown was shown as code when its file is named `LICENSE`, without `.md`
 
-## 0.6.5 (27 December 2026)
+### 0.6.5
 
 - New for R packages: a CRAN icon beside the GitHub one, when the package is on CRAN
 - New icon: `cran`
 - Fixed for R packages: the license page of a CC BY package showed parts of the text as code. It now has headings and lists
 
-## 0.6.4 (27 December 2026)
+### 0.6.4
 
 - New for R packages: "View on CRAN" on the About page, when the package is there. Docly for R looks it up
 - New for R packages: the line at the bottom of each page links to the code of conduct
 
-## 0.6.3 (27 December 2026)
+### 0.6.3
 
 - New: `versionLabel` puts text, such as a version, beside your site's name. R packages get theirs from `DESCRIPTION`, and development versions are amber. [How to use it](/configure/header#a-version-beside-the-name)
 - New for R packages: the logo in `man/figures` is in the header, and is the browser tab's icon
@@ -97,7 +111,9 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - Fixed: on home pages, the first of several paragraphs under a heading looked different from the others
 - Fixed: on home pages, pictures were narrower than the page
 
-## 0.6.2 (26 December 2026)
+## 0.6.0 to 0.6.2 (26 December 2026)
+
+### 0.6.2
 
 - New in npm: `_docly.yml`, one settings file for an R package: its look, its links, and the groups of its functions and articles. It works for other sites too. [How to use it](/get-started/r-packages#change-how-it-looks)
 - `_pkgdown.yml` is still read when `_docly.yml` has no groups
@@ -114,12 +130,12 @@ What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 - Fixed: "Try it", the server list and the response codes did nothing when the API document couldn't load. They now say so, and try again on the next click
 - Fixed: in a knitted vignette, a plot with a caption or alternative text was missing
 
-## 0.6.1 (26 December 2026)
+### 0.6.1
 
 - New in npm: `allowedHosts`, for docs on a server with `spec` as a path. It stops a request with a false `Host` header from sending your server to another one. [How to set it](/configure/hosting#allow-only-your-own-hosts)
 - Without it, everything works as before, with a warning in the server's log
 
-## 0.6.0 (26 December 2026)
+### 0.6.0
 
 **Security fixes.** Update soon if your docs are on a server: most of these are about servers. For sites made with `docly build`, see the one about hidden files.
 
@@ -181,12 +197,14 @@ Also in this version:
 - On small screens, the header keeps three icons, not two
 - On small screens, "Copy for LLM" and "View as Markdown" are under each section's heading in the API reference. Before, they were at the end of its text
 
-## 0.5.2 (25 December 2026)
+## 0.5.0 to 0.5.2 (25 December 2026)
+
+### 0.5.2
 
 - Fixed: switching between light and dark made the page's pictures disappear for a moment
 - Fixed: on a site with no API, the search box offered to search "endpoints and schemas". It now says "Search the docs…"
 
-## 0.5.1 (25 December 2026)
+### 0.5.1
 
 - [A new menu on phones and tablets](/configure/header#on-small-screens): it opens over the page, with the search box and one level of the site at a time. The header shows the page's name
 - "On this page" is a button on smaller screens. Before, the list was missing there
@@ -202,7 +220,7 @@ Also in this version:
 - Fixed: search dropped the marks in names such as `C#` and `get_it`
 - Fixed: a page with only a heading was named after its file
 
-## 0.5.0 (25 December 2026)
+### 0.5.0
 
 - Markdown now follows the [CommonMark](https://commonmark.org) standard, read by [markdown-it](https://github.com/markdown-it/markdown-it). Link references, underlined headings, indented code, named characters such as `&copy;`, and HTML inside a sentence all work
 - [Footnotes](/writing/markdown#footnotes)
@@ -233,7 +251,9 @@ Also in this version:
 - Fixed: picking an earlier chat in Ask AI left the list open, with an error in the console
 - Fixed: in the Markdown versions of pages, links to the home page of a site under a path or in another language were broken
 
-## 0.4.2 (24 December 2026)
+## 0.4.0 to 0.4.2 (24 December 2026)
+
+### 0.4.2
 
 - On phones, the theme switch and the header's links are in the menu
 - The home page and landing pages have a menu on phones too
@@ -246,7 +266,7 @@ Also in this version:
 - Fixed: pressing Enter on the search box's Close button opened a page
 - Fixed: long code in text made some pages scroll sideways on small phones
 
-## 0.4.1 (24 December 2026)
+### 0.4.1
 
 - [Icons](/writing/icons) for the sidebar, cards, text and header links
 - New blocks: `example`, `result`, `facts` and `details`, and GitHub's `> [!TIP]` callouts
@@ -259,7 +279,7 @@ Also in this version:
 - Fixed: on phones, the search box covered the theme switch
 - Fixed: narrow tables split names in the middle of a word
 
-## 0.4.0 (24 December 2026)
+### 0.4.0
 
 - Build a site from an [R package](/get-started/r-packages) with `--r-package` (npm)
 - R code is highlighted

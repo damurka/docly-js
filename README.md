@@ -44,8 +44,10 @@ npx docly build --r-package path/to/mypackage
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@damurka/docly"></script>
-<script>Docly.create({ spec: "openapi.json" })</script>
+<script>Docly.create({ spec: "openapi.json", guides: ["guides/index.md"] })</script>
 ```
+
+It works with any language. See [what else it can do](https://docly.damurka.com/get-started/one-file).
 
 **Next.js**
 

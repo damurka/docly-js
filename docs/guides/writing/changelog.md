@@ -37,6 +37,8 @@ Any Markdown works. Give each version a `##` heading, with the newest first:
 
 Each heading gets a link and a place in "On this page". Leave out a `#` title, because the page already has one.
 
+Several versions in one day? Give them one heading, such as `## 2.1 to 2.3 (1 June 2026)`, and each version a `###` heading below it.
+
 ## List API changes automatically
 
 Add two or more versions of your API:

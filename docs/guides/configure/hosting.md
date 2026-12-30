@@ -27,6 +27,8 @@ Set it when:
 
 Docly uses it for canonical links, `sitemap.xml`, `llms.txt` and link previews.
 
+Docs in one HTML file don't have this setting. [Give each page an address](../get-started/one-file.md#let-google-find-each-page) instead.
+
 ## Keep old addresses working
 
 When you rename or move a page, send its old address to the new one. There are two ways:
