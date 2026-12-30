@@ -237,6 +237,7 @@ export async function build(args) {
                         exclude: opts.book.exclude, order: opts.book.order,
                         appendix: opts.book.appendix, move: opts.book.move,
                         introduction: opts.book.introduction,
+                        pageSize: opts.book.pageSize, accentColor: opts.book.accentColor ?? opts.accentColor ?? undefined,
                         root: "../".repeat(depth), siteUrl,
                         date: new Date().toISOString().slice(0, 10),
                         mermaidUrl: opts.mermaidUrl ?? undefined,

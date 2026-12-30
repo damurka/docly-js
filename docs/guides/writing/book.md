@@ -9,6 +9,7 @@ Join all your guides into one PDF to print or read offline.
 
 :::facts
 - :icon[book] **A cover and contents** With a chapter for each section.
+- :icon[flag] **Bookmarks** Your PDF reader lists the chapters beside the pages.
 - :icon[file] **Page numbers** Links to other guides say which page to turn to.
 - :icon[list] **Appendices** For the glossary and other long lists.
 :::
@@ -49,9 +50,17 @@ Pass an object instead of `true`:
 | `appendix` | Pages to put in an appendix at the end |
 | `move` | Puts a page in another section: `{ "get-started/faq": "reference" }` |
 | `introduction` | `true` makes the home page the first chapter |
+| `pageSize` | `A4`, `Letter` or `Legal`. The default is `A4` |
+| `accentColor` | The colour of chapter numbers, notes and the cover. The default is your site's [`accentColor`](../configure/themes.md), or green |
 
 - **Name a section** by its folder, such as `get-started`.
 - **Name a page** by its address, such as `get-started/install`.
+
+For a book on US paper, in your own colour:
+
+```json title="docly.config.json"
+{ "book": { "pageSize": "Letter", "accentColor": "#1f3fd6" } }
+```
 
 :::tip Only need one page?
 Readers can use **Download PDF** on any guide.

@@ -4,6 +4,7 @@ import { DocumentLoader, isFullAddress } from "./loader.js";
 import { checkAskAi } from "./limits.js";
 import { unknownSettings } from "./mistakes.js";
 export const THEME_PRESETS = ["default", "purple", "ocean", "forest", "solarized", "sunset", "mono"];
+const BOOK_PAGE_SIZES = ["A4", "Letter", "Legal"];
 export const LANGUAGES = Object.keys(DoclyCore.LANG_LABELS);
 /** Whether this is the writer's own computer. Next.js and `docly dev` say so themselves. */
 export const isDevelopment = () => typeof process !== "undefined" && process.env?.NODE_ENV === "development";
@@ -53,6 +54,13 @@ export function resolveOptions(options = {}) {
     for (const [from, to] of Object.entries(o.redirects ?? {}))
         if (typeof to !== "string" || !to)
             throw new Error(`docly: redirects["${from}"] needs an address.`);
+    if (o.book && typeof o.book === "object") {
+        const { pageSize, accentColor } = o.book;
+        if (pageSize != null && !BOOK_PAGE_SIZES.includes(pageSize))
+            throw new Error(`docly: book.pageSize must be one of ${BOOK_PAGE_SIZES.join(", ")}, not "${pageSize}".`);
+        if (accentColor != null && (typeof accentColor !== "string" || !/^[^;{}<>]+$/.test(accentColor)))
+            throw new Error('docly: book.accentColor must be a colour, such as "#1f3fd6".');
+    }
     if (o.allowedHosts != null && !Array.isArray(o.allowedHosts))
         throw new Error("docly: allowedHosts must be a list of hosts.");
     for (const [name, value] of Object.entries(o.auth?.values ?? {}))

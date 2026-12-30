@@ -60,6 +60,10 @@ export interface BookOptions {
     appendix?: string[];
     move?: Record<string, string>;
     introduction?: boolean;
+    /** The paper: "A4" unless you change it. */
+    pageSize?: "A4" | "Letter" | "Legal";
+    /** The colour of chapter numbers, notes and the cover. The site's `accentColor` unless you change it. */
+    accentColor?: string;
 }
 export type DoclyAnswer = string | AsyncIterable<string> | Iterable<string> | Response;
 export interface SearchResult {
