@@ -33,9 +33,9 @@ app.MapDocly("/docs", o => o.WithTryItPosition("bottom"));
 ![The Workbench under a page, with the API Explorer open](/images/try-it-bottom-light.webp#light)
 ![The Workbench under a page, with the API Explorer open](/images/try-it-bottom-dark.webp#dark)
 
-The Workbench has two tabs:
+The Workbench opens on the request being read. It has two tabs:
 
-- **API Explorer** edits the parameters and body of any operation.
+- **API Explorer** edits the parameters and body of any operation. What you typed stays when you close the panel, until you load another page.
 - **Inspector** lists the last 50 requests, with their answers and timing. Reloading the page clears it.
 
 ## Let the browser reach your API
@@ -116,6 +116,25 @@ If Docly gets your document from an address such as `/openapi.json`, also [allow
 - Requests go to the first of your document's `servers`.
 - If there are several, or one has variables, readers get a picker.
 - To use another address, such as a sandbox, set `serverUrl`.
+
+## Lists in the address
+
+A list is sent as `?tags=a&tags=b`. If your API expects another form, say so in your OpenAPI document:
+
+| In the document | Sent |
+|---|---|
+| Nothing, or `explode: true` | `?tags=a&tags=b` |
+| `explode: false` | `?tags=a,b` |
+| `style: pipeDelimited` | `?tags=a\|b` |
+| `style: deepObject`, for an object | `?filter[colour]=red` |
+
+Readers can type a list with commas, or as JSON.
+
+## Answers that are files
+
+When an answer is a file, such as a PDF or a picture, readers get a **Download** button. The file has the name your API gives it in `Content-Disposition`.
+
+If your docs and your API have different addresses, the browser hides that name until your API exposes the header, with `Access-Control-Expose-Headers: Content-Disposition`. Until then, the file is named after its address, such as `invoice.pdf`.
 
 ## Body types
 

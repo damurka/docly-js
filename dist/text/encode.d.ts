@@ -5,4 +5,4 @@ export declare const asciiUrl: (url: any) => string;
 export declare function headingSlug(text: any): string;
 export declare const decodeEntities: (s: any) => any;
 export declare function base64(text: any): string;
-export declare const encodeQuery: (obj: Record<string, any>) => string;
+export declare const encodeQuery: (pairs: [string, string][]) => string;

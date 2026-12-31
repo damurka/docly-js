@@ -1,5 +1,15 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.8.6 (31 December 2026)
+
+- Fixed: ▶ beside a sample did nothing when the request had no example answer. It now sends the request and shows the answer under the sample
+- Fixed: the [Workbench](/api/try-it) opened on the first request of the whole reference. It now opens on the one you're reading, and keeps a form you've filled in
+- Fixed: a list in the address was sent as `?tags=["a","b"]`, and code samples showed it that way. It's now `?tags=a&tags=b`, or what `style` and `explode` in your OpenAPI document say
+- Fixed: a request with an empty path field was sent to an address such as `/orders/{id}`. Readers are now asked to fill it in
+- Fixed: the last requests on a page lost their place in the menu and the address when you opened them
+- Fixed on phones and tablets: the Workbench's buttons covered its fields, and a long address made the page wider than the screen
+- New: when an answer is a file, such as a PDF, readers can [download it](/api/try-it#answers-that-are-files). Before, it showed as unreadable symbols
+
 ## 0.8.5 (31 December 2026)
 
 - New: Docly works with a strict [Content-Security-Policy](/configure/security-policy). Its pages no longer have code of their own: each script and style is a file, so you don't need `'unsafe-inline'`, hashes or nonces

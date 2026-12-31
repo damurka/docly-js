@@ -211,6 +211,7 @@ export declare const EN: {
     sending: string;
     requestsGoTo: string;
     invalidJson: string;
+    missingInPath: string;
     workbench: string;
     dragToResize: string;
     apiExplorer: string;

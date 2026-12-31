@@ -206,6 +206,7 @@
   "sending": "Sending…",
   "requestsGoTo": "Requests go to {url}",
   "invalidJson": "Body is not valid JSON.",
+  "missingInPath": "Fill in <code>{name}</code> first. It is part of the address.",
   "workbench": "Workbench",
   "dragToResize": "Drag to resize",
   "apiExplorer": "API Explorer",
