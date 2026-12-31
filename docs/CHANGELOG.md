@@ -1,5 +1,10 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.8.7 (31 December 2026)
+
+- Fixed: at 1280 pixels and narrower, **Authorize** became a padlock with no name, and screen readers couldn't say what it was. It now keeps its word on every screen
+- Fixed on phones: the definition of a [glossary](/writing/components) term could run past the side of the screen and make the page wider. It now stays on the screen
+
 ## 0.8.6 (31 December 2026)
 
 - Fixed: ▶ beside a sample did nothing when the request had no example answer. It now sends the request and shows the answer under the sample
