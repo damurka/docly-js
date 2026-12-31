@@ -1,6 +1,6 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
-## Not released yet
+## 0.8.5 (31 December 2026)
 
 - New: Docly works with a strict [Content-Security-Policy](/configure/security-policy). Its pages no longer have code of their own: each script and style is a file, so you don't need `'unsafe-inline'`, hashes or nonces
 - Fixed under such a policy: `accentColor`, `customCss`, Google Analytics, sign-in for Try it, and centred or right-aligned table columns
