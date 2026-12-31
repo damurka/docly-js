@@ -172,6 +172,8 @@ export declare const parseSpec: (text: any) => any;
 /** Splits an address below the docs root into its locale, document, route and format. */
 export declare const parsePath: (cfg: any, rest: any) => PathParts;
 export declare const renderDocument: (input: any) => DocumentResult;
+/** The version in the address of a site's own CSS. */
+export declare const cssVersion: (css: string) => string;
 export declare const renderText: (input: any, format: any) => TextResult;
 export declare const renderBook: (input: any) => {
     status: number;

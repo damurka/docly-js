@@ -1,6 +1,6 @@
 export * from './text.js';
 export * as I18n from './i18n.js';
-export { create, parseSpec, parsePath, renderDocument, renderText, renderBook, buildCorpus, corpusAt, readCorpus, searchCorpus, prepareAnswer, listRoutes, inspect, json, ICONS, LANG_LABELS, } from './renderer.js';
+export { create, parseSpec, parsePath, renderDocument, cssVersion, renderText, renderBook, buildCorpus, corpusAt, readCorpus, searchCorpus, prepareAnswer, listRoutes, inspect, json, ICONS, LANG_LABELS, } from './renderer.js';
 import * as _renderer from './renderer.js';
 import * as _i18n from './i18n.js';
 export declare const DoclyCore: {
@@ -13,6 +13,7 @@ export declare const DoclyCore: {
     parseSpec: (text: any) => any;
     parsePath: (cfg: any, rest: any) => _renderer.PathParts;
     renderDocument: (input: any) => _renderer.DocumentResult;
+    cssVersion: (css: string) => string;
     renderText: (input: any, format: any) => _renderer.TextResult;
     renderBook: (input: any) => {
         status: number;

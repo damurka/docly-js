@@ -255,7 +255,8 @@ export async function build(args) {
         // The language the reader picked in the menu, which keeps it in a cookie, comes before the first one.
         const others = JSON.stringify(opts.locales.slice(1).map((l) => l.code));
         const picked = `var m=/(?:^|; )docly-locale=([\\w-]+)/.exec(document.cookie);if(m&&${others}.indexOf(m[1])>=0)location.replace(${JSON.stringify(base + "/")}+m[1]+"/")`;
-        write("index.html", `<!doctype html><meta charset="utf-8"><script>${picked}</script><meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${target}"><a href="${target}">${target}</a>`);
+        write("_assets/language.js", picked);
+        write("index.html", `<!doctype html><meta charset="utf-8"><script src="${base}/_assets/language.js"></script><meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${target}"><a href="${target}">${target}</a>`);
     }
     for (const f of rPackage?.files ?? []) {
         mkdirSync(dirname(join(out, f.to)), { recursive: true });
@@ -263,7 +264,9 @@ export async function build(args) {
     }
     for (const [file, a] of Object.entries(assets))
         write(`_assets/${file}`, a.body);
-    write("oauth2-redirect/index.html", renderOAuthRedirect());
+    if (opts.customCss)
+        write("_assets/site.css", opts.customCss);
+    write("oauth2-redirect/index.html", renderOAuthRedirect(`${base}/_assets`));
     // Now that every page is there: links to them get their final address.
     const isPage = (address) => !address.endsWith("/") && `${address}/`.startsWith(`${base}/`) && written.has(`${address.slice(base.length + 1)}/index.html`.replace(/^\//, ""));
     // A file of your own at this address wins.

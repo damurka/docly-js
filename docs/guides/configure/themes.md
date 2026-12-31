@@ -101,6 +101,8 @@ Use the light and dark switch. To choose a dark colour yourself, set it here:
 ```
 :::
 
+Docly serves your CSS as a file, `_assets/site.css`. Start the addresses in it with `/`, such as `url(/images/back.png)`.
+
 ## Use your own font
 
 ```css

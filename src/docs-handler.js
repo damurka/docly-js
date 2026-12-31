@@ -28,7 +28,8 @@ export function prefersMarkdown(accept) {
     }
     return md > 0 && md >= html;
 }
-export const renderOAuthRedirect = () => templates.oauthRedirect;
+/** `at`: where Docly's own files are, such as "/docs/_assets". */
+export const renderOAuthRedirect = (at = "/_assets") => templates.oauthRedirect.replace("{{ASSETS}}", at).replace("{{V_OAUTH}}", assets["oauth2-redirect.js"]?.hash ?? "");
 let lastReport = { text: "", at: 0 };
 /** Says what went wrong in the server's log, at most once a minute. Readers never see it: it can name private hosts. */
 export function report(what, error) {
@@ -97,7 +98,7 @@ export class DocsHandler {
         if (asset)
             return this.asset(asset[1], req);
         if (path === "/oauth2-redirect")
-            return answer(200, HTML, renderOAuthRedirect(), { "cache-control": "no-cache" });
+            return answer(200, HTML, renderOAuthRedirect(this.site.basePath + "/_assets"), { "cache-control": "no-cache" });
         if (path === "/_me")
             return this.reader(req);
         if (path === "/_ask" && this.site.askAi)
@@ -132,8 +133,13 @@ export class DocsHandler {
         const headers = { etag: `"${corpus.version}"`, "cache-control": "no-cache" };
         return req.header("if-none-match") === headers.etag ? { status: 304, headers, body: "" } : answer(200, JSON_TYPE, JSON.stringify(DoclyCore.corpusAt(corpus, req.origin)), headers);
     }
-    /** Docly's own scripts and styles. */
+    /** Docly's own scripts and styles, and the site's CSS. */
     asset(name, req) {
+        const { customCss } = this.site;
+        if (name === "site.css" && customCss) {
+            const headers = { etag: `"${DoclyCore.cssVersion(customCss)}"`, "cache-control": "public, max-age=3600" };
+            return req.header("if-none-match") === headers.etag ? { status: 304, headers, body: "" } : answer(200, "text/css; charset=utf-8", customCss, headers);
+        }
         if (!Object.prototype.hasOwnProperty.call(assets, name))
             return notFound(); // "constructor" isn't one
         const { hash, type, body } = assets[name];

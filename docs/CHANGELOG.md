@@ -1,5 +1,11 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## Not released yet
+
+- New: Docly works with a strict [Content-Security-Policy](/configure/security-policy). Its pages no longer have code of their own: each script and style is a file, so you don't need `'unsafe-inline'`, hashes or nonces
+- Fixed under such a policy: `accentColor`, `customCss`, Google Analytics, sign-in for Try it, and centred or right-aligned table columns
+- Changed: your `customCss` is now a file, `_assets/site.css`. If it has an address without `/` at the start, such as `url(images/back.png)`, add the `/`
+
 ## 0.8.4 (31 December 2026)
 
 - New for Express, Next.js and other Node servers: [`docly("_docly.yml")`](/get-started/express#keep-the-settings-in-a-file) reads its settings from a file, the same one `docly build` uses. A second argument adds settings in code, such as functions. `readSettings` gives you what is in the file

@@ -1,6 +1,7 @@
 import type { AskedQuestion, HandleRequest, HandleResponse, PreparedQuestion, ResolvedOptionsWithLoaders, SearchResult, SearchSettings } from "./types.js";
 export declare function prefersMarkdown(accept: string | null | undefined): boolean;
-export declare const renderOAuthRedirect: () => string;
+/** `at`: where Docly's own files are, such as "/docs/_assets". */
+export declare const renderOAuthRedirect: (at?: string) => string;
 /** Says what went wrong in the server's log, at most once a minute. Readers never see it: it can name private hosts. */
 export declare function report(what: string, error: unknown): void;
 /** Answers the requests for a site, with a method for each kind of address. */
@@ -30,7 +31,7 @@ export declare class DocsHandler {
     private corpus;
     /** All of the site's text in one file. */
     private corpusFile;
-    /** Docly's own scripts and styles. */
+    /** Docly's own scripts and styles, and the site's CSS. */
     private asset;
     /** What the site knows of the reader, for their name and keys. */
     private reader;

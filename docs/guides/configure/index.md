@@ -70,5 +70,6 @@ In these pages, samples called `docly.config.json` go in your config file. New t
 
 :::cards
 - [Hosting and caching](hosting.md): Addresses, caching and search engines.
+- [Security policy](security-policy.md): Use Docly with a strict Content-Security-Policy.
 - [GitHub Pages](../get-started/github-pages.md): Publish on every push.
 :::
