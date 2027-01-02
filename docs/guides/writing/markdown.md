@@ -159,6 +159,21 @@ Yes. Delete the old one when nothing uses it.
 :::
 :::
 
+## Videos
+
+Give a title, then the video's address. A picture to show first is optional:
+
+```markdown
+:::video How to take a payment
+https://www.youtube.com/watch?v=aqz-KE-bpKQ
+![The first screen](/images/payment.png)
+:::
+```
+
+- **YouTube and Vimeo:** the player loads only when the reader starts it. Until then, those sites learn nothing about your readers.
+- **Your own file**, such as `/videos/payment.mp4`, plays in the page.
+- **In the PDF book and for AI tools**, it's a link.
+
 ## Diagrams
 
 Write [Mermaid](https://mermaid.js.org) in a `mermaid` code block:

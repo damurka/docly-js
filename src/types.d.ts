@@ -147,6 +147,10 @@ export interface DoclyOptions {
     corpus?: boolean | {
         fields?: string[];
     };
+    /**
+     * Let AI tools, such as coding assistants, search the docs at `{basePath}/mcp`. They can only read what a reader can.
+     */
+    mcp?: boolean;
     oauth?: DoclyOAuthOptions;
     auth?: DoclyAuthOptions;
     guides?: string | {
@@ -155,6 +159,11 @@ export interface DoclyOptions {
     changelog?: string | {
         source: string;
     };
+    /**
+     * Versions of the guides, the newest first: `["v2", "v1"]`. Each is a folder of guides with that name. The newest has the
+     * plain addresses, and the others have their name in front.
+     */
+    guideVersions?: string[];
     personalize?: string | ((request: unknown) => Personalization | null | undefined | Promise<Personalization | null | undefined>);
     siteUrl?: string;
     /**
@@ -249,6 +258,8 @@ export interface ResolvedOptions {
     corpus: {
         fields: string[];
     } | null;
+    guideVersions: string[];
+    mcp: boolean;
     oauth: ResolvedOAuth;
     auth: {
         preferred: string | null;

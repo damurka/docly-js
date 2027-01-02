@@ -62,7 +62,8 @@ export async function build(args) {
     const { config, dir, rPackage, opts } = site;
     if (site.problems.length && args.strict)
         fail(site.problems.join("\n  "));
-    const out = resolve(args.out ?? config.out ?? "dist");
+    const folder = resolve(args.out ?? config.out ?? "dist");
+    const out = site.devOf ? join(folder, "dev") : folder;
     const base = opts.basePath;
     // Both need a server, or would be there for everyone to see.
     if (opts.tryItProxy)
@@ -75,6 +76,9 @@ export async function build(args) {
     if (opts.askAi)
         console.warn("docly: askAi needs a server, so this site has no Ask AI. A static site can use askAiEndpoint, or askAiOwnModel.");
     opts.askAi = null;
+    if (opts.mcp)
+        console.warn("docly: mcp needs a server, so this site has no address for AI tools. They can search it with: npx @damurka/docly mcp <the site's address>");
+    opts.mcp = false;
     if (opts.feedback)
         console.warn("docly: feedback needs a server, so this site doesn't ask for any. A static site can use feedbackEndpoint.");
     opts.feedback = null;
@@ -164,6 +168,8 @@ export async function build(args) {
     for (const locale of locales) {
         for (const doc of loaded) {
             const cfg = clientConfig(opts, doc.name);
+            if (site.devOf)
+                cfg.devOf = site.devOf;
             cfg.documents = loaded.map((d) => ({ name: d.name, specUrl: d.specUrl }));
             const dirOf = [
                 locale !== locales[0] || opts.prefixDefaultLocale ? locale : "",
@@ -211,6 +217,17 @@ export async function build(args) {
             }
             for (const file of ["llms.txt", "llms-full.txt", "search.json"])
                 write(at(file), DoclyCore.renderText({ ...input, route: "" }, file).body);
+            // Each older version of the guides has its own, and each blog a feed.
+            for (const route of routes) {
+                for (const file of ["llms.txt", "search.json", "feed.xml"]) {
+                    const own = DoclyCore.parsePath(cfg, `/${dirOf ? `${dirOf}/` : ""}${route}/${file}`);
+                    if (own.format !== file)
+                        continue;
+                    const made = DoclyCore.renderText({ ...input, route: own.route }, file);
+                    if (made.status === 200)
+                        write(at(`${route}/${file}`), made.body);
+                }
+            }
             if (siteUrl && locale === locales[0])
                 write(at("sitemap.xml"), DoclyCore.renderText({ ...input, route: "" }, "sitemap.xml").body);
             if (doc === loaded[0] && locale === locales[0])

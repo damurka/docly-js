@@ -136,6 +136,8 @@ A site with `GuidesOnly` that names no `GuidesPath` uses a folder called `conten
 | `AskAiOwnModel` | | `false` | Let readers use their own model |
 | `OpenInAi` | | `false` | "Open in ChatGPT" and "Open in Claude" |
 | `Corpus`, `CorpusFields` | `WithCorpus` | `false` | [All your pages in one file](ai-tools.md#give-your-own-assistant-one-file) for your own assistant |
+| `GuideVersions` | `WithGuideVersions` | none | [Versions of your guides](../writing/versions.md), the newest first |
+| `Mcp` | `WithMcp` | `false` | [Lets AI tools search your docs](mcp.md), at `/mcp` |
 | `LlmsInstructions` | `WithLlmsInstructions` | none | Guidance for AI agents in `llms.txt` |
 | `ContentSignal` | `WithContentSignal` | none | Your terms for AI use, in `robots.txt` |
 | `SaveFeedback` | `WithFeedback` | none | Gives ["Was this page helpful?"](feedback.md) answers to your function |

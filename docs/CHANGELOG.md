@@ -1,5 +1,34 @@
 What changed in `@damurka/docly` (npm) and `Docly.AspNetCore` (NuGet).
 
+## 0.9.0 (2 January 2027)
+
+### For AI tools
+
+- New: an [MCP server](/configure/mcp), so that coding assistants can search your docs. One setting turns it on in an app, and a command does it for sites that are only files
+
+### For APIs
+
+- New: Docly documents [GraphQL APIs and AsyncAPI documents](/api/other-apis), beside OpenAPI
+- New: readers see [answers that come in pieces](/api/try-it#answers-that-come-in-pieces), as AI APIs send them, and can stop them
+- New: [callbacks](/api#show-what-your-api-sends-later), and which value of a `discriminator` is for which object
+- Fixed: [fields that only the server writes](/api#leave-fields-out-of-samples) were in the sample request and in the list of its fields. Those that are only written were in the example answer
+
+### For guides
+
+- New: [versions of your guides](/writing/versions), each with its own menu and search
+- New: a [blog](/writing/blog), with an RSS feed
+- New: [videos](/writing/markdown#videos). One from YouTube or Vimeo loads only when a reader starts it
+- New: search finds "refunds" when you type "refnuds". So do Ask AI and the MCP server
+- New: [right-to-left languages](/writing/languages) have their own layout, and the buttons are in Arabic too
+
+### Faster pages
+
+- Changed: a guide downloads about a third of what it did. The rest comes when a reader uses something that needs it, such as Ask AI
+
+### For R packages
+
+- New: [a site for the version in development](/get-started/r-packages#keep-a-site-for-the-version-in-development), at `/dev/`
+
 ## 0.8.7 (31 December 2026)
 
 - Fixed: at 1280 pixels and narrower, **Authorize** became a padlock with no name, and screen readers couldn't say what it was. It now keeps its word on every screen

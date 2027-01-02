@@ -6,7 +6,7 @@ icon: info
 order: 0
 ---
 
-Docly is a tool that turns files you already have into a documentation website. It reads an OpenAPI document, Markdown files or an R package, and builds the pages, menus and search for you.
+Docly is a tool that turns files you already have into a documentation website. It reads a description of your API (OpenAPI, GraphQL or AsyncAPI), Markdown files or an R package, and builds the pages, menus and search for you.
 
 It's a package you install, not a service you sign up for. The site it makes is yours to host where you like.
 
@@ -19,7 +19,7 @@ The facts about your project are already in its files. Copying them into a separ
 | The reference no longer matches the API | Builds it from your OpenAPI document, so a new build brings it up to date |
 | The reference, guides and changelog are on separate sites | Puts them on one site, with one search |
 | A docs tool means another framework to look after | Runs from one command, or one line in an app you already have |
-| AI tools struggle to read a web page | Gives every page a Markdown copy, and lists them in `llms.txt` |
+| AI tools struggle to read a web page | Gives every page a Markdown copy, lists them in `llms.txt`, and lets assistants [search them](../configure/mcp.md) |
 
 ## Who it's for
 

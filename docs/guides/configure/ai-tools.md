@@ -16,6 +16,7 @@ People ask ChatGPT, Claude or their code editor about your product. These tools 
 | AI tools to stop giving old advice | [`llmsInstructions`](#guide-ai-agents) | One line |
 | Coding assistants to do a task the right way | [Skills](#publish-skills) | One line in a guide |
 | To say how AI companies may use my docs | [`contentSignal`](#set-terms-for-ai-use) | One line |
+| Coding assistants to search my docs while they work | [MCP server](mcp.md) | One line, or none |
 | Readers to ask questions inside my docs | [Ask AI](ask-ai.md) | A few steps |
 | My own assistant to use my docs | [One file for AI](#give-your-own-assistant-one-file) | One line |
 

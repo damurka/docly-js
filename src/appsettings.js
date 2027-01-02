@@ -8,11 +8,11 @@ const SAME = [
     "title", "themePreset", "theme", "accentColor", "versionLabel", "footerText", "signInUrl", "signUpUrl", "strings", "logoUrl", "faviconUrl", "languages",
     "enableTryIt", "tryItPosition", "askAiEndpoint", "askAiOwnModel", "openInAi", "feedbackEndpoint", "guidesRoute", "prefixDefaultLocale", "allowHtml",
     "tocPlacement", "pageLinks", "responseObjects", "responses", "mermaidUrl", "apiReferenceUrl", "llmsInstructions", "contentSignal", "auth", "serverUrl",
-    "customCss", "analytics", "headScripts", "siteUrl", "redirects", "editUrl", "socialImage", "splitPages", "book",
+    "customCss", "analytics", "headScripts", "siteUrl", "redirects", "editUrl", "socialImage", "splitPages", "book", "guideVersions",
 ];
 const OWN = ["guidesOnly", "locales", "headerLinks", "helpLinks", "corpus", "corpusFields"];
 // What only a running app can do.
-const APP_ONLY = ["openApiRoutePattern", "documentNames", "askAi", "feedbackFile", "fallThrough", "tryItProxy", "serverRendering", "cacheDuration"];
+const APP_ONLY = ["openApiRoutePattern", "documentNames", "askAi", "feedbackFile", "fallThrough", "tryItProxy", "mcp", "serverRendering", "cacheDuration"];
 const KNOWN = [...SAME, ...OWN, ...APP_ONLY, ...Object.keys(NAMES)];
 // The names in these are the site's own, such as a language or an address, and keep their capitals.
 const OWN_KEYS = ["strings", "redirects", "translations", "values", "move", "additionalQueryParameters"];

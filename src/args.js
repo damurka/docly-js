@@ -5,6 +5,7 @@ export const USAGE = `Usage: docly <command> [options]
 Commands:
   build                 Write a static site you can host anywhere
   dev                   Open the site on this computer, with pages that reload when you save
+  mcp <url>             Let an AI tool on this computer search the docs at an address (the tool starts it)
 
 With no options, Docly uses openapi.json (or .yaml, .yml) and a folder of guides called "content".
 
@@ -27,7 +28,7 @@ Options:
 
 Other options (themePreset, tryItPosition, documents, oauth, headerLinks…) go in the config file;
 it takes the same options as the docly() handler.`;
-const OPTIONS = ["spec", "config", "out", "base", "site-url", "guides", "r-package", "public", "changelog", "title", "port"];
+const OPTIONS = ["spec", "config", "out", "base", "site-url", "guides", "r-package", "public", "changelog", "title", "port", "development"];
 const FLAGS = ["strict"];
 export function parseArgs(argv) {
     const args = { _: [] };

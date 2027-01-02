@@ -4,6 +4,7 @@ import { assets, templates } from "../dist/assets.js";
 import { FeedbackBox } from "./feedback.js";
 import { readPublicFile } from "./guides.js";
 import { isFullAddress } from "./loader.js";
+import { answerMcp, isForMcp } from "./mcp.js";
 import { missingFolders } from "./mistakes.js";
 import { clientConfig } from "./options.js";
 import { proxy } from "./proxy.js";
@@ -103,6 +104,8 @@ export class DocsHandler {
             return this.reader(req);
         if (path === "/_ask" && this.site.askAi)
             return answerQuestion(this.site, this.site.askAi, this.questions, () => this.corpus(req), req, report);
+        if (path === "/mcp" && this.site.mcp && isForMcp(req))
+            return answerMcp(this.site, () => this.corpus(req), req, report);
         if (path === "/_feedback" && this.feedback)
             return this.feedback.receive(req, () => this.pageInput(this.site.documents[0], req));
         const spec = /^\/_spec\/([^/]+)\.json$/.exec(path);

@@ -154,7 +154,7 @@ paths:
 - :icon[play] **Try it on the page** Run a sample against your API and see the real answer.
 - :icon[sparkle] **Ready for AI tools** Every page is also Markdown, listed in `llms.txt`.
 - :icon[palette] **Yours to style** Seven themes in light and dark, or your own fonts and colours.
-- :icon[language] **In their language** Translated pages, with menus in six languages.
+- :icon[language] **In their language** Translated pages, with menus in seven languages.
 - :icon[book] **To keep offline** Save one page as a PDF, or every guide as a book.
 :::
 

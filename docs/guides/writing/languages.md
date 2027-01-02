@@ -20,7 +20,7 @@ There are two parts to translate:
 | Part | Who translates it |
 |---|---|
 | **Your guides** | You, one file for each page |
-| **Buttons and menus** | Docly, in six languages. You, for [any other](#add-a-language-docly-doesnt-have) |
+| **Buttons and menus** | Docly, in seven languages. You, for [any other](#add-a-language-docly-doesnt-have) |
 
 Docly doesn't translate your guides by itself. Looking for Python, C# and so on? See [Code samples](../api/code-samples.md).
 
@@ -124,7 +124,7 @@ The folder's name must match the code: `guides/sw/`.
 
 ## Buttons and menus
 
-These are ready in six languages:
+These are ready in seven languages:
 
 | Language | Code |
 |---|---|
@@ -134,6 +134,7 @@ These are ready in six languages:
 | Spanish | `es` |
 | Portuguese | `pt` |
 | Japanese | `ja` |
+| Arabic | `ar` |
 
 A code with a country uses the same words: `pt-BR` gets Portuguese.
 
@@ -219,7 +220,7 @@ Docly keeps the reader's choice in a cookie, `docly-locale`, for a year. It hold
 
 - **The API reference:** its text comes from your OpenAPI document, so it stays in that document's language. The buttons around it are translated.
 - **Links in the header:** [their text](../configure/header.md) can be different in each language.
-- **Arabic, Hebrew and other right-to-left languages:** the text shows, but the page keeps its left-to-right layout.
+- **Arabic, Hebrew and other right-to-left languages:** the whole page turns around, and code stays left to right. The buttons are translated into Arabic. For the others, [give your own words](#what-readers-see) in `strings`.
 
 ## If it doesn't work
 

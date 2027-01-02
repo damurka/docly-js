@@ -3,9 +3,9 @@ const SETTINGS = {
     basePath: 1, spec: 1, documentName: 1, documents: 1, openApiRoutePattern: 1, title: 1, themePreset: 1, theme: 1, accentColor: 1,
     versionLabel: 1, logoUrl: 1, faviconUrl: 1, languages: 1, enableTryIt: 1, tryItPosition: 1, tryItProxy: 1, serverUrl: 1, customCss: 1,
     headerLinks: 1, helpLinks: 1, footerText: 1, signInUrl: 1, signUpUrl: 1, locales: 1, strings: 1, askAiEndpoint: 1, askAi: 1,
-    askAiOwnModel: 1, openInAi: 1, book: 1, feedbackEndpoint: 1, feedback: 1, guidesRoute: 1, prefixDefaultLocale: 1, allowHtml: 1, tocPlacement: 1,
+    askAiOwnModel: 1, openInAi: 1, book: 1, feedbackEndpoint: 1, feedback: 1, guidesRoute: 1, guideVersions: 1, prefixDefaultLocale: 1, allowHtml: 1, tocPlacement: 1,
     pageLinks: 1, responseObjects: 1, responses: 1, mermaidUrl: 1, apiReferenceUrl: 1, llmsInstructions: 1, contentSignal: 1, content: 1,
-    publicDir: 1, corpus: 1, oauth: 1, auth: 1, guides: 1, changelog: 1, personalize: 1, siteUrl: 1, allowedHosts: 1, redirects: 1,
+    publicDir: 1, corpus: 1, mcp: 1, oauth: 1, auth: 1, guides: 1, changelog: 1, personalize: 1, siteUrl: 1, allowedHosts: 1, redirects: 1,
     codeLinks: 1, editUrl: 1, lastUpdated: 1, socialImage: 1, splitPages: 1, cacheSeconds: 1, analytics: 1, headScripts: 1,
 };
 /** How many letters to add, remove or change to get from one text to the other. */

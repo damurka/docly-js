@@ -130,6 +130,12 @@ A list is sent as `?tags=a&tags=b`. If your API expects another form, say so in 
 
 Readers can type a list with commas, or as JSON.
 
+## Answers that come in pieces
+
+Some APIs, such as those with AI, send their answer bit by bit. Readers see it grow, and can choose **Stop**. What came so far stays on the page.
+
+It works when the answer's type is `text/event-stream`, `application/x-ndjson` or `application/jsonl`, also with `tryItProxy`.
+
 ## Answers that are files
 
 When an answer is a file, such as a PDF or a picture, readers get a **Download** button. The file has the name your API gives it in `Content-Disposition`.

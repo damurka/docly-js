@@ -7,6 +7,7 @@ import { missing } from "./closest.js";
 import { explainPartial, guidesFolder, readAllGuides, readChangelog, readSite, specFile } from "./site.js";
 import { build } from "./build.js";
 import { dev } from "./dev.js";
+import { mcp } from "./mcp-command.js";
 /** The standalone program has no package.json beside it, so its build writes the version in instead. */
 const version = () => process.env.DOCLY_VERSION ?? JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 /** The site for `docly dev`: files are read again whenever something changes. */
@@ -64,8 +65,10 @@ async function main() {
     }
     if (command === "build")
         return build(args);
+    if (command === "mcp")
+        return mcp(args._[1]);
     if (command !== "dev") {
-        const near = closest(command, ["build", "dev"]);
+        const near = closest(command, ["build", "dev", "mcp"]);
         fail(`unknown command "${command}".${near ? ` Did you mean "docly ${near}"?` : `\n\n${USAGE}`}`);
     }
     const port = Number(args.port ?? 3000);

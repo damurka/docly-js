@@ -1,4 +1,23 @@
 {
+  "devSite": "These are the docs of the version in development.",
+  "releasedSite": "Go to the released version",
+  "messages": "Messages",
+  "messagesIntro": "What is sent over a connection that stays open.",
+  "messageIn": "You receive this message from the API.",
+  "messageOut": "You send this message to the API.",
+  "connect": "Connect",
+  "rssFeed": "RSS feed",
+  "oldVersion": "You're reading version {version}.",
+  "newestVersion": "Go to {version}, the newest",
+  "arrow": "→",
+  "readOnly": "Read-only",
+  "writeOnly": "Write-only",
+  "callbacks": "Callbacks",
+  "whenIs": "when {field} is {value}",
+  "resultsFor": "Results for “{query}”",
+  "stop": "Stop",
+  "playVideo": "Play video",
+  "watchVideo": "Watch the video",
   "copy": "Copy",
   "copied": "Copied",
   "couldntCopy": "Couldn't copy",
@@ -306,5 +325,6 @@
   "lang.de": "German",
   "lang.es": "Spanish",
   "lang.pt": "Portuguese",
-  "lang.ja": "Japanese"
+  "lang.ja": "Japanese",
+  "lang.ar": "Arabic"
 }

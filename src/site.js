@@ -11,7 +11,7 @@ const isYaml = (file) => /\.ya?ml$/i.test(file);
 // What someone who comes from pkgdown may have in the file, and Docly's names for it.
 const PKGDOWN_SETTINGS = { url: "siteUrl", template: "themePreset", navbar: "headerLinks" };
 // Settings that only the command line has.
-const OWN_SETTINGS = ["out", "rPackage", "reference", "articles", "sourceLinks", "$schema"];
+const OWN_SETTINGS = ["out", "rPackage", "reference", "articles", "sourceLinks", "$schema", "development"];
 async function loadConfig(file) {
     const path = resolve(file);
     if (!existsSync(path))
@@ -77,6 +77,22 @@ function sourceLinks(value) {
         return value;
     return fail('sourceLinks is true, false, or the address of the package\'s files, such as "https://github.com/acme/tools/blob/main/r/".');
 }
+/**
+ * `development: auto` puts the site of a version in development, such as 1.2.0.9000, in /dev, beside the released one.
+ * `true` does for any version.
+ */
+function isDevelopment(setting, rDir) {
+    if (setting === undefined || setting === null || setting === false || setting === "false")
+        return false;
+    if (setting === true || setting === "true")
+        return true;
+    if (setting !== "auto")
+        fail('development is true, false or "auto".');
+    const version = rDir && existsSync(join(rDir, "DESCRIPTION")) ? /^Version:\s*(\S+)/m.exec(readFileSync(join(rDir, "DESCRIPTION"), "utf8"))?.[1] : null;
+    if (!version)
+        fail('development: "auto" looks at the version of an R package. For another site, use true or false.');
+    return version.split(/[.-]/).length > 3;
+}
 let told = false; // `docly dev` reads the site again after each change
 /** The options of the command line and the config file together. */
 export async function readSite(args) {
@@ -106,13 +122,15 @@ export async function readSite(args) {
     const beside = !!configFile && isYaml(configFile) && existsSync(join(dir, "DESCRIPTION"));
     const rDir = rArg ? resolve(rArg) : config.rPackage ? resolve(dir, config.rPackage) : beside ? dir : null;
     let rPackage = null;
+    const given = (args.base ?? config.basePath ?? "").replace(/^\/+|\/+$/g, "");
+    const dev = args._[0] === "build" && isDevelopment(args.development ?? config.development, rDir);
+    const at = [given, dev ? "dev" : ""].filter(Boolean).join("/");
     const others = rDir ? [...OWN_SETTINGS, ...Object.keys(PKGDOWN_SETTINGS)] : OWN_SETTINGS;
     const problems = [..._unknownSettings(config, others), ...(netProblems ?? [])].map((problem) => `${configFile && basename(configFile)}: ${problem}`);
     if (rDir) {
-        const site = (args.base ?? config.basePath ?? "").replace(/^\/+|\/+$/g, "");
         try {
             rPackage = await readRPackage(rDir, {
-                base: site && "/" + site,
+                base: at && "/" + at,
                 guidesRoute: String(config.guidesRoute ?? "").replace(/^\/+|\/+$/g, ""),
                 reference: config.reference ?? undefined,
                 articles: config.articles ?? undefined,
@@ -171,13 +189,13 @@ export async function readSite(args) {
     try {
         opts = resolveOptions({
             ...config,
-            basePath: args.base ?? config.basePath ?? "/",
+            basePath: at || "/",
         });
     }
     catch (e) {
         fail(e.message.replace(/^docly: /, ""));
     }
-    return { config, dir, configFile, cssFile, rDir, rPackage, opts, problems };
+    return { config, dir, configFile, cssFile, rDir, rPackage, opts, problems, devOf: dev ? (given ? `/${given}/` : "/") : null };
 }
 export function guidesFolder({ opts, dir }) {
     const guides = opts.guides;

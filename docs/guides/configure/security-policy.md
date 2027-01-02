@@ -57,6 +57,7 @@ Add only the lines for what you use:
 | Try it, with an API at another address | `connect-src https://api.example.com` |
 | Sign-in for Try it | `connect-src` with your sign-in server's address |
 | [Google Analytics](analytics.md) | `script-src https://www.googletagmanager.com` and the `connect-src` addresses Google lists |
+| [Videos](../writing/markdown.md#videos) from YouTube or Vimeo | `frame-src https://www.youtube-nocookie.com https://player.vimeo.com` |
 | Pictures from another site | `img-src` with that site's address |
 | `headScripts` | Whatever your own scripts need |
 

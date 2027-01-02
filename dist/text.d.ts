@@ -32,6 +32,7 @@ export interface MdOptions {
 }
 export { icon, iconNames } from "./icons.js";
 export { cards, firstSentence, includePartials, inline, isPartial, md, plain, portable, withoutHtml } from "./markdown.js";
+export { closestWord, vocabularyOf } from "./text/spelling.js";
 export { asciiUrl, base64, decodeEntities, encodeQuery, esc, headingSlug, slug } from "./text/encode.js";
 export { highlight, hlLang } from "./text/highlight.js";
 export { tex } from "./text/tex.js";

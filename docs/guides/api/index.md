@@ -103,6 +103,35 @@ webhooks:
 
 See it live: [Order shipped](/example/webhooks/order-shipped/).
 
+## Show what your API sends later
+
+When a request makes your API call the reader's own address afterwards, describe that under `callbacks`:
+
+```yaml title="openapi.yaml"
+paths:
+  /payments:
+    post:
+      callbacks:
+        paymentDone:
+          "{$request.body#/callbackUrl}":
+            post:
+              summary: Payment done
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      $ref: "#/components/schemas/Payment"
+```
+
+The request's page then has a **Callbacks** part, with what gets sent.
+
+## Leave fields out of samples
+
+| In your schema | Docly leaves the field out of |
+|---|---|
+| `readOnly: true`, such as an `id` the server makes | The request, its sample and Try it |
+| `writeOnly: true`, such as a password | The answer and its example |
+
 ## Show several versions
 
 :::tabs

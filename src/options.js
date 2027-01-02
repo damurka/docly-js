@@ -135,6 +135,8 @@ export function resolveOptions(options = {}) {
         contentSignal: o.contentSignal ?? null,
         publicDir: o.publicDir ?? (content ? `${content}/public` : null),
         corpus: o.corpus ? { fields } : null,
+        mcp: !!o.mcp,
+        guideVersions: versionNames(o.guideVersions),
         oauth: {
             clientId: o.oauth?.clientId ?? null,
             scopes: o.oauth?.scopes ?? [],
@@ -210,6 +212,7 @@ export function clientConfig(resolved, documentName) {
         openInAi: resolved.openInAi,
         feedback: resolved.feedback || resolved.feedbackEndpoint ? { endpoint: resolved.feedback ? `${base}/_feedback` : resolved.feedbackEndpoint } : null,
         guidesRoute: resolved.guidesRoute,
+        ...(resolved.guideVersions.length ? { guideVersions: resolved.guideVersions } : {}),
         ...(resolved.guidesMoved ? { guidesMoved: true } : {}),
         prefixDefaultLocale: resolved.prefixDefaultLocale,
         allowHtml: resolved.allowHtml,
@@ -222,6 +225,7 @@ export function clientConfig(resolved, documentName) {
         apiReferenceUrl: resolved.apiReferenceUrl,
         llmsInstructions: resolved.llmsInstructions,
         contentSignal: resolved.contentSignal,
+        ...(resolved.mcp ? { mcp: `${base}/mcp` } : {}),
         personalize: resolved.personalize
             ? { endpoint: typeof resolved.personalize === "function" ? `${base}/_me` : resolved.personalize }
             : null,
@@ -250,4 +254,12 @@ export function resolvedOnce(options) {
     if (Object.keys(resolved.auth?.values ?? {}).length && !isDevelopment())
         console.warn('docly: auth.values are for development, so readers don\'t get them here. To use them on your computer, set NODE_ENV to "development".');
     return resolved;
+}
+/** Their names are folders, and part of addresses. */
+function versionNames(names) {
+    if (names === undefined || names === null)
+        return [];
+    if (!Array.isArray(names) || names.some((n) => !/^[\w][\w .-]*$/.test(String(n))))
+        throw new Error('docly: guideVersions must be a list of folder names, the newest first, such as ["v2", "v1"].');
+    return names.map(String);
 }

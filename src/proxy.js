@@ -14,6 +14,8 @@ const TYPE = "application/octet-stream";
 /** Headers about the connection itself, and those that say who is asking, which an API may trust. */
 const NOT_SENT = /^(host|connection|keep-alive|transfer-encoding|te|trailer|upgrade|expect|content-length|forwarded|via|x-real-ip|(proxy|sec|x-forwarded)-.*)$/i;
 const NOT_SHOWN = /^(set-cookie2?|connection|keep-alive|transfer-encoding|content-encoding|content-length)$/i;
+/** An answer in pieces, as AI models give it. It is sent on as it comes. */
+const LIVE = /^\s*(text\/event-stream|application\/(x-ndjson|ndjson|jsonl|json-seq))\b/i;
 const METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
 function framed(status, head, body = new Uint8Array()) {
     const line = new TextEncoder().encode(JSON.stringify(head) + "\n");
@@ -23,6 +25,25 @@ function framed(status, head, body = new Uint8Array()) {
     return { status, headers: { "content-type": TYPE, "cache-control": "no-store" }, body: all };
 }
 const refused = (status, error) => framed(status, { error });
+/** The same, with a body that is still coming. It ends after `MOST` bytes, or when the reader leaves. */
+function framedLive(head, from) {
+    const reader = from.getReader();
+    let sent = 0;
+    const body = new ReadableStream({
+        start(to) { to.enqueue(new TextEncoder().encode(JSON.stringify(head) + "\n")); },
+        async pull(to) {
+            const { done, value } = await reader.read().catch(() => ({ done: true, value: undefined }));
+            if (done || (sent += value.length) > MOST) {
+                to.close();
+                await reader.cancel().catch(() => { });
+            }
+            else
+                to.enqueue(value);
+        },
+        cancel: (why) => reader.cancel(why),
+    });
+    return { status: 200, headers: { "content-type": TYPE, "cache-control": "no-store", "x-accel-buffering": "no" }, body };
+}
 /** All of a stream; null when it's too large. */
 export async function readAll(stream, most = MOST) {
     const parts = [];
@@ -111,11 +132,13 @@ export async function proxy(site, doc, spec, req) {
     if (isPrivate(first) && !isDevelopment())
         return refused(403, `The docs reach ${first.hostname} only in development. Set NODE_ENV to "development"`);
     const reading = asked.method === "GET" || asked.method === "HEAD";
-    const signal = AbortSignal.timeout(SECONDS * 1000);
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(new DOMException("", "TimeoutError")), SECONDS * 1000);
+    req.signal?.addEventListener("abort", () => stop.abort());
     let url = first;
     try {
         for (let hop = 0;; hop++) {
-            const res = await fetch(url, { method: asked.method, headers: asked.headers, body: reading || !rest.length ? undefined : rest, redirect: "manual", signal });
+            const res = await fetch(url, { method: asked.method, headers: asked.headers, body: reading || !rest.length ? undefined : rest, redirect: "manual", signal: stop.signal });
             // A redirect within the API is followed. The reader sees any other as it is.
             const location = reading && hop < 5 && res.status >= 300 && res.status < 400 && res.headers.get("location");
             const next = location ? parsed(location, url) : null;
@@ -124,13 +147,20 @@ export async function proxy(site, doc, spec, req) {
                 url = next;
                 continue;
             }
+            const head = { status: res.status, statusText: res.statusText, headers: Object.fromEntries([...res.headers].filter(([name]) => !NOT_SHOWN.test(name))) };
+            if (res.body && LIVE.test(res.headers.get("content-type") ?? ""))
+                return framedLive(head, res.body);
             const answer = await readAll(res.body);
             if (!answer)
                 return refused(502, "The answer is larger than 10 MB");
-            return framed(200, { status: res.status, statusText: res.statusText, headers: Object.fromEntries([...res.headers].filter(([name]) => !NOT_SHOWN.test(name))) }, answer);
+            return framed(200, head, answer);
         }
     }
     catch (e) {
         return e.name === "TimeoutError" ? refused(504, `No answer within ${SECONDS} seconds`) : refused(502, `Can't reach ${url.host}`);
+    }
+    finally {
+        // An answer in pieces can take as long as it likes; its first line came in time.
+        clearTimeout(timer);
     }
 }

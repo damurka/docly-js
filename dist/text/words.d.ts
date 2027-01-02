@@ -4,6 +4,25 @@ export type TranslatorFn = {
     n: (key: string, n: number, vars?: Record<string, any>) => string;
 };
 export declare const EN: {
+    devSite: string;
+    releasedSite: string;
+    messages: string;
+    messagesIntro: string;
+    messageIn: string;
+    messageOut: string;
+    connect: string;
+    rssFeed: string;
+    oldVersion: string;
+    newestVersion: string;
+    arrow: string;
+    readOnly: string;
+    writeOnly: string;
+    callbacks: string;
+    whenIs: string;
+    resultsFor: string;
+    stop: string;
+    playVideo: string;
+    watchVideo: string;
     copy: string;
     copied: string;
     couldntCopy: string;
@@ -312,5 +331,6 @@ export declare const EN: {
     "lang.es": string;
     "lang.pt": string;
     "lang.ja": string;
+    "lang.ar": string;
 };
 export declare function translator(messages?: Record<string, string> | null): TranslatorFn;

@@ -1,7 +1,7 @@
 /** Reads a site's settings from a file such as _docly.yml, so that a server and `docly build` can share them. */
 import { DoclyCore } from "../dist/core.js";
 /** What a folder has when its settings don't say. */
-export const SPEC_FILES = ["openapi", "swagger"].flatMap((name) => ["json", "yaml", "yml"].map((ext) => `${name}.${ext}`));
+export const SPEC_FILES = [...["openapi", "swagger", "asyncapi"].flatMap((name) => ["json", "yaml", "yml"].map((ext) => `${name}.${ext}`)), "schema.graphql"];
 // Settings that only `docly build` uses.
 const BUILD_SETTINGS = ["out", "reference", "articles", "sourceLinks", "$schema"];
 const CSS_FILE = /^[^{}\n;]+\.css$/i;

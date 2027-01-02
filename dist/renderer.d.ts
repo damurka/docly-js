@@ -5,6 +5,8 @@
  * This is what other packages see. The types are written out here because renderer.d.ts is published on its own.
  */
 import { type AskSettings, type Asked, type Prepared } from './ai/ask.js';
+import { type ListedPage } from './ai/from-markdown';
+import { type McpAnswer, type McpContext } from './ai/mcp.js';
 import { type SearchOptions } from './ai/search.js';
 import type { Corpus, Excerpt } from './ai/types.js';
 import * as T from './text.js';
@@ -17,10 +19,10 @@ export interface Renderer {
     typeOf: (s: any) => any;
     typeLabel: (s: any) => any;
     hasChildren: (s: any) => boolean;
-    exampleFor: (schema: any, depth?: number, seen?: Set<string>, name?: string) => any;
+    exampleFor: (schema: any, depth?: number, seen?: Set<string>, name?: string, side?: "request" | "response") => any;
     paramExample: (p: any) => any;
     jsonContent: (content: any) => any;
-    mediaExample: (media: any) => any;
+    mediaExample: (media: any, side?: "request" | "response") => any;
     isFile: (s: any) => boolean;
     bodyMedias: (o: any) => any[];
     bodyMedia: (o: any) => any;
@@ -197,7 +199,7 @@ export declare const proxyAddresses: (rules: any, asked: any) => {
     base: string | null;
     tokens: string[];
 };
-export type { Asked, AskSettings, Corpus, Excerpt, Prepared, SearchOptions };
+export type { Asked, AskSettings, Corpus, Excerpt, ListedPage, McpAnswer, McpContext, Prepared, SearchOptions };
 /** Every page as text in sections, in every language, for AI. */
 export declare const buildCorpus: (input: any) => Corpus;
 /** The same with full addresses, for a site that doesn't say what its own is. */
@@ -208,6 +210,16 @@ export declare const readCorpus: (text: string) => Corpus;
 export declare const searchCorpus: (corpus: Corpus, question: string, options?: SearchOptions) => Excerpt[];
 /** What to send a model for a reader's question: the rules with the pages to answer from, and the messages. */
 export declare const prepareAnswer: (corpus: Corpus, asked: Asked | null, settings: AskSettings) => Prepared;
+/** What the docs' MCP server answers a message from an AI tool. Without the pages, the answer can be that it needs them. */
+export declare const answerMcp: (message: string, context?: McpContext, corpus?: Corpus | null) => McpAnswer;
+/** The pages that an llms.txt lists, and the corpus of their Markdown: for docs that have no ai/corpus.json. */
+export declare const listedPages: (llms: string, at: string) => {
+    title: string;
+    pages: ListedPage[];
+};
+export declare const corpusFrom: (title: string, at: string, pages: (ListedPage & {
+    markdown: string;
+})[]) => Corpus;
 /** The same with JSON text in and out, for hosts that pass strings (Jint). */
 export declare const json: {
     parsePath: (cfgJson: string, rest: string) => string;
@@ -222,6 +234,7 @@ export declare const json: {
     corpusAt: (origin: string) => string;
     searchCorpus: (question: string, optionsJson: string) => string;
     prepareAnswer: (askedJson: string, settingsJson: string) => string;
+    answerMcp: (message: string, contextJson: string) => string;
     proxyAddresses: (rulesJson: string, askedJson: string) => string;
 };
 export { T };

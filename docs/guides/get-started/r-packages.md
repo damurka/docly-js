@@ -288,6 +288,21 @@ It uses the package's `_docly.yml`.
 
 It doesn't run R, so vignettes and examples show only their code, and most R code in help text (`\Sexpr`) is left out. A knitted `.md` file beside a vignette or an `.Rd` file is used when there is one.
 
+## Keep a site for the version in development
+
+Visitors want the version they can install. To keep your work in progress apart, add:
+
+```yaml title="_docly.yml"
+development: auto
+```
+
+| Version in `DESCRIPTION` | Where the site goes |
+|---|---|
+| `1.2.0` | `/` |
+| `1.2.0.9000` | `/dev/` |
+
+The site in `/dev/` says that it's for the version in development, links to the released one, and asks search engines to stay away. [Publish both](https://docly-r.damurka.com/articles/publish/#a-site-for-the-version-in-development) shows the workflow that keeps one when you publish the other.
+
 ## Publish
 
 Follow [Publish your site](https://docly-r.damurka.com/articles/publish/) for a GitHub Pages workflow that runs R. For one without R, use the [GitHub Pages steps](github-pages.md) with this build command:
@@ -299,4 +314,3 @@ Follow [Publish your site](https://docly-r.damurka.com/articles/publish/) for a 
 ## Not included
 
 - Interactive tables and maps. They become still pictures
-- A second site for the development version
